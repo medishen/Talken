@@ -40,7 +40,7 @@ The first-generation baseline uses native Linux applications. Core platform comp
 
 Services provide telephony, connectivity, audio, contacts, messaging, notifications, storage, media, sensors, location, power policy, updates, and diagnostics.
 
-The detailed service inventory and API contracts are defined in the software architecture specification.
+The detailed service inventory, data ownership, IPC rules, and failure contracts are defined in [10 — System Services Architecture](10-system-services-architecture.md).
 
 ### 3.4 Operating System
 
