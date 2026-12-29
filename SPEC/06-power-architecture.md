@@ -172,6 +172,8 @@ Applications MUST NOT be permitted to hold unbounded system wake locks or reques
 
 ## 10. Battery, charging, and power telemetry
 
+Battery pack retention, expansion allowance, physical protection, replacement path, and enclosure service constraints are defined in [13 — Mechanical and Industrial Design Architecture](13-mechanical-and-industrial-design-architecture.md).
+
 The Linux power-supply subsystem is the baseline kernel interface for reporting battery and external power-supply properties.
 
 The TALKEN Power Manager will normalize this information for system policy and UI. The hardware design must provide suitable battery voltage, current, temperature, state-of-charge, charge status, and health information to the extent supported by the selected fuel gauge and cell system.
@@ -182,7 +184,7 @@ The power path must account for simultaneous loads, including cellular transmit 
 
 ## 11. Thermal architecture
 
-Thermal management is a safety boundary.
+Thermal management is a safety boundary. The physical heat paths, thermal interfaces, battery isolation, and user-contact surface integration are defined in [13 — Mechanical and Industrial Design Architecture](13-mechanical-and-industrial-design-architecture.md).
 
 - Hardware protection MUST remain effective even if Linux or user space is unavailable.
 - The Linux thermal framework and supported cooling devices SHOULD be used for platform thermal control.
