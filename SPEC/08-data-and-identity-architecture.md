@@ -204,7 +204,7 @@ The exact DE/CE directory and service map is tracked in [Issue #38](https://gith
 
 The security architecture requires encryption at rest. The exact filesystem and block layout are OPEN.
 
-fscrypt is the preferred candidate for per-directory encryption of CE areas when the selected filesystem and hardware support it. The team MUST account for metadata that fscrypt does not encrypt, hardware inline-encryption constraints, key removal/eviction, backups, and filesystem recovery.
+fscrypt is the preferred candidate for per-directory encryption of CE areas when the selected filesystem and hardware support it. If adopted, new directories MUST use fscrypt policy v2; deprecated v1 policies MUST NOT be used. The team MUST account for metadata that fscrypt does not encrypt, hardware inline-encryption constraints, key removal/eviction, backups, and filesystem recovery. While a key is active, ordinary kernel access controls (Unix permissions, ACLs, SELinux, and process isolation) remain the access boundary; fscrypt is not an application sandbox and does not by itself protect against a compromised running kernel.
 
 Block-level encryption MAY be combined with fscrypt if the final threat model requires metadata protection or a broader encrypted boundary. The project MUST NOT select an encryption arrangement solely by performance claims without measuring it on target hardware.
 
@@ -232,7 +232,7 @@ Cross-application data access MUST use system-mediated APIs, for example:
 
 Permission grants SHOULD be scoped, revocable, and as narrow as practical. A grant to one contact or one selected file MUST NOT silently become access to the entire database or directory.
 
-System-service authorization MUST combine caller identity, D-Bus/system-bus policy, Unix credentials, and SELinux policy as appropriate. D-Bus connectivity alone is not authorization. Sensitive credentials or personal content MUST NOT be emitted on broadcast signals.
+System-service authorization MUST combine caller identity, D-Bus system-bus policy, Unix credentials, and SELinux policy as appropriate. D-Bus connectivity alone is not authorization, and a session bus MUST NOT be treated as a security boundary between mutually untrusted applications. Sensitive credentials or personal content MUST NOT be emitted on broadcast signals. Public system-service interfaces SHOULD be versioned from their first release.
 
 The application distribution and package/runtime model remains governed by [Issue #15](https://github.com/medishen/Talken/issues/15).
 
@@ -330,5 +330,5 @@ The data and identity architecture can be promoted to an implementation baseline
 - [fscrypt userspace tool — design and limitations](https://github.com/google/fscrypt)
 - [D-Bus API Design Guidelines — Security Policies](https://dbus.freedesktop.org/doc/dbus-api-design.html)
 - [D-Bus Specification — Authentication](https://dbus.freedesktop.org/doc/dbus-specification.html)
-- [systemd-homed documentation](https://www.freedesktop.org/software/systemd/man/latest/systemd-homed.service.html)
+- [systemd-homed documentation](https://www.freedesktop.org/software/systemd/man/257/systemd-homed.html)
 - [07 — Security Architecture](07-security-architecture.md)
