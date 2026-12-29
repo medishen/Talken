@@ -20,6 +20,7 @@ The specification defines what TALKEN is intended to be, the constraints that sh
 | [05 — Software Architecture](05-software-architecture.md) | OS, build system, UI, services, applications, security, and updates | Draft |
 | [06 — Power Architecture](06-power-architecture.md) | Power policy, runtime PM, suspend, wakeups, thermal behavior, and energy validation | Draft |
 | [07 — Security Architecture](07-security-architecture.md) | Threat model, verified boot, access control, encryption, updates, privacy, and lifecycle security | Draft |
+| [08 — Data and Identity Architecture](08-data-and-identity-architecture.md) | Owner profile, identity domains, authentication, DE/CE data, app data, privacy, and lifecycle | Draft |
 | [Decisions](decisions/README.md) | Architecture Decision Records (ADRs) | Active |
 
 Additional electrical, power, mechanical, manufacturing, security, and validation specifications will be added as their requirements become sufficiently defined.
@@ -55,6 +56,7 @@ Requirements use stable identifiers:
 - `PWR-xxx`: power and energy-management requirements.
 - `UX-xxx`: user-experience requirements.
 - `SEC-xxx`: security and privacy requirements.
+- `IDN-xxx`: data, identity, and owner-account requirements.
 - `VAL-xxx`: verification and validation requirements.
 
 Identifiers should remain stable when wording changes. Retired requirements should be marked as such rather than having their identifiers reused.
