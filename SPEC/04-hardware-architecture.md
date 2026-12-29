@@ -327,6 +327,8 @@ The power subsystem includes:
 - Thermal sensing and protection.
 - USB input and power negotiation, where supported.
 
+Power-system behavior and software/hardware responsibilities are governed by [06 — Power Architecture](06-power-architecture.md). That document defines the three-layer policy model, device and system power states, wakeup behavior, thermal policy, and energy validation requirements. This hardware document remains authoritative for physical power components, electrical constraints, and safety interfaces.
+
 ### 12.1 Architecture requirements
 
 - **HW-050:** Every major load MUST have documented voltage, current, sequencing, and transient requirements.
