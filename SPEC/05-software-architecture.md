@@ -133,7 +133,7 @@ Potential service domains include:
 - Update and recovery.
 - User settings and permissions.
 
-The service inventory and API contracts will be specified separately.
+The service inventory and API contracts will be specified separately. The owner profile, authentication/key-release boundary, and application data-access model are defined in [08 — Data and Identity Architecture](08-data-and-identity-architecture.md).
 
 ## 8. Cellular and connectivity software
 
@@ -182,7 +182,7 @@ The initial product will use a native Linux application model.
 
 **Decision:** Android APK compatibility is not a first-generation requirement. No Android runtime or compatibility layer will be included in the initial baseline.
 
-**OPEN:** Whether users can install third-party applications in the first public release, and what stable developer API is offered, requires a separate product decision.
+**OPEN:** Whether users can install third-party applications in the first public release, and what stable developer API is offered, requires a separate product decision. Until a sandbox, application identity, signing, permissions, and brokered data APIs are implemented and tested, arbitrary third-party native binary installation MUST NOT be enabled in production. See [08 — Data and Identity Architecture](08-data-and-identity-architecture.md).
 
 ## 11. Security architecture
 
