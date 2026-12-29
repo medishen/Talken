@@ -1,0 +1,387 @@
+# 10 — System Services Architecture
+
+> **Status:** Draft  
+> **Architecture decision:** Domain-oriented, brokered system services  
+> **Implementation maturity:** Logical service boundaries selected; process layout and hardware adapters require prototype validation
+
+## 1. Purpose
+
+This document defines the system-service layer of TALKEN: service responsibilities, data ownership, IPC boundaries, dependencies, security policy, failure behavior, and the relationship between applications and privileged platform capabilities.
+
+It builds on the accepted Linux, power, security, identity, and application architectures. It does not prescribe one process per logical service, nor does it finalize hardware-dependent providers.
+
+## 2. Design objectives
+
+The service architecture MUST:
+
+1. Expose stable product-level APIs without exposing vendor-specific hardware protocols.
+2. Keep privileged operations behind narrow, authenticated service boundaries.
+3. Give each sensitive dataset one authoritative logical owner.
+4. Support service restart, failure isolation, and hardware unavailability.
+5. Keep applications away from privileged system-bus interfaces.
+6. Coordinate telephony, audio, notifications, power, owner data, and application lifecycle.
+7. Avoid unnecessary daemons and excessive IPC for simple internal operations.
+8. Keep the platform event-driven and power-aware.
+9. Make APIs observable, testable, versioned, and documented.
+10. Allow hardware providers to change without requiring application API changes.
+
+## 3. Service architecture principles
+
+### 3.1 Logical service versus process
+
+A service is first a logical responsibility and API boundary. It does not automatically require a separate process.
+
+The implementation MAY group closely related logical services into one process when they share the same trust level, lifecycle, failure domain, and resource profile.
+
+A service MUST be separated into its own process/security domain when doing so materially reduces privilege, limits attack surface, isolates untrusted input, or provides an independent lifecycle/restart requirement.
+
+The project MUST NOT create one tiny daemon for every feature merely to make the architecture look modular. It MUST also NOT create a single all-powerful monolithic daemon that owns unrelated data and hardware.
+
+### 3.2 One authoritative owner per sensitive dataset
+
+Every sensitive persistent dataset MUST have one authoritative logical service responsible for its schema, validation, lifecycle, and access policy.
+
+Other services and applications use that service's API; they do not open its database directly.
+
+### 3.3 Policy and mechanism
+
+Product policy belongs to TALKEN services. Device-specific mechanisms belong to kernel drivers and established platform daemons where possible.
+
+For example, TALKEN Connectivity Service coordinates product network policy using NetworkManager; it does not reimplement Wi-Fi drivers or connection state machines.
+
+### 3.4 Event-driven operation
+
+Services SHOULD publish state changes rather than require polling. Clients MUST tolerate missed/restarted services and resynchronize their current state after reconnection.
+
+Periodic polling MUST be justified by a measurable need.
+
+## 4. IPC and service discovery
+
+### 4.1 System bus
+
+**Decision:** The D-Bus system bus is the internal control plane for privileged system services and hardware-integration services.
+
+It is used for service discovery, system state, device and modem control, power policy, authentication/key operations, update control, and other authorized system-level requests.
+
+System-bus access MUST be restricted by D-Bus policy, Unix credentials, and SELinux policy. A successful bus connection MUST NOT be treated as authorization for a privileged method.
+
+### 4.2 Session bus and application portals
+
+The per-user session bus is used for user-session components and portal frontend APIs.
+
+Installable applications MUST NOT receive unrestricted access to the system bus or internal TALKEN service names. They interact with system capabilities through:
+
+- The standard XDG Desktop Portal frontend where its API fits.
+- TALKEN-specific portal interfaces for phone capabilities.
+- Narrow client libraries that invoke those portal APIs.
+
+The portal/backend validates the caller's application identity, publisher/package trust, Unix credentials, SELinux context, owner permission grant, and current device/lock state.
+
+The session bus MUST NOT be treated as an isolation boundary between mutually untrusted applications. Sensitive application-to-system requests MUST be brokered and authorized.
+
+### 4.3 Service naming and API versioning
+
+New public TALKEN D-Bus APIs MUST use a version number from their first release.
+
+Canonical naming pattern:
+
+- Well-known bus name: `org.talken.<Service>1`
+- Interface: `org.talken.<Service>1.<Role>`
+- Object path: `/org/talken/<Service>1/<Object>`
+
+Example:
+
+- Bus name: `org.talken.Telephony1`
+- Interface: `org.talken.Telephony1.Manager`
+- Object path: `/org/talken/Telephony1/Manager`
+
+An incompatible API change MUST increment the major interface/service version. Compatible additions MAY be added without a version increment. Old and new versions MAY coexist during migration.
+
+D-Bus introspection XML is the canonical machine-readable API contract and MUST be stored with the service source and installed for development/runtime introspection.
+
+### 4.4 API design rules
+
+D-Bus APIs MUST:
+
+- Use typed arguments and structured values; avoid ad-hoc encoded JSON or opaque string blobs for normal service data.
+- Use standard Properties and PropertiesChanged patterns for observable state.
+- Use documented D-Bus error names for failures.
+- Define ownership, authorization, units, validity, and lifecycle for each property and method.
+- Be asynchronous from the client perspective.
+- Avoid excessive request/reply round trips for common operations.
+- Handle service restarts and unknown methods gracefully where compatibility is expected.
+- Avoid putting secrets or personal content into broadcast signals.
+
+Long-running operations MUST return a well-defined operation/job handle and an initial method reply. Completion/failure is then observable through the operation object or targeted signal; a method call MUST NOT be left without its reply indefinitely.
+
+### 4.5 Client libraries
+
+TALKEN SHOULD provide generated or maintained client libraries for stable service APIs.
+
+Applications MUST use portal-facing libraries. Trusted platform components MAY use internal service libraries where their privilege and API contract permit it.
+
+## 5. Service domains and responsibility map
+
+The services below are logical contracts. The final process count and exact daemons will be defined during implementation and reviewed against security domains.
+
+### 5.1 Platform control and trust
+
+| Logical service | Owns / controls | Primary dependencies |
+|---|---|---|
+| Identity & Profile Service | Local owner profile, owner lifecycle, profile metadata | Protected device state, Key Broker |
+| Authentication Service | Credential verification, lock/unlock state, authentication outcomes | Secure key facilities, owner profile |
+| Key Broker | Controlled key activation/release and key-state lifecycle; never exports raw keys to apps | Hardware-backed key facilities, storage encryption |
+| Permission & Portal Broker | Owner grants, application capability decisions, portal authorization | App identity, SELinux, D-Bus policy |
+| Power Manager | Product power profiles, suspend coordination, wakeup policy | Linux PM, power supply, modem/network state |
+| Application Lifecycle Manager | App lifecycle policy and coordination | Flatpak, compositor, cgroups v2, Power Manager |
+| Notification Service | Notification records, delivery state, lock-screen redaction metadata | Application identity, owner/lock state, portals |
+| Update & Recovery Manager | Update authorization/status and recovery coordination | RAUC, boot metadata, verified boot |
+| Device Configuration Service | Owner preferences and device configuration policy | Identity/Profile, hardware services |
+| Diagnostics Service | Bounded system/security diagnostics and health state | systemd/journald, service health interfaces |
+
+Authentication and Key Broker MUST be separate authorization responsibilities even if a prototype initially hosts them in one process. A successful credential check does not by itself authorize an arbitrary caller to read owner data.
+
+### 5.2 Communication and connectivity
+
+| Logical service | Owns / controls | Primary integration |
+|---|---|---|
+| Connectivity Service | Product-level connectivity policy and connection state abstraction | NetworkManager |
+| Telephony Service | Modem lifecycle, registration state, SIM status, call sessions, SMS transport coordination, modem error/recovery state | ModemManager and vendor adapter where justified |
+| Messaging Service | Durable SMS/MMS records, message state, conversation metadata | Telephony transport, CE owner storage |
+| Contacts Service | Authoritative contacts database and contact identifiers | CE owner storage |
+| Call History Service | Durable owner call-history records and retention policy | Telephony events, CE owner storage |
+
+The Telephony Service owns modem transport and active call-session state. The Messaging Service owns durable message records. The Contacts Service owns the address book. These data stores MUST NOT be merged merely because their UI is presented together.
+
+SIM and subscriber secrets remain in the modem/SIM trust domain. Applications MUST use the TALKEN services and capability portals, not raw ModemManager APIs or AT commands.
+
+### 5.3 Media, sensors, and device capabilities
+
+| Logical service | Owns / controls | Primary integration |
+|---|---|---|
+| Audio Policy Service | Product audio modes, call/media/notification routing decisions, audio focus | PipeWire and WirePlumber |
+| Camera Service | Camera enumeration, capture sessions, authorization, privacy state | libcamera where supported; kernel media/V4L2 |
+| Location Service | Location requests, permission, accuracy/availability policy | GNSS/modem/provider adapters; candidate Linux providers |
+| Sensor Service | Sensor discovery, sampling policy, buffering, privacy/access mediation | Linux IIO and device-specific drivers |
+| Document & Storage Broker | User-selected document access and scoped file handles | Filesystems, portals, owner-data storage |
+| Media Library Service | Owner media metadata/index and scoped media selection | Storage, camera, media providers |
+
+A provider library or kernel subsystem does not automatically become a public application API. TALKEN services own authorization, data minimization, and stable product semantics.
+
+### 5.4 Session and user experience
+
+| Logical service | Owns / controls | Primary dependencies |
+|---|---|---|
+| Session Manager | Owner interactive session and lock/unlock UI lifecycle | Wayland compositor, Identity/Auth |
+| Portal Frontend | Application-visible portal endpoints | Session D-Bus, portal backend |
+| Application Catalog/Manager | Installed app catalog and user-facing install/update/remove operations | Flatpak remotes, signing trust, Permission Broker |
+| Settings UI/API | User-facing configuration operations | Device Configuration and relevant domain services |
+
+The graphical shell and individual applications are clients of the service layer, not owners of device or user-data policy.
+
+## 6. Established platform integrations
+
+The following integrations are accepted as the initial baseline where applicable:
+
+### 6.1 NetworkManager
+
+TALKEN Connectivity Service uses NetworkManager as the connection-management backend for supported Wi-Fi, Ethernet/USB, and mobile broadband interfaces.
+
+The product API MUST normalize connection state, preferred-network policy, airplane mode, and connectivity errors without leaking NetworkManager's full privileged interface to applications.
+
+### 6.2 ModemManager
+
+TALKEN Telephony Service uses ModemManager as the initial host-side modem integration.
+
+The service MUST normalize supported modem capabilities and hide vendor-specific commands. Voice, SMS, emergency calling, audio paths, SIM/eSIM, and operator-specific behavior MUST be validated with a candidate modem and target operators before the modem is accepted.
+
+### 6.3 PipeWire and WirePlumber
+
+PipeWire provides the media graph and data transport. **WirePlumber is selected as the preferred PipeWire session/policy manager** for device handling, stream linking, and client/device permissions.
+
+TALKEN Audio Policy Service owns product-level decisions such as call mode, earpiece/speaker/Bluetooth routing, audio focus, notification ducking, mute state, and lock/emergency behavior. It expresses those decisions through the supported PipeWire/WirePlumber integration; it MUST NOT duplicate the entire media graph or device session manager.
+
+### 6.4 Camera
+
+libcamera is the preferred camera abstraction candidate because it provides a hardware pipeline abstraction over Linux media and V4L2 interfaces. It is **not yet an unconditional platform dependency**: support depends on the selected SoC/ISP, kernel drivers, and vendor pipeline.
+
+If the chosen hardware cannot support libcamera with a maintainable pipeline handler, a documented exception and a new ADR are required.
+
+### 6.5 Sensors
+
+Linux IIO is the preferred kernel-facing subsystem for supported sensors. TALKEN Sensor Service consumes the supported IIO interfaces and exposes product-level data, sampling, and permission policy. Direct sysfs/IIO access by ordinary applications is prohibited.
+
+### 6.6 Updates and service lifecycle
+
+RAUC remains the selected update framework. systemd owns system and user service lifecycle, restart policies, and dependency ordering. D-Bus activation MAY be used for suitable noncritical services; critical boot, security, telephony, and power services MUST have explicit startup/availability policy.
+
+## 7. Data ownership and access policy
+
+Each data owner is authoritative for writes and schema changes.
+
+| Data | Authoritative owner | Access pattern |
+|---|---|---|
+| Owner profile and profile preferences | Identity/Profile Service | Authenticated internal API |
+| Credentials and key metadata | Authentication Service / Key Broker | Narrow privileged API; no raw key export |
+| App permissions and grants | Permission & Portal Broker | Owner-authorized portal/API |
+| Contacts | Contacts Service | Scoped broker methods |
+| Messages | Messaging Service | Owner UI and explicitly authorized app methods |
+| Active calls and modem state | Telephony Service | Restricted telephony capability |
+| Call history | Call History Service | Owner UI and explicit grants |
+| Notifications | Notification Service | Submit/query/acknowledge through authorized API |
+| Documents and file selections | Storage/Document Broker | Scoped file handles or document IDs |
+| Media metadata | Media Library Service | Scoped media queries/selections |
+| Connectivity state | Connectivity Service | Read-only state; privileged mutations brokered |
+| Power policy state | Power Manager | Read-only app-visible state; bounded privileged requests |
+| Application state/catalog | Application Manager | Signed package and catalog APIs |
+| Diagnostic records | Diagnostics Service | Restricted export, redact sensitive content |
+
+The authoritative owner MAY delegate storage operations to a shared storage layer, but schema authority and access policy remain with the logical dataset owner.
+
+## 8. Cross-service workflows
+
+### 8.1 Incoming call
+
+1. Modem reports a call event through ModemManager.
+2. Telephony Service validates and updates the active call session.
+3. Telephony Service requests the required audio mode from Audio Policy Service.
+4. Notification Service presents call UI/alert state according to owner lock state.
+5. Session Manager presents the incoming-call surface.
+6. Power Manager coordinates display wake and any required CPU wake.
+7. Owner action returns through a trusted call-control API to Telephony Service.
+
+The Dialer UI does not directly command ModemManager or manipulate audio devices.
+
+### 8.2 Application requests a contact
+
+1. Application requests a contact operation through the TALKEN contacts portal.
+2. Portal identifies the caller and checks app trust and current grant.
+3. If necessary, owner selection/consent is requested.
+4. Contacts Service returns only the selected/authorized contact fields.
+5. The portal returns a scoped result to the application.
+6. The app does not receive the full contacts database.
+
+### 8.3 Application requests microphone
+
+1. Application requests microphone access through a portal.
+2. Permission Broker checks identity, declared capability, owner grant, device/lock state, and policy.
+3. Audio Policy Service coordinates access and exposes only the authorized PipeWire stream.
+4. Revocation or lock-state change causes the stream/handle to be revoked or the app to be stopped according to policy.
+
+### 8.4 Connectivity change
+
+1. NetworkManager reports device/connection state.
+2. Connectivity Service updates its product-level state and publishes a normalized change.
+3. Power Manager and relevant UI/telephony services react to the event.
+4. Applications receive only the connectivity state exposed by their permitted API.
+
+## 9. Availability and failure semantics
+
+All service clients MUST assume that a service may be unavailable, restarting, or reporting degraded hardware.
+
+Each service contract MUST define:
+
+- Startup readiness and critical dependencies.
+- Whether operations are safe before owner unlock.
+- Timeout and cancellation behavior.
+- Error mapping for unavailable hardware, permission denial, invalid state, and internal failure.
+- Retry/backoff policy and idempotency behavior.
+- State resynchronization after service restart.
+- Whether last-known state may be cached and how stale it can be.
+- User-visible fallback behavior.
+
+Services MUST NOT hold a device in a high-power state indefinitely because a client disappears. Hardware reset/recovery MUST be owned by the relevant subsystem service/driver, not by an arbitrary UI process.
+
+Critical-service failures MUST be isolated so that a camera or media provider crash does not take down telephony, authentication, the shell, or system recovery.
+
+## 10. Privilege and deployment model
+
+The service deployment model has four broad groups:
+
+1. **Early/core system services:** boot, security, key management, update/recovery coordination, power and connectivity control. Run as system services with dedicated identities and strict SELinux domains.
+2. **Hardware integration services:** telephony adapters, camera integration, audio policy, sensor/location providers. Use narrowly scoped device access and dedicated security domains.
+3. **Owner-data services:** contacts, messaging, call history, profile and document services. Access CE data only when the owner-data state permits it; use restricted identities and APIs.
+4. **Session services:** notification, portal frontend, app lifecycle, session/UI coordination. Run with user/session scope where appropriate and broker privileged actions through system services.
+
+The final number of processes and which logical services share a process are implementation decisions. Shared process placement MUST NOT collapse distinct data ownership or authorization requirements.
+
+## 11. Observability and diagnostics
+
+Every service MUST expose a minimal health/readiness state to authorized diagnostic tooling.
+
+Diagnostics SHOULD include service version, readiness, restart count, last failure category, dependency availability, and bounded operational counters.
+
+Logs MUST be structured where practical, rate-limited, and redacted. Credentials, keys, message bodies, contact details, location histories, and raw subscriber/device identifiers MUST NOT be logged by default.
+
+Production diagnostics MUST be exportable through an owner-authorized and privacy-aware process.
+
+## 12. Service requirements
+
+- **SRV-001:** Privileged system services MUST use the D-Bus system bus for authorized internal control-plane communication.
+- **SRV-002:** Installable applications MUST use session-bus portal APIs and MUST NOT access internal system-service APIs directly.
+- **SRV-003:** System-bus method access MUST be authorized using D-Bus policy, Unix credentials, and SELinux policy as appropriate.
+- **SRV-004:** Every public TALKEN D-Bus API MUST be versioned from its first release.
+- **SRV-005:** D-Bus introspection XML MUST be the canonical machine-readable API contract.
+- **SRV-006:** Each sensitive persistent dataset MUST have one authoritative logical owner.
+- **SRV-007:** Services MUST define readiness, failure, timeout, restart, and resynchronization behavior.
+- **SRV-008:** Long-running operations MUST expose a job/operation handle and a method reply; clients MUST NOT wait indefinitely without a reply.
+- **SRV-009:** Services SHOULD use event-driven state publication rather than unnecessary polling.
+- **SRV-010:** Logical service boundaries MUST NOT force one process per feature or one monolithic privileged process.
+- **SRV-011:** TALKEN Connectivity Service MUST abstract NetworkManager behind a product API.
+- **SRV-012:** TALKEN Telephony Service MUST abstract ModemManager and vendor-specific modem protocols.
+- **SRV-013:** TALKEN Audio Policy Service MUST coordinate product audio behavior using PipeWire and WirePlumber.
+- **SRV-014:** TALKEN Sensor Service SHOULD use Linux IIO interfaces for supported sensors.
+- **SRV-015:** libcamera SHOULD be used as the camera abstraction when supported by the selected hardware and maintained pipeline.
+- **SRV-016:** Owner-data and device-capability access MUST pass through an authorized broker or owning service.
+- **SRV-017:** Services MUST NOT expose raw credentials, owner encryption keys, SIM secrets, or private content through broadcast signals.
+- **SRV-018:** Critical service failures MUST be isolated from unrelated platform functions.
+- **SRV-019:** Service logs and diagnostics MUST minimize personal data and secrets.
+- **SRV-020:** Process grouping MUST preserve data ownership, least privilege, and independently required lifecycle boundaries.
+
+## 13. Open decisions and required validation
+
+1. Exact process boundaries and SELinux domains for the logical service inventory.
+2. Canonical D-Bus interface XML layout, API review process, and compatibility policy.
+3. Portal frontend/backend split and caller identity verification.
+4. Detailed owner-data schemas and API contracts for Contacts, Messaging, and Call History.
+5. End-to-end telephony/call/audio integration with candidate modem hardware.
+6. PipeWire/WirePlumber phone audio policy and modem audio path.
+7. Flatpak portal and SELinux integration on the chosen Yocto release.
+8. Camera pipeline availability and libcamera support for the selected SoC/ISP.
+9. Location and GNSS provider selection, accuracy, background policy, and privacy.
+10. Sensor inventory, IIO driver availability, sampling, and power policy.
+11. Service startup ordering, D-Bus activation, and recovery after dependency failure.
+12. Service health API, log retention, diagnostic export, and privacy policy.
+13. Background event delivery and notification behavior in BFU/AFU.
+14. App lifecycle integration with memory pressure, suspend/resume, and telephony events.
+
+## 14. Exit criteria
+
+The service architecture can be promoted to an implementation baseline when:
+
+- Each logical service has a reviewed responsibility, owner, API, and security domain.
+- Canonical D-Bus interfaces and portal APIs exist for the first implementation slice.
+- Internal system-bus and application portal authorization tests pass.
+- A prototype demonstrates an end-to-end incoming call workflow or, before modem availability, a deterministic hardware-independent service simulation.
+- Contacts/document access is mediated without exposing owner databases.
+- Audio routing and application lifecycle are coordinated through service contracts.
+- Service failure/restart tests show isolation and recovery.
+- Diagnostics are useful without logging personal content or secrets.
+- The process layout has been measured for boot time, RAM, CPU, and idle power.
+
+## 15. References
+
+- [D-Bus Specification](https://dbus.freedesktop.org/doc/dbus-specification.html)
+- [D-Bus API Design Guidelines](https://dbus.freedesktop.org/doc/dbus-api-design.html)
+- [systemd Service Manager](https://www.freedesktop.org/software/systemd/man/latest/systemd.html)
+- [NetworkManager Reference Manual](https://networkmanager.pages.freedesktop.org/NetworkManager/NetworkManager/)
+- [ModemManager Reference Manual](https://freedesktop.org/software/ModemManager/doc/latest/)
+- [PipeWire Session Manager](https://docs.pipewire.org/page_session_manager.html)
+- [WirePlumber Documentation](https://pipewire.pages.freedesktop.org/wireplumber/)
+- [XDG Desktop Portal API Reference](https://docs.flatpak.org/en/latest/portal-api-reference.html)
+- [libcamera Architecture](https://docs.libcamera.org/master/libcamera_architecture.html)
+- [Linux IIO Subsystem](https://docs.kernel.org/driver-api/iio/index.html)
+- [05 — Software Architecture](05-software-architecture.md)
+- [07 — Security Architecture](07-security-architecture.md)
+- [08 — Data and Identity Architecture](08-data-and-identity-architecture.md)
+- [09 — Application Architecture](09-application-architecture.md)
