@@ -222,20 +222,13 @@ The exact partition layout, bootloader integration, update transport, key manage
 
 ## 13. Power management
 
-Power management is a system-wide software responsibility.
+The power-management architecture is defined normatively in [06 — Power Architecture](06-power-architecture.md).
 
-The platform MUST coordinate:
+The selected software platform MUST provide the kernel mechanisms and userspace integration required by that specification, including Runtime PM, system suspend/resume, supported CPU/device scaling, wakeup-source handling, thermal management, and battery/charger telemetry.
 
-- CPU frequency and idle states.
-- Suspend/resume and wake sources.
-- Display brightness and refresh policy.
-- Modem and radio power states.
-- Background execution and wakeup budgets.
-- Sensor sampling.
-- Storage writeback and synchronization.
-- Thermal events and charging state.
+A dedicated TALKEN Power Manager service owns product-level policy and exposes its trusted API over D-Bus. systemd coordinates system service lifecycle and system sleep transitions; it does not replace the TALKEN policy service or kernel power-management drivers.
 
-Services SHOULD use event-driven behavior instead of unnecessary polling. Background work MUST declare its urgency, scheduling constraints, and expected wakeup behavior.
+Power policy MUST be event-driven, minimize unnecessary polling and wakeups, and respect hardware thermal and electrical limits.
 
 ## 14. Development and testing
 
