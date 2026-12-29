@@ -4,6 +4,11 @@ Architecture Decision Records (ADRs) capture significant decisions that shape TA
 
 An ADR records not only the selected option, but also the context, constraints, alternatives, consequences, and evidence behind the decision.
 
+## Recorded decisions
+
+- [ADR-0001 — TALKEN Product Direction](ADR-0001-product-direction.md) — ACCEPTED
+- [ADR-0002 — Linux-Based Embedded Software Platform](ADR-0002-linux-platform.md) — ACCEPTED
+
 ## When to create an ADR
 
 Create an ADR when a decision affects one or more of:
