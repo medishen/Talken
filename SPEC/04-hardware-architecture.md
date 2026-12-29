@@ -395,7 +395,7 @@ The board partition must be decided after the main component architecture and me
 
 ## 15. Mechanical and thermal integration
 
-Mechanical design is a hardware architecture concern, not a cosmetic phase at the end.
+Mechanical design is a hardware architecture concern, not a cosmetic phase at the end. The detailed packaging, enclosure, battery, RF, thermal, acoustics, ingress, serviceability, and manufacturing contracts are defined in [13 — Mechanical and Industrial Design Architecture](13-mechanical-and-industrial-design-architecture.md).
 
 It affects:
 
@@ -414,6 +414,8 @@ Requirements:
 - **HW-061:** Thermal design MUST be validated under sustained and peak workloads.
 - **HW-062:** Battery mounting and enclosure design MUST account for cell protection and safe service.
 - **HW-063:** Critical connectors and components SHOULD be positioned with assembly and repairability in mind.
+
+Detailed mechanical requirements are defined as HW-087..HW-112 in [13 — Mechanical and Industrial Design Architecture](13-mechanical-and-industrial-design-architecture.md).
 
 Dimensions, materials, ingress protection, drop targets, and serviceability targets remain OPEN.
 
@@ -447,7 +449,8 @@ Production hardware MUST define how debug access is secured, restricted, or disa
 | HW-030–033 | Audio use cases, acoustics, routing and power defined | Audio measurements and user tests |
 | HW-040–042 | Sensors have use cases and privacy/power treatment | Requirements and power tests |
 | HW-050–056 | Power rails, peaks, charging, safety and measurement defined | Power integrity and safety tests |
-| HW-060–063 | Mechanical, RF, thermal and repair constraints considered | Mechanical, RF, thermal validation |
+| HW-060–063 | Initial mechanical, RF, thermal and repair constraints | Mechanical, RF, thermal validation |
+| HW-087–112 | Detailed packaging, battery, RF, thermal, enclosure, serviceability and manufacturing requirements | CAD, prototype, regulatory, repair, environmental, and production validation |
 | HW-070–086 | Display presentation, touch, input routing, physical controls, haptics, and failure behavior defined | Driver/compositor integration, physical usability, power, and fault-injection tests |
 
 ## 18. Open hardware decisions
