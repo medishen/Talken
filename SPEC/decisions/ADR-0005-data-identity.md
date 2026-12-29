@@ -30,6 +30,10 @@ Create one local owner profile at setup, keep device/SIM/service/application ide
 
 **Selected.**
 
+### systemd-homed as the owner-account manager
+
+systemd-homed provides home-area and human-user account management, including optionally encrypted storage. It was considered as an implementation component, but is **not selected as the complete TALKEN identity architecture**. TALKEN requires phone-specific BFU/AFU behavior, a restricted pre-unlock service allowlist, a dedicated authentication/key-release boundary, and application permission brokers. Individual systemd components MAY be reused if later prototypes prove compatibility, but they do not replace these product-level contracts.
+
 ## Decision
 
 TALKEN first generation adopts a local-first, single-primary-owner model.
@@ -91,3 +95,5 @@ Validation requires offline first-run setup, owner authentication and lock-state
 - [07 — Security Architecture](../07-security-architecture.md)
 - [08 — Data and Identity Architecture](../08-data-and-identity-architecture.md)
 - [ADR-0004 — Defense-in-Depth Security Baseline](ADR-0004-security-baseline.md)
+- [Linux fscrypt documentation](https://docs.kernel.org/filesystems/fscrypt.html)
+- [D-Bus API Design Guidelines](https://dbus.freedesktop.org/doc/dbus-api-design.html)
