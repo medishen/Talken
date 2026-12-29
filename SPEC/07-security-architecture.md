@@ -1,0 +1,352 @@
+# 07 — Security Architecture
+
+> **Status:** Draft  
+> **Architecture decision:** Defense-in-depth Linux security baseline  
+> **Implementation maturity:** Logical controls selected; hardware trust anchors and credential model OPEN
+
+## 1. Purpose
+
+This document defines the security boundaries, threat model, trust chain, access-control model, data protection requirements, update integrity, and operational security baseline for TALKEN.
+
+Security is a system property. It covers the boot chain, kernel, services, applications, user data, connectivity, modem, debug interfaces, manufacturing, updates, and recovery.
+
+This is an architecture baseline, not a claim that TALKEN is already secure or certified. Every control requires implementation and verification on selected hardware.
+
+## 2. Security objectives
+
+TALKEN MUST:
+
+1. Boot only software authorized by the device/project trust chain.
+2. Detect unauthorized modification of production boot and system software.
+3. Prevent an ordinary application or service from freely accessing other services, device nodes, or user data.
+4. Protect personal data at rest against an offline attacker when the device is powered off.
+5. Authenticate software updates and prevent unauthorized installation.
+6. Provide a trusted and recoverable path for security fixes.
+7. Minimize privileged code, credentials, debug exposure, and network attack surface.
+8. Preserve privacy through explicit access control for sensors, communications, and personal data.
+9. Record enough security-relevant events to investigate failures without collecting unnecessary personal content.
+
+## 3. Threat model
+
+### 3.1 In-scope threats
+
+The architecture considers:
+
+- A remote attacker targeting exposed network services or network-facing parsers.
+- A malicious or compromised application attempting to access another application's data or privileged system operations.
+- A compromised unprivileged service attempting to move laterally across the system.
+- A malicious, malformed, replayed, or unauthorized software update.
+- An attacker who obtains a powered-off device or offline storage and attempts to read or alter its contents.
+- Unauthorized physical access to production debug, bootloader, USB, recovery, or factory interfaces.
+- Accidental corruption, interrupted updates, and component failures that could undermine integrity or availability.
+- Compromised or vulnerable third-party components in the software supply chain.
+
+### 3.2 Trust assumptions and limitations
+
+The design assumes that the selected SoC's immutable boot ROM, hardware root of trust, production trust anchors, and the project's release-signing process are trustworthy. This assumption must be assessed for each candidate platform.
+
+The cellular baseband/modem firmware is expected to remain vendor-controlled. It is treated as a separate, potentially opaque trust domain. The host must minimize the interface exposed to it and must not grant the modem arbitrary access to application memory or privileged Linux services.
+
+The architecture does not claim complete protection against invasive semiconductor attacks, advanced fault injection, side-channel attacks, compromised manufacturing facilities, malicious silicon, or compromise of the kernel while it is running with access to decrypted user data.
+
+A device that is already unlocked and compromised at kernel or root privilege cannot be assumed to keep its active plaintext data secret from that compromise.
+
+### 3.3 Security boundaries
+
+The following boundaries MUST be explicit:
+
+1. Hardware root of trust → bootloader → kernel and boot artifacts.
+2. Verified operating-system image → mutable system state and user data.
+3. Kernel and privileged system services → ordinary processes.
+4. One application/service security domain → another domain.
+5. Application processor → cellular modem/baseband.
+6. Trusted update and recovery path → downloaded or externally supplied update content.
+7. Production device → factory, debug, and service interfaces.
+8. User-authorized data → system services and applications receiving permission to access it.
+
+## 4. Secure boot and system integrity
+
+### 4.1 Chain of trust
+
+**Decision:** Production TALKEN devices MUST use a hardware-rooted verified boot chain wherever supported by the selected SoC.
+
+The intended chain is:
+
+1. Immutable SoC boot ROM verifies the first mutable boot stage using a hardware-protected trust anchor.
+2. Each boot stage verifies the next stage before transferring control.
+3. Bootloader policy verifies the kernel, device tree, initramfs, and other boot-critical artifacts.
+4. The verified boot configuration supplies an authenticated system-root integrity reference.
+5. The kernel uses **dm-verity** to verify the read-only root filesystem as blocks are read.
+
+The exact stages, image formats, key storage, and verification mechanism depend on the selected processor and boot ROM.
+
+### 4.2 Read-only system image
+
+The production operating-system root filesystem SHOULD be immutable and integrity-verified. dm-verity is selected as the preferred block-integrity mechanism for the read-only root filesystem, provided the selected boot chain can authenticate the expected root hash.
+
+Mutable configuration, logs, caches, update metadata, and user data MUST be stored separately from the verified system image. Writable system changes MUST NOT silently bypass the integrity boundary.
+
+A verification failure MUST lead to a documented fail-closed or recovery behavior. The user must not be silently placed into an unverified production system.
+
+### 4.3 Boot state
+
+Production devices MUST have a locked boot policy. Unlocking the bootloader, where supported, must be an explicit owner action, visibly change device integrity state, and protect or erase existing user data before allowing untrusted images.
+
+Development devices MAY use development keys and an unlocked bootloader. Development trust anchors MUST NOT be accepted by production devices.
+
+### 4.4 Rollback protection
+
+Production software MUST have an anti-rollback strategy for security-critical boot and system components.
+
+The preferred implementation is a monotonic version or security counter protected by SoC secure storage, RPMB, eFuse, TEE, or another hardware-backed mechanism supported by the selected platform.
+
+The exact storage mechanism and recovery exceptions remain OPEN. A design that merely stores the newest version in an ordinary writable filesystem is not sufficient against an attacker able to roll back that filesystem.
+
+## 5. Update and recovery security
+
+RAUC remains the selected update framework from the software architecture.
+
+- Every production update bundle MUST be cryptographically signed.
+- The device MUST verify the bundle against an explicitly provisioned release trust store before installation.
+- Update transport security (for example TLS) is supplemental; it MUST NOT replace signature verification.
+- Signing private keys MUST NOT be stored in the repository, ordinary build artifacts, or on target devices.
+- Release signing SHOULD be performed using an HSM or PKCS#11-capable protected key service.
+- Development, test, and production signing authorities MUST be separate.
+- Update manifests MUST identify compatible device/hardware variants and the intended component versions.
+- Installation MUST target the inactive system slot when using the selected A/B scheme.
+- The boot-success and automatic-recovery policy MUST prevent an interrupted or failed update from silently becoming the trusted system.
+- Bootloader, recovery image, modem firmware, and other separately updated firmware MUST have an authenticated update path.
+- Recovery mode MUST verify the authenticity and compatibility of software it installs.
+
+Key rotation, revocation, compromise response, offline update authorization, and anti-rollback integration MUST be designed before production release.
+
+RAUC signature verification and dm-verity serve different purposes: the former authenticates update bundles before installation; the latter checks read-only system blocks at runtime against an authenticated root hash.
+
+## 6. Mandatory access control and process isolation
+
+### 6.1 SELinux
+
+**Decision:** SELinux is selected as TALKEN's Linux Mandatory Access Control (MAC) framework.
+
+Production builds MUST run SELinux in **Enforcing** mode with a project-maintained policy. Each privileged service MUST have a dedicated security domain and only the permissions required for its function.
+
+A production image MUST NOT ship with SELinux disabled or globally permissive. Permissive mode MAY be used temporarily during development and policy creation, but release acceptance requires enforcing mode and tests that demonstrate expected denials.
+
+The selected kernel and BSP MUST support SELinux. If a candidate platform cannot maintain SELinux support, it requires a documented exception and a new architecture decision; silently substituting weaker defaults is not allowed.
+
+### 6.2 Linux identities and service privileges
+
+- Services SHOULD run under dedicated unprivileged Unix identities.
+- Root execution MUST be limited to operations that require it.
+- Linux capabilities MUST be minimized and explicitly assigned.
+- Services MUST NOT share writable state or credentials without a documented need.
+- Privileged operations MUST be exposed through narrow, authenticated service APIs rather than general-purpose shell commands.
+- File ownership, POSIX permissions, ACLs, and SELinux policy MUST be used together.
+
+### 6.3 systemd sandboxing
+
+systemd service hardening is selected as an additional defense layer. Each service SHOULD enable the applicable restrictions, such as:
+
+- **NoNewPrivileges=**
+- **ProtectSystem=**
+- **ProtectHome=**
+- **PrivateTmp=**
+- **PrivateDevices=**
+- **CapabilityBoundingSet=**
+- **RestrictAddressFamilies=**
+- **SystemCallFilter=**
+- **DevicePolicy= / DeviceAllow=**
+
+The exact settings MUST be validated per service. A hardening directive that disables a required protection or is unavailable on the target kernel must be visible in build/test evidence, not assumed effective.
+
+systemd sandboxing does not replace SELinux, kernel hardening, or service-level authorization.
+
+### 6.4 Kernel attack-surface reduction
+
+Production kernel configuration SHOULD disable unused protocols, filesystems, drivers, debug facilities, and interfaces. Kernel self-protection features supported by the selected LTS kernel SHOULD be enabled and validated.
+
+Out-of-tree kernel modules MUST be minimized. Production module loading SHOULD be restricted to trusted, authenticated modules where the platform supports module signature enforcement.
+
+## 7. Application security
+
+The first-generation baseline does not promise Android APK compatibility. The third-party application distribution model remains OPEN.
+
+Until an application sandbox and permission model are implemented and tested, production TALKEN MUST NOT provide unrestricted installation of arbitrary third-party native binaries.
+
+The future application model MUST provide:
+
+- Separate process identity and SELinux security domain for each application or trust class.
+- Restricted filesystem and inter-process access.
+- No direct access to privileged device nodes.
+- Explicit permission-mediated access to contacts, messages, location, camera, microphone, and other sensitive resources.
+- Resource and background execution controls.
+- A defined application signing, update, uninstall, and revocation path.
+- Isolation that remains effective when an application is compromised.
+
+Namespaces, seccomp, cgroups, read-only filesystem views, and brokered APIs MAY be combined with SELinux to implement the sandbox. The exact packaging and runtime model is deferred to the application architecture decision.
+
+## 8. Data-at-rest protection and key management
+
+### 8.1 Encryption requirement
+
+**Decision:** All personal user data and sensitive persistent device data MUST be encrypted at rest in production builds.
+
+Encryption MUST cover user documents, messages, contacts, credentials, application-private data, and other sensitive content. Temporary plaintext copies, crash dumps, backups, logs, and caches MUST be included in the data-protection review.
+
+The encryption mechanism MUST use maintained Linux/filesystem/cryptographic components. TALKEN MUST NOT implement its own cryptographic algorithms or key-derivation schemes.
+
+### 8.2 Locked-device behavior
+
+The device must distinguish data required for essential system functions before user unlock from personal data that requires successful user authentication.
+
+**OPEN:** The exact Device-Encrypted (DE) and Credential-Encrypted (CE) data split, filesystem encryption mechanism, unlock factors, and key lifecycle must be specified after the user authentication and telephony requirements are defined.
+
+fscrypt is the preferred candidate for per-directory/per-user credential-encrypted data where the selected filesystem supports it. Its metadata confidentiality limits and online-attack limitations must be considered. Block-level encryption MAY be needed for additional metadata or partition protection.
+
+### 8.3 Key management
+
+- Device-unique secrets MUST be provisioned per device; factory-wide shared secrets are prohibited.
+- Root, boot, update, device-identity, and user-data encryption keys MUST have distinct roles and access policies.
+- Long-term private keys MUST NOT be embedded as plaintext in a firmware image or source repository.
+- Hardware-backed key storage or derivation through a TEE, secure element, RPMB, or SoC key service SHOULD be used when supported.
+- User-data encryption keys MUST be separated from ordinary filesystem permissions and service credentials.
+- Key export, recovery, replacement, revocation, and device reset behavior MUST be documented.
+- Cryptographic algorithm selection and key sizes MUST follow maintained, reviewed cryptographic standards and the platform's supported implementation; custom cryptography is prohibited.
+
+## 9. Network and communication security
+
+- Production devices MUST expose no unnecessary listening network services.
+- Unsolicited inbound traffic MUST be denied by default unless a specific product requirement authorizes it.
+- SSH, developer shells, remote debugging, and diagnostic services MUST be absent or disabled in production unless explicitly authorized through a controlled service process.
+- Network-facing services MUST run with least privilege and use authenticated, encrypted protocols.
+- TLS certificate validation MUST NOT be disabled to work around connectivity problems.
+- Secrets and access tokens MUST NOT be logged.
+- The modem/baseband interface MUST be isolated behind a narrowly scoped service boundary.
+- Modem-originated messages and data MUST be treated as untrusted input.
+- Debug and host communication interfaces MUST be tested for unauthorized access and protocol abuse.
+
+## 10. Privacy and sensitive capabilities
+
+The system MUST enforce explicit permission checks for access to sensitive user data and device capabilities.
+
+At minimum, the permission model must address contacts, messages, call history, location, camera, microphone, files, and network access.
+
+The system UI SHOULD provide clear indicators when camera or microphone access is active and a way to review/revoke application permissions.
+
+The project SHOULD minimize telemetry and collect no personal content by default. Diagnostic reports MUST avoid sensitive payloads and provide a clear user-controlled export path.
+
+Whether physical camera/microphone disconnect controls, hardware privacy indicators, biometric authentication, and cloud backup are product requirements remains OPEN.
+
+## 11. Debug, factory, and production lifecycle
+
+Development, factory, service, and production builds MUST have distinct security policies.
+
+Production devices MUST:
+
+- Have no shared default passwords or universal service credentials.
+- Restrict or disable JTAG, UART consoles, USB boot, bootloader shell, and debug unlock paths as supported by hardware.
+- Use authenticated, logged service authorization for any retained repair interface.
+- Avoid exposing signing keys or provisioning credentials to normal factory workstations.
+- Receive unique device identity and key material through a controlled provisioning process.
+- Erase or cryptographically invalidate user data before reassignment, refurbishment, or ownership transfer.
+- Keep production boot trust anchors separate from development trust anchors.
+
+The exact production provisioning process and service/recovery authorization model remain OPEN.
+
+## 12. Secure development and software supply chain
+
+The build and release process MUST:
+
+- Pin source revisions and record all external layers and dependencies.
+- Produce a machine-readable Software Bill of Materials (SBOM) for each production release.
+- Track known vulnerabilities affecting included components.
+- Define a security patch and release policy.
+- Scan and review third-party components and build inputs.
+- Keep release signing credentials outside normal source control and build artifacts.
+- Sign release artifacts and preserve verifiable build provenance.
+- Review kernel/BSP patches and minimize vendor-only code.
+- Record security-relevant configuration changes and test evidence.
+
+The SBOM format, vulnerability severity policy, disclosure process, and supported security-maintenance lifetime remain OPEN and require dedicated decisions.
+
+## 13. Security logging and incident response
+
+Security-relevant events SHOULD include:
+
+- Boot integrity and verification failures.
+- Update signature rejection and slot rollback.
+- SELinux access denials and policy violations.
+- Authentication and permission changes.
+- Debug-interface access and service-mode entry.
+- Unexpected privilege or service failures.
+- Key provisioning and revocation events, without logging secret material.
+
+Logs MUST be bounded, access-controlled, and designed to avoid storing personal content or secrets. The device MUST define how security diagnostics can be exported by the owner or authorized service process.
+
+A documented vulnerability-reporting contact, triage process, severity policy, patch delivery path, and end-of-support policy are required before public release.
+
+## 14. Security requirements
+
+- **SEC-001:** Production devices MUST use a hardware-rooted verified boot chain where supported by the selected platform.
+- **SEC-002:** Boot-critical artifacts MUST be authenticated before execution.
+- **SEC-003:** The production read-only system root SHOULD use dm-verity or an equivalent authenticated integrity mechanism.
+- **SEC-004:** Production boot policy MUST be locked; development trust anchors MUST NOT be accepted by production devices.
+- **SEC-005:** Security-critical boot and system components MUST have an anti-rollback strategy.
+- **SEC-006:** Production update bundles MUST be cryptographically authenticated before installation.
+- **SEC-007:** Release signing keys MUST be isolated from source control, ordinary build artifacts, and target devices.
+- **SEC-008:** A/B update and recovery behavior MUST preserve a trusted boot path after interruption or failure.
+- **SEC-009:** SELinux MUST be enabled and enforcing in production.
+- **SEC-010:** Privileged services MUST run with least privilege and dedicated security domains.
+- **SEC-011:** systemd sandboxing SHOULD be applied per service as defense in depth.
+- **SEC-012:** Production builds MUST minimize unused kernel features, modules, debug paths, and exposed services.
+- **SEC-013:** Personal user data and sensitive persistent device data MUST be encrypted at rest.
+- **SEC-014:** Device identity and cryptographic secrets MUST be unique per device and protected from ordinary applications.
+- **SEC-015:** Applications MUST use explicit permission-mediated APIs for sensitive resources.
+- **SEC-016:** Production network exposure MUST be deny-by-default.
+- **SEC-017:** Modem/baseband communications MUST remain isolated behind a narrow, validated host interface.
+- **SEC-018:** Debug and factory access MUST be restricted by a documented production policy.
+- **SEC-019:** Production releases MUST include an SBOM and vulnerability review evidence.
+- **SEC-020:** Security diagnostics MUST avoid exposing secrets or personal content.
+- **SEC-021:** TALKEN MUST NOT implement custom cryptographic algorithms or security protocols.
+- **SEC-022:** Security-sensitive functions MUST have documented threat assumptions and verification tests.
+
+## 15. Open decisions and required validation
+
+1. SoC hardware root of trust, boot ROM behavior, secure boot key storage, and attestation capability.
+2. Anti-rollback storage and authenticated recovery exceptions.
+3. User unlock model and DE/CE data split.
+4. Filesystem, fscrypt/dm-crypt use, key derivation, and hardware-backed key integration.
+5. Application sandbox/runtime, permissions, and third-party distribution policy.
+6. Per-service SELinux policy and production enforcement validation.
+7. Device identity provisioning and factory key-management workflow.
+8. Debug, repair, and recovery authorization model.
+9. SBOM format, vulnerability triage, disclosure process, and patch SLA.
+10. Privacy indicators, hardware privacy controls, and biometric authentication scope.
+11. Modem/baseband threat review and host interface fuzzing strategy.
+12. Security maintenance lifetime and end-of-support handling.
+
+## 16. Exit criteria
+
+The security architecture can be promoted to an implementation baseline when:
+
+- A candidate SoC demonstrates verified boot and a viable anti-rollback mechanism.
+- Boot, kernel, system image, update, and recovery trust chains are documented and tested.
+- SELinux runs in enforcing mode with service-specific policy.
+- Service hardening and privilege boundaries are tested.
+- Data-at-rest encryption and key management are demonstrated on target hardware.
+- Application isolation and permissions are implemented before third-party installation is enabled.
+- Production debug and factory interfaces are locked or authenticated.
+- SBOM generation, vulnerability triage, and security update delivery are operational.
+- Security tests cover malformed updates, downgrade attempts, permission violations, service compromise, storage extraction, and recovery abuse.
+
+## 17. References
+
+- [Linux Kernel Self-Protection](https://docs.kernel.org/security/self-protection.html)
+- [SELinux Architecture — Red Hat Documentation](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html/using_selinux/getting-started-with-selinux)
+- [Linux dm-verity](https://docs.kernel.org/admin-guide/device-mapper/verity.html)
+- [Linux fscrypt](https://docs.kernel.org/filesystems/fscrypt.html)
+- [Linux Kernel Key Retention Service](https://docs.kernel.org/security/keys/core.html)
+- [systemd Service Sandboxing](https://www.freedesktop.org/software/systemd/man/latest/systemd.exec.html)
+- [RAUC — Creating and Verifying Signed Bundles](https://rauc.readthedocs.io/en/latest/using.html)
+- [RAUC — Update Integration](https://rauc.readthedocs.io/en/latest/integration.html)
+- [Verified Boot and Rollback Protection — Android Open Source Project](https://source.android.com/docs/security/features/verifiedboot)
