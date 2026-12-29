@@ -186,23 +186,11 @@ The initial product will use a native Linux application model.
 
 ## 11. Security architecture
 
-The software architecture MUST implement defense in depth.
+The normative threat model and security controls are defined in [07 — Security Architecture](07-security-architecture.md).
 
-The intended baseline is:
+The software platform MUST support the accepted baseline: hardware-rooted verified boot where available, authenticated boot artifacts, an immutable dm-verity-protected root filesystem where supported, production SELinux enforcing mode, least-privilege services, per-service systemd sandboxing, encrypted personal data, signed RAUC updates, and restricted production debug interfaces.
 
-1. Hardware root of trust where supported by the selected processor.
-2. Verified boot chain with signed boot artifacts.
-3. Restricted bootloader configuration and controlled recovery access.
-4. Verified or integrity-protected system partitions.
-5. Least-privilege system services.
-6. Application isolation and explicit permissions.
-7. Encryption for user data at rest, using hardware-backed key protection where available.
-8. Signed update artifacts and rollback protection.
-9. Production restrictions on debug interfaces and credentials.
-
-dm-verity is the preferred mechanism for integrity verification of a read-only system root filesystem if supported by the selected storage and boot chain.
-
-Exact bootloader, key storage, user-data encryption, and rollback implementation remain platform-dependent and require an explicit security design.
+The software implementation MUST expose the required kernel configuration, filesystem, cryptographic, audit, and recovery capabilities. Platform-dependent details and user/application policy are tracked as open decisions in the security specification and GitHub Issues.
 
 ## 12. System updates and recovery
 
