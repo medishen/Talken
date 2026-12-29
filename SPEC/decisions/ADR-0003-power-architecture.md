@@ -75,3 +75,13 @@ Validation requires measuring battery-input and subsystem power under reproducib
 - [04 — Hardware Architecture](../04-hardware-architecture.md)
 - [05 — Software Architecture](../05-software-architecture.md)
 - [06 — Power Architecture](../06-power-architecture.md)
+
+
+## External references
+
+- [Linux Runtime Power Management Framework](https://www.kernel.org/doc/html/latest/power/runtime_pm.html)
+- [Linux System Sleep States](https://www.kernel.org/doc/html/latest/admin-guide/pm/sleep-states.html)
+- [Linux Device Power Management Basics](https://www.kernel.org/doc/html/latest/driver-api/pm/devices.html)
+- [Linux Power Supply Class](https://www.kernel.org/doc/html/latest/power/power_supply_class.html)
+- [Linux Thermal Sysfs Interface](https://www.kernel.org/doc/html/latest/driver-api/thermal/sysfs-api.html)
+- [systemd Sleep and Hibernation Configuration](https://www.freedesktop.org/software/systemd/man/latest/sleep.conf.d.html)
