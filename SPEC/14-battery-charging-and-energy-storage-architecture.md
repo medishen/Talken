@@ -473,6 +473,8 @@ The exact legal and standards matrix remains OPEN until target markets, product 
 
 ## 15. Requirements
 
+### 15.1 Power-management requirements
+
 | ID | Requirement | Verification direction |
 |---|---|---|
 | PWR-018 | Battery safety protection MUST remain effective without Linux, user space, or a network connection. | Hardware fault and power-removal tests |
@@ -490,6 +492,8 @@ The exact legal and standards matrix remains OPEN until target markets, product 
 | PWR-030 | USB-C/USB-PD behavior MUST meet applicable target-market charging requirements and preserve safe source/cable negotiation. | Compatibility and regulatory test |
 | PWR-031 | The prototype MUST permit reproducible measurement of battery, input, and major system power behavior. | Instrumentation review and measurement test |
 | PWR-032 | Charging policy MUST reduce or stop charge as required by battery and system thermal limits. | Temperature-chamber and fault tests |
+
+### 15.2 Battery and charging hardware requirements
 
 | ID | Requirement | Verification direction |
 |---|---|---|
@@ -535,7 +539,15 @@ The battery and charging architecture is ready to enter component trade studies 
 - Test instrumentation and repeatable safety, charge, power, and aging test plans exist.
 - No cell, pack, PMIC, charger, gauge, or charging profile is treated as selected without supporting evidence and a recorded decision.
 
-## 18. References
+## 18. Implementation issues
+
+- [#76 — Battery cell chemistry, pack topology, and supplier candidates](https://github.com/medishen/Talken/issues/76)
+- [#77 — Charger, dynamic power-path, and USB-C/Power Delivery integration](https://github.com/medishen/Talken/issues/77)
+- [#78 — Independent battery protection, temperature sensing, and fault responses](https://github.com/medishen/Talken/issues/78)
+- [#79 — Fuel-gauge telemetry, battery health, and charging policy](https://github.com/medishen/Talken/issues/79)
+- [#80 — Battery safety, charging, lifetime, and market-compliance verification](https://github.com/medishen/Talken/issues/80)
+
+## 19. References
 
 - Linux power-supply class: https://docs.kernel.org/power/power_supply_class.html
 - Linux Charger Manager: https://docs.kernel.org/power/charger-manager.html
