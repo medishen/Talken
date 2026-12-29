@@ -10,6 +10,8 @@ This document defines the user-experience architecture of TALKEN: the system-own
 
 It defines logical responsibilities and requirements, not a finished visual design. Screen dimensions, aspect ratio, display technology, physical controls, gesture geometry, typography scale, colors, and detailed layouts remain open until supported by product research and hardware prototypes.
 
+The physical display, touch, key, and haptic contracts that support this UX are defined in [12 — Display and Input Architecture](12-display-and-input-architecture.md). That document does not select a physical panel or input component.
+
 ## 2. UX goals
 
 The TALKEN experience MUST support:
