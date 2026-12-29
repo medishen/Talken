@@ -16,6 +16,7 @@ The specification defines what TALKEN is intended to be, the constraints that sh
 | [01 — Vision and Principles](01-vision-and-principles.md) | Product philosophy and engineering principles | Draft |
 | [02 — Product Definition](02-product-definition.md) | Product category, user experience, capability boundaries | Draft |
 | [03 — System Architecture](03-system-architecture.md) | System decomposition, boundaries, interfaces, architecture constraints | Draft |
+| [04 — Hardware Architecture](04-hardware-architecture.md) | Hardware subsystems, interfaces, constraints, and open selections | Draft |
 | [Decisions](decisions/README.md) | Architecture Decision Records (ADRs) | Active |
 
 Additional hardware, software, electrical, mechanical, manufacturing, security, and validation specifications will be added as their requirements become sufficiently defined.
