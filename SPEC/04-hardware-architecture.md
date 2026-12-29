@@ -331,7 +331,7 @@ The power subsystem includes:
 - Thermal sensing and protection.
 - USB input and power negotiation, where supported.
 
-Power-system behavior and software/hardware responsibilities are governed by [06 — Power Architecture](06-power-architecture.md). That document defines the three-layer policy model, device and system power states, wakeup behavior, thermal policy, and energy validation requirements. This hardware document remains authoritative for physical power components, electrical constraints, and safety interfaces.
+Power-system behavior and software/hardware responsibilities are governed by [06 — Power Architecture](06-power-architecture.md). Detailed battery-pack, protection, charging, power-path, USB-C/PD, and fuel-gauge contracts are defined in [14 — Battery, Charging and Energy Storage Architecture](14-battery-charging-and-energy-storage-architecture.md). This hardware document remains authoritative for physical power components, electrical constraints, and safety interfaces.
 
 ### 12.1 Architecture requirements
 
@@ -342,6 +342,8 @@ Power-system behavior and software/hardware responsibilities are governed by [06
 - **HW-054:** Battery state reporting MUST be sufficiently accurate for safe and predictable user-facing behavior.
 - **HW-055:** The system MUST define behavior for low battery, thermal events, charger insertion/removal, and unexpected power loss.
 - **HW-056:** Power measurements MUST be possible at subsystem or rail level during development.
+
+Detailed battery/charging hardware requirements are defined as HW-113..HW-121 in [14 — Battery, Charging and Energy Storage Architecture](14-battery-charging-and-energy-storage-architecture.md).
 
 ### 12.2 Power-state model
 
@@ -448,7 +450,8 @@ Production hardware MUST define how debug access is secured, restricted, or disa
 | HW-020–025 | Cellular, RF, SIM, modem power and recovery constraints defined | Modem integration and RF validation |
 | HW-030–033 | Audio use cases, acoustics, routing and power defined | Audio measurements and user tests |
 | HW-040–042 | Sensors have use cases and privacy/power treatment | Requirements and power tests |
-| HW-050–056 | Power rails, peaks, charging, safety and measurement defined | Power integrity and safety tests |
+| HW-050–056 | Core power rails, battery/charging safety and measurement defined | Power integrity and safety tests |
+| HW-113–121 | Battery pack, protection, power-path, gauge, thermal sensing, wired input and traceability | Supplier, hardware, safety, interoperability and service validation |
 | HW-060–063 | Initial mechanical, RF, thermal and repair constraints | Mechanical, RF, thermal validation |
 | HW-087–112 | Detailed packaging, battery, RF, thermal, enclosure, serviceability and manufacturing requirements | CAD, prototype, regulatory, repair, environmental, and production validation |
 | HW-070–086 | Display presentation, touch, input routing, physical controls, haptics, and failure behavior defined | Driver/compositor integration, physical usability, power, and fault-injection tests |
