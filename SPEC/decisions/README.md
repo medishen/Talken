@@ -14,6 +14,7 @@ An ADR records not only the selected option, but also the context, constraints, 
 - [ADR-0006 — Flatpak Application Deployment and Sandbox Baseline](ADR-0006-flatpak-app-model.md) — ACCEPTED
 - [ADR-0007 — Domain-Oriented, Brokered System Services](ADR-0007-system-services.md) — ACCEPTED
 - [ADR-0008 — Mobile Shell and Interaction Model](ADR-0008-mobile-shell-interaction-model.md) — PROPOSED
+- [ADR-0009 — Compositor-Centered Display and Input Pipeline](ADR-0009-display-input-pipeline.md) — PROPOSED
 
 ## When to create an ADR
 
