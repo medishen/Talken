@@ -285,3 +285,17 @@ The power architecture can be promoted to an implementation baseline when:
 - Low-battery and thermal responses are validated.
 - Total and subsystem power are measured under reproducible workloads.
 - The design meets the accepted safety, thermal, responsiveness, and battery-life requirements.
+
+
+## 18. References
+
+The following upstream documentation describes the kernel and service mechanisms selected by this architecture. Platform support and measured behavior must still be verified for the chosen hardware.
+
+- [Linux Runtime Power Management Framework](https://www.kernel.org/doc/html/latest/power/runtime_pm.html)
+- [Linux Device Power Management Basics](https://www.kernel.org/doc/html/latest/driver-api/pm/devices.html)
+- [Linux System Sleep States](https://www.kernel.org/doc/html/latest/admin-guide/pm/sleep-states.html)
+- [Linux CPU Frequency Scaling](https://www.kernel.org/doc/html/latest/admin-guide/pm/cpufreq.html)
+- [Linux Device Frequency Scaling](https://www.kernel.org/doc/html/latest/driver-api/devfreq.html)
+- [Linux Power Supply Class](https://www.kernel.org/doc/html/latest/power/power_supply_class.html)
+- [Linux Thermal Sysfs Interface](https://www.kernel.org/doc/html/latest/driver-api/thermal/sysfs-api.html)
+- [systemd Sleep and Hibernation Configuration](https://www.freedesktop.org/software/systemd/man/latest/sleep.conf.d.html)
