@@ -34,7 +34,7 @@ UI behavior SHOULD remain independent of specific display and touch hardware. Re
 
 Responsibilities include built-in applications, the application lifecycle, application-facing APIs, permissions, and background execution policy.
 
-The first-generation baseline is native Linux applications using the TALKEN application and service APIs. Android APK compatibility is not promised.
+The first-generation baseline uses native Linux applications. Core platform components and privileged services are delivered in the Yocto image; installable first-party and third-party user applications use the Flatpak baseline and the versioned TALKEN runtime. Access to owner data and hardware is mediated through portals and TALKEN service APIs. Android APK compatibility is not promised. See [09 — Application Architecture](09-application-architecture.md).
 
 ### 3.3 System Services Layer
 
