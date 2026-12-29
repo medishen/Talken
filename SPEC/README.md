@@ -1,0 +1,61 @@
+# TALKEN Specification
+
+> **Status:** Initial draft  
+> **Product direction:** Smart phone  
+> **Specification version:** 0.1.0
+
+This directory contains the normative product and engineering specification for TALKEN.
+
+The specification defines what TALKEN is intended to be, the constraints that shape it, the system architecture, and the requirements that implementation and validation must satisfy. It is the project’s engineering source of truth; implementation notes, experiments, and learning material should link back to the relevant requirements and decisions.
+
+## Documents
+
+| Document | Scope | Status |
+|---|---|---|
+| [00 — Overview](00-overview.md) | Purpose, scope, terminology, status model | Draft |
+| [01 — Vision and Principles](01-vision-and-principles.md) | Product philosophy and engineering principles | Draft |
+| [02 — Product Definition](02-product-definition.md) | Product category, user experience, capability boundaries | Draft |
+| [03 — System Architecture](03-system-architecture.md) | System decomposition, boundaries, interfaces, architecture constraints | Draft |
+| [Decisions](decisions/README.md) | Architecture Decision Records (ADRs) | Active |
+
+Additional hardware, software, electrical, mechanical, manufacturing, security, and validation specifications will be added as their requirements become sufficiently defined.
+
+## Normative language
+
+The terms **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, and **MAY** are used in their conventional requirements sense:
+
+- **MUST / MUST NOT:** mandatory requirement.
+- **SHOULD / SHOULD NOT:** strong recommendation; deviations require a documented reason.
+- **MAY:** optional capability or implementation choice.
+
+A requirement is not considered verified merely because it has been implemented. Verification evidence must be recorded.
+
+## Decision status
+
+- **ACCEPTED:** explicitly approved project decision.
+- **PROPOSED:** recommended direction awaiting approval or validation.
+- **OPEN:** unresolved; multiple viable choices remain.
+- **DEFERRED:** intentionally postponed until a later phase.
+- **REJECTED:** considered and explicitly not selected.
+
+Do not silently promote a PROPOSED or OPEN item to ACCEPTED.
+
+## Requirement identifiers
+
+Requirements use stable identifiers:
+
+- `PRD-xxx`: product requirements.
+- `SYS-xxx`: system requirements.
+- `HW-xxx`: hardware requirements.
+- `SW-xxx`: software requirements.
+- `UX-xxx`: user-experience requirements.
+- `SEC-xxx`: security and privacy requirements.
+- `VAL-xxx`: verification and validation requirements.
+
+Identifiers should remain stable when wording changes. Retired requirements should be marked as such rather than having their identifiers reused.
+
+## Change control
+
+Changes that affect product direction, system boundaries, major technology choices, safety, security, or compatibility SHOULD be recorded as an ADR in [decisions/](decisions/README.md).
+
+The specification is versioned. A change to a requirement does not automatically imply that existing implementations comply; affected requirements must be revalidated.
