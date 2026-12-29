@@ -1,0 +1,82 @@
+# Architecture Decision Records
+
+Architecture Decision Records (ADRs) capture significant decisions that shape TALKEN.
+
+An ADR records not only the selected option, but also the context, constraints, alternatives, consequences, and evidence behind the decision.
+
+## When to create an ADR
+
+Create an ADR when a decision affects one or more of:
+
+- Product direction or supported capabilities.
+- Processor, memory, modem, display, battery, or other major hardware.
+- Operating system, kernel, runtime, or application model.
+- Hardware/software interfaces or subsystem boundaries.
+- Security, privacy, boot, update, or recovery.
+- Power architecture or significant performance constraints.
+- Manufacturing, certification, repairability, or long-term maintainability.
+
+Small implementation details do not need an ADR unless they establish a lasting constraint.
+
+## Status
+
+Use the specification status model:
+
+- **PROPOSED:** candidate decision under consideration.
+- **ACCEPTED:** approved decision.
+- **REJECTED:** considered and not selected.
+- **SUPERSEDED:** replaced by a later ADR.
+
+An ADR should not be silently rewritten after acceptance. If a decision changes, create a new ADR that references the previous one.
+
+## Naming
+
+Use sequential identifiers:
+
+`ADR-0001-short-title.md`
+
+Do not reuse identifiers.
+
+## Template
+
+```markdown
+# ADR-NNNN — Title
+
+- Status: PROPOSED
+- Date: YYYY-MM-DD
+- Decision owners: TALKEN maintainers
+
+## Context
+
+What problem or decision needs to be addressed?
+
+## Constraints
+
+What requirements, limitations, and dependencies apply?
+
+## Options considered
+
+### Option A
+
+Advantages, disadvantages, risks.
+
+### Option B
+
+Advantages, disadvantages, risks.
+
+## Decision
+
+What is selected, and why?
+
+## Consequences
+
+Positive, negative, and neutral consequences.
+
+## Validation
+
+What evidence or tests are required?
+
+## References
+
+Related requirements, documents, experiments, and previous ADRs.
+```
