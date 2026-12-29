@@ -6,7 +6,7 @@
 
 This directory contains the normative product and engineering specification for TALKEN.
 
-The specification defines what TALKEN is intended to be, the constraints that shape it, the system architecture, and the requirements that implementation and validation must satisfy. It is the project’s engineering source of truth; implementation notes, experiments, and learning material should link back to the relevant requirements and decisions.
+The specification defines what TALKEN is intended to be, the constraints that shape it, the system architecture, and the requirements that implementation and validation must satisfy. It is the project's engineering source of truth; implementation notes, experiments, and learning material should link back to the relevant requirements and decisions.
 
 ## Documents
 
@@ -17,9 +17,10 @@ The specification defines what TALKEN is intended to be, the constraints that sh
 | [02 — Product Definition](02-product-definition.md) | Product category, user experience, capability boundaries | Draft |
 | [03 — System Architecture](03-system-architecture.md) | System decomposition, boundaries, interfaces, architecture constraints | Draft |
 | [04 — Hardware Architecture](04-hardware-architecture.md) | Hardware subsystems, interfaces, constraints, and open selections | Draft |
+| [05 — Software Architecture](05-software-architecture.md) | OS, build system, UI, services, applications, security, and updates | Draft |
 | [Decisions](decisions/README.md) | Architecture Decision Records (ADRs) | Active |
 
-Additional hardware, software, electrical, mechanical, manufacturing, security, and validation specifications will be added as their requirements become sufficiently defined.
+Additional electrical, power, mechanical, manufacturing, security, and validation specifications will be added as their requirements become sufficiently defined.
 
 ## Normative language
 
@@ -58,5 +59,3 @@ Identifiers should remain stable when wording changes. Retired requirements shou
 ## Change control
 
 Changes that affect product direction, system boundaries, major technology choices, safety, security, or compatibility SHOULD be recorded as an ADR in [decisions/](decisions/README.md).
-
-The specification is versioned. A change to a requirement does not automatically imply that existing implementations comply; affected requirements must be revalidated.
