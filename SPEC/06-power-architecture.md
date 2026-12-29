@@ -1,0 +1,287 @@
+# 06 — Power Architecture
+
+> **Status:** Draft  
+> **Architecture decision:** Hierarchical, policy-driven power management  
+> **Hardware implementation:** OPEN; dependent on SoC, modem, PMIC, battery, and display selection
+
+## 1. Purpose
+
+This document defines how TALKEN measures, allocates, controls, and validates energy use across the device.
+
+Low power is a product-level requirement, not a late optimization. The architecture must treat energy, responsiveness, connectivity, thermal safety, and battery health as related system concerns.
+
+This document selects the power-management architecture and software responsibilities. It does not select a battery, PMIC, charger, SoC, modem, display, or numerical battery-life target.
+
+## 2. Design principles
+
+1. **Measure before optimizing.** Decisions must be supported by repeatable current, power, energy, temperature, and workload measurements.
+2. **Optimize the complete device.** CPU efficiency alone does not determine battery life; display, modem/RF, memory, conversion losses, sensors, and background activity matter.
+3. **Use the deepest safe state.** Unused devices and domains should enter their lowest supported state without violating responsiveness, connectivity, safety, or data integrity.
+4. **Prefer event-driven behavior.** Avoid periodic polling and unnecessary wakeups.
+5. **Keep policy centralized and mechanisms layered.** The product policy is consistent, while Linux drivers and hardware execute device-specific transitions.
+6. **Thermal and electrical safety override performance preferences.** No software policy may bypass hardware protection or platform thermal limits.
+7. **Do not invent numeric targets.** Battery-life, current, temperature, and wake-latency targets must come from product workloads and hardware characterization.
+
+## 3. Accepted architecture
+
+TALKEN uses a three-layer power architecture:
+
+### 3.1 Hardware and platform layer
+
+Responsibilities include:
+
+- Battery cell, protection, charger, power-path, fuel gauge, PMIC, and regulators.
+- Rail sequencing, reset, power-domain gating, and retention.
+- SoC low-power states and always-on domains.
+- Hardware thermal sensors and protection.
+- Modem and radio power states, including independent operation where supported.
+- Hardware wake sources and interrupt routing.
+
+Hardware must provide safe autonomous protection where software cannot be guaranteed to run.
+
+### 3.2 Linux kernel layer
+
+The Linux kernel owns device-level and system-level power mechanisms:
+
+- Runtime Power Management for devices.
+- System suspend and resume.
+- CPU idle and CPU frequency scaling.
+- Device frequency scaling for applicable GPU, memory, and peripheral domains.
+- Wakeup-source accounting and wakeup-capable device handling.
+- Thermal framework and cooling-device control.
+- Power-supply interfaces for battery and charger information.
+- Driver-level sequencing and dependency handling.
+
+Drivers MUST implement the power behavior required by their hardware. User space MUST NOT replace missing driver power management with ad-hoc register access.
+
+### 3.3 TALKEN Power Manager
+
+A dedicated **TALKEN Power Manager** service is selected as the product-level policy coordinator.
+
+It will:
+
+- Observe battery, charger, thermal, display, modem, connectivity, and system activity state.
+- Maintain the current device power profile and state.
+- Coordinate entry into and exit from screen-off idle and system suspend.
+- Apply background-work and wakeup policies.
+- Request supported platform power transitions through documented system interfaces.
+- Expose power and battery state to trusted system UI and services.
+- Record transition failures, wake reasons, and diagnostic telemetry.
+- Coordinate graceful low-battery behavior and orderly shutdown.
+
+The service SHOULD expose a versioned D-Bus API. It MUST NOT directly manipulate PMIC registers or bypass kernel subsystem drivers.
+
+## 4. Device power-state model
+
+The product uses the following logical states. They describe system behavior, not a promise that every SoC exposes an identically named hardware state.
+
+| State | Expected behavior | Typical entry/exit |
+|---|---|---|
+| Boot / Recovery | Only services required for boot, diagnosis, update, and repair are active | Boot, update, recovery |
+| Active | Main compute, display, input, and requested radios are available | User activity or foreground work |
+| Interactive Idle | UI remains ready; CPU/GPU and display activity are reduced | No immediate foreground workload |
+| Screen-Off Connected Idle | Display is off; essential telephony, network reachability, alarms, and approved background work continue | Screen timeout or power button |
+| System Suspend | User space is frozen; devices and domains enter platform low-power states; approved wake sources remain armed | No urgent work and suspend conditions satisfied |
+| Charging | Charging and thermal policy are active; normal device states may coexist with charging | Charger attach/detach |
+| Low Battery | Nonessential work is reduced and the user is warned; critical communication and safe shutdown are prioritized | Battery threshold or predicted reserve |
+| Critical Battery | The system performs a controlled shutdown or another hardware-approved safe action | Critical reserve or protection event |
+| Thermal Limited | Performance and charging are constrained to remain within safe limits | Thermal sensor threshold |
+
+Charging and Thermal Limited are overlays that may apply while the device is Active, Idle, or Suspended. Low Battery may also coexist with other states.
+
+## 5. Runtime power management
+
+**Decision:** Runtime PM is the default mechanism for reducing power at device level.
+
+Drivers SHOULD automatically suspend devices when they are not in use and resume them on demand. Parent/child dependencies, shared resources, and remote wake capabilities must be modeled correctly.
+
+The product software MUST avoid keeping devices active merely because a service polls them. Services should subscribe to events and release device usage promptly.
+
+Exceptions MUST be justified and documented, for example when a device is required to maintain a critical user-facing service or a wakeup path.
+
+## 6. System suspend and wakeup
+
+### 6.1 Primary target
+
+**Decision:** Suspend-to-RAM (Linux deep suspend, when supported by the selected platform) is the target low-power state for extended screen-off idle.
+
+The platform must retain required memory state and provide a reliable resume path. The modem and any always-on subsystem must continue the functions explicitly required during suspend and be able to wake the application processor for approved events.
+
+### 6.2 Bring-up and fallback
+
+Suspend-to-Idle (S2Idle) MAY be used during early bring-up, on platforms that do not support deeper suspend, or as a diagnostic fallback. It is not accepted as a substitute for proving the lowest practical screen-off power on the final hardware.
+
+The final suspend mode must be selected by measurement on the chosen SoC and board.
+
+### 6.3 Hibernation
+
+Hibernation (suspend-to-disk) is **not part of the first-generation baseline**. Reconsider it only if validated product requirements show a concrete benefit that cannot be met through suspend-to-RAM, controlled shutdown, and reliable boot/recovery.
+
+### 6.4 Wakeup sources
+
+Every wakeup source MUST have:
+
+- A documented product purpose.
+- A hardware and driver capability path.
+- A defined behavior and priority.
+- A measured energy and wake-latency cost.
+- A test covering both valid and spurious wake events.
+
+Candidate wake sources include the power button, touch controller, modem events, RTC/alarm timer, charger insertion, and selected accessory events. The final set remains OPEN.
+
+The system MUST record wake reasons where the platform exposes them. Wakeup locks or inhibitors MUST be bounded by purpose and duration, with diagnostics for long-held locks.
+
+## 7. Modem and connectivity power boundary
+
+The cellular modem is treated as an independently managed power domain whenever the selected hardware supports that partition.
+
+The design must support the required cellular registration and incoming-event behavior while the application processor is asleep. The modem must signal the host for calls, messages, network events, and other explicitly supported functions.
+
+TALKEN MUST define modem states and host wake behavior with the modem integration design. The modem MUST NOT be kept fully active merely because a user-space process is polling its state.
+
+Wi-Fi, Bluetooth, GNSS, NFC, and other radios are controlled according to product use cases, connectivity policy, and measured energy cost. No radio is assumed to remain enabled in every idle state.
+
+Whether a separate always-on microcontroller is needed remains OPEN. It must not be added without a measurable function that cannot be met by the SoC, PMIC, or modem.
+
+## 8. CPU, GPU, memory, and display scaling
+
+- CPU frequency and idle behavior MUST use the Linux CPUFreq/CPUIdle interfaces supported by the platform.
+- Applicable GPU, memory, and peripheral scaling SHOULD use the Linux Devfreq or vendor-supported kernel framework.
+- The initial product MUST prefer maintained kernel drivers and platform-supported governors over a TALKEN-specific kernel governor.
+- Display brightness, refresh behavior, panel self-refresh, and display power rails MUST be controllable independently where the panel and SoC permit.
+- The UI MUST avoid unnecessary animation, rendering, timers, and frame production while the display is off or the interface is visually idle.
+- Frequency and performance policy MUST respect kernel thermal limits and hardware operating constraints.
+
+Exact governors, frequency tables, voltage domains, GPU policy, memory scaling, and display refresh modes are OPEN until the SoC and panel are selected and measured.
+
+## 9. Background execution and wakeup policy
+
+The application and system-service architecture MUST distinguish:
+
+- Foreground interactive work.
+- User-visible time-sensitive background work.
+- Deferrable background work.
+- Periodic maintenance.
+- Work that is prohibited during deep suspend.
+
+Services SHOULD use event notifications, batching, bounded retries, and deferred execution. Periodic tasks MUST justify their interval and expected energy cost.
+
+The Power Manager MAY defer or coalesce noncritical jobs to reduce wakeups. It MUST NOT silently delay emergency communication or another function explicitly classified as critical.
+
+Applications MUST NOT be permitted to hold unbounded system wake locks or request privileged power transitions directly.
+
+## 10. Battery, charging, and power telemetry
+
+The Linux power-supply subsystem is the baseline kernel interface for reporting battery and external power-supply properties.
+
+The TALKEN Power Manager will normalize this information for system policy and UI. The hardware design must provide suitable battery voltage, current, temperature, state-of-charge, charge status, and health information to the extent supported by the selected fuel gauge and cell system.
+
+User-facing battery percentage MUST be calibrated and validated against real discharge and charge behavior. It must not be treated as an exact measurement of remaining runtime.
+
+The power path must account for simultaneous loads, including cellular transmit peaks, CPU/GPU bursts, display activity, audio, and charging. Battery protection and charger safety must remain effective independently of the operating system.
+
+## 11. Thermal architecture
+
+Thermal management is a safety boundary.
+
+- Hardware protection MUST remain effective even if Linux or user space is unavailable.
+- The Linux thermal framework and supported cooling devices SHOULD be used for platform thermal control.
+- Thermal limits MUST take priority over performance profiles and user preferences.
+- CPU/GPU performance, charging current, display brightness, and other controllable loads MAY be reduced under thermal pressure.
+- The device MUST provide predictable user-visible behavior when sustained thermal limits affect operation.
+- Temperature sensors and thermal zones MUST cover the battery and relevant high-power components as required by the final design.
+
+Sensor placement, trip points, hysteresis, skin-temperature limits, charging derating, and emergency cutoff behavior remain OPEN until components, enclosure, and applicable safety constraints are known.
+
+## 12. Power profiles
+
+The first-generation baseline uses three internal policy profiles:
+
+| Profile | Purpose | Policy |
+|---|---|---|
+| Normal | Default everyday behavior | Balance responsiveness, connectivity, and energy |
+| Low Power | Extend remaining battery life | Reduce nonessential background work, display load, and optional radio activity |
+| Thermal Protection | Protect device and user | Enforce thermal limits, reduce performance, and constrain charging |
+
+These are policy profiles, not promises of a particular battery-life gain. Thermal Protection always overrides the other profiles. A user-facing “maximum performance” mode is not included in the baseline.
+
+## 13. Low-battery behavior
+
+The device MUST use staged low-battery handling:
+
+1. **Warning:** communicate low reserve and estimated state clearly.
+2. **Conservation:** reduce nonessential background work and optional high-energy activity.
+3. **Critical reserve:** preserve only explicitly critical functions for as long as safely supported.
+4. **Safe shutdown:** close or sync critical state where possible and shut down before the battery protection circuit is forced to cut power.
+
+Thresholds and actions MUST be based on measured battery behavior, cell limits, load transients, and shutdown margin. Fixed percentages MUST NOT be invented before characterization.
+
+Unexpected power loss and battery protection cutoff MUST be treated as fault conditions and included in data-integrity testing.
+
+## 14. Instrumentation and energy validation
+
+Power optimization MUST use repeatable measurement methods.
+
+The validation setup SHOULD measure:
+
+- Total battery-input voltage, current, and energy.
+- Major subsystem rails where practical.
+- Peak and transient current.
+- Average power over defined workloads.
+- Sleep current and wakeup energy.
+- Resume latency and failed-resume rate.
+- Battery and component temperatures.
+- Wakeup counts, reasons, and duration.
+- CPU, GPU, modem, display, and radio activity correlated with energy use.
+
+Measurements SHOULD use external instrumentation during development; software telemetry alone is insufficient for final power claims.
+
+Every benchmark MUST state hardware revision, firmware, kernel/build revision, battery state and temperature, radio conditions, display brightness/refresh, workload steps, measurement interval, and test environment.
+
+Power regressions SHOULD be detectable in automated or repeatable hardware-in-the-loop tests.
+
+## 15. Power requirements
+
+- **PWR-001:** TALKEN MUST use a hierarchical power architecture spanning hardware, Linux kernel mechanisms, and product-level policy.
+- **PWR-002:** A dedicated TALKEN Power Manager MUST coordinate product power policy and expose a versioned system API.
+- **PWR-003:** Linux Runtime PM MUST be the default device-level power-management mechanism where supported.
+- **PWR-004:** Suspend-to-RAM MUST be the target deep screen-off state when supported by the selected platform.
+- **PWR-005:** S2Idle MAY be used as a bring-up or platform fallback but MUST NOT be assumed to meet final deep-idle targets.
+- **PWR-006:** Hibernation MUST NOT be part of the first-generation baseline without a new decision.
+- **PWR-007:** All enabled wakeup sources MUST have a documented purpose, capability path, and validation test.
+- **PWR-008:** System and service behavior MUST minimize unnecessary polling and wakeups.
+- **PWR-009:** Modem power behavior and host wake signaling MUST support the accepted telephony requirements during screen-off states.
+- **PWR-010:** CPU/GPU/memory scaling MUST use supported kernel and platform mechanisms and MUST respect thermal limits.
+- **PWR-011:** Battery and charger state MUST be exposed through a documented kernel-to-userspace interface.
+- **PWR-012:** Hardware battery protection and charging safety MUST NOT depend on user-space availability.
+- **PWR-013:** Thermal protection MUST override all non-safety performance and power preferences.
+- **PWR-014:** Low-battery behavior MUST follow a staged conservation and safe-shutdown policy.
+- **PWR-015:** Power and energy claims MUST be backed by reproducible workload measurements.
+- **PWR-016:** The product MUST provide diagnostic evidence for suspend failures, wake reasons, and power regressions where the platform supports it.
+- **PWR-017:** A separate always-on controller MUST NOT be added without a documented requirement and measured benefit.
+
+## 16. Open decisions and required validation
+
+1. Target battery-life goals and workload definitions.
+2. Selected SoC support for deep suspend, CPUIdle, CPUFreq, Devfreq, wake routing, and retention.
+3. Modem low-power modes and wake signaling during application-processor suspend.
+4. Required wakeup-source list and priority.
+5. Whether an auxiliary always-on controller is justified.
+6. Battery chemistry, capacity, fuel gauge, PMIC, charger, and power-path architecture.
+7. Thermal sensor placement, trip points, and enclosure temperature limits.
+8. Display self-refresh, variable refresh, brightness, and panel-off behavior.
+9. Radio coexistence and background connectivity policy.
+10. Power instrumentation and production battery validation method.
+
+## 17. Exit criteria
+
+The power architecture can be promoted to an implementation baseline when:
+
+- Product workloads and battery-life targets are accepted.
+- A candidate SoC demonstrates stable suspend/resume with required wake sources.
+- The modem can maintain required network behavior and wake the host as specified.
+- Runtime PM is implemented and measured for critical devices.
+- Battery, charger, thermal, and wakeup telemetry are available.
+- Low-battery and thermal responses are validated.
+- Total and subsystem power are measured under reproducible workloads.
+- The design meets the accepted safety, thermal, responsiveness, and battery-life requirements.
