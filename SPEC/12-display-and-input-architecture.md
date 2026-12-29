@@ -10,7 +10,7 @@ This document translates TALKEN's user-experience and system architecture into r
 
 It defines responsibility boundaries, hardware/software interfaces, power behavior, security constraints, and validation criteria. It is an architecture and requirements document, not a component selection or industrial-design specification.
 
-The display and touch subsystem requirements already present in [04 — Hardware Architecture](04-hardware-architecture.md) remain valid. This document elaborates them and adds the software, interaction, and verification contracts.
+The display and touch subsystem requirements already present in [04 — Hardware Architecture](04-hardware-architecture.md) remain valid. Enclosure packaging, structural support, sealing, thermal integration, and serviceability are coordinated by [13 — Mechanical and Industrial Design Architecture](13-mechanical-and-industrial-design-architecture.md). This document elaborates them and adds the software, interaction, and verification contracts.
 
 ## 2. Scope and non-goals
 
