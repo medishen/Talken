@@ -174,6 +174,8 @@ Applications MUST NOT be permitted to hold unbounded system wake locks or reques
 
 Battery pack retention, expansion allowance, physical protection, replacement path, and enclosure service constraints are defined in [13 — Mechanical and Industrial Design Architecture](13-mechanical-and-industrial-design-architecture.md).
 
+The detailed battery-pack, protection, charger, power-path, USB-C/PD, gauge, charge-limit, and regulatory requirements are defined in [14 — Battery, Charging and Energy Storage Architecture](14-battery-charging-and-energy-storage-architecture.md).
+
 The Linux power-supply subsystem is the baseline kernel interface for reporting battery and external power-supply properties.
 
 The TALKEN Power Manager will normalize this information for system policy and UI. The hardware design must provide suitable battery voltage, current, temperature, state-of-charge, charge status, and health information to the extent supported by the selected fuel gauge and cell system.
@@ -261,6 +263,21 @@ Power regressions SHOULD be detectable in automated or repeatable hardware-in-th
 - **PWR-015:** Power and energy claims MUST be backed by reproducible workload measurements.
 - **PWR-016:** The product MUST provide diagnostic evidence for suspend failures, wake reasons, and power regressions where the platform supports it.
 - **PWR-017:** A separate always-on controller MUST NOT be added without a documented requirement and measured benefit.
+- **PWR-018:** Battery safety protection MUST remain effective without Linux, user space, or a network connection.
+- **PWR-019:** Charging MUST follow the selected cell/pack chemistry and supplier limits.
+- **PWR-020:** The system MUST use a controlled power path between external input, system rails, and battery charging.
+- **PWR-021:** Input and battery charge current MUST respect the most restrictive source, cable, connector, charger, cell, thermal, and system limit.
+- **PWR-022:** Battery and external-source telemetry MUST be exposed through documented kernel-to-userspace interfaces.
+- **PWR-023:** SoC, SoH, capacity, and cycle information MUST have documented definitions, accuracy, validity, and unknown-state behavior.
+- **PWR-024:** Battery charge/health information MUST be available through a trusted system API and user-facing surface.
+- **PWR-025:** Charging MUST remain safe in supported powered-off, suspend, recovery, and OS-failure states.
+- **PWR-026:** If EU smartphone scope applies, the product MUST provide an optional user-selectable feature to terminate charging at 80% of full capacity.
+- **PWR-027:** If EU smartphone scope applies, once the battery is full the default power-management behavior MUST stop supplying further charge power until charge falls below 95% of maximum charge capacity.
+- **PWR-028:** If EU smartphone scope applies, required battery manufacture, first-use, full-cycle, and measured SoH information MUST be end-user accessible.
+- **PWR-029:** Compatible replacement batteries MUST NOT be blocked by software part-pairing that impedes replacement, subject to legitimate safety compatibility checks and applicable law.
+- **PWR-030:** USB-C/USB-PD behavior MUST meet applicable target-market charging requirements and preserve safe source/cable negotiation.
+- **PWR-031:** The prototype MUST permit reproducible measurement of battery, input, and major system power behavior.
+- **PWR-032:** Charging policy MUST reduce or stop charge as required by battery and system thermal limits.
 
 ## 16. Open decisions and required validation
 
@@ -269,7 +286,7 @@ Power regressions SHOULD be detectable in automated or repeatable hardware-in-th
 3. Modem low-power modes and wake signaling during application-processor suspend.
 4. Required wakeup-source list and priority.
 5. Whether an auxiliary always-on controller is justified.
-6. Battery chemistry, capacity, fuel gauge, PMIC, charger, and power-path architecture.
+6. Battery chemistry, capacity, fuel gauge, PMIC, charger, and power-path architecture (detailed in [14 — Battery, Charging and Energy Storage Architecture](14-battery-charging-and-energy-storage-architecture.md)).
 7. Thermal sensor placement, trip points, and enclosure temperature limits.
 8. Display self-refresh, variable refresh, brightness, and panel-off behavior.
 9. Radio coexistence and background connectivity policy.
