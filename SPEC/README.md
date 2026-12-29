@@ -22,6 +22,7 @@ The specification defines what TALKEN is intended to be, the constraints that sh
 | [07 — Security Architecture](07-security-architecture.md) | Threat model, verified boot, access control, encryption, updates, privacy, and lifecycle security | Draft |
 | [08 — Data and Identity Architecture](08-data-and-identity-architecture.md) | Owner profile, identity domains, authentication, DE/CE data, app data, privacy, and lifecycle | Draft |
 | [09 — Application Architecture](09-application-architecture.md) | App classes, Flatpak runtime, sandboxing, permissions, lifecycle, distribution, and SDK | Draft |
+| [10 — System Services Architecture](10-system-services-architecture.md) | Service boundaries, ownership, D-Bus/portal IPC, providers, workflows, and failure handling | Draft |
 | [Decisions](decisions/README.md) | Architecture Decision Records (ADRs) | Active |
 
 Additional electrical, power, mechanical, manufacturing, security, and validation specifications will be added as their requirements become sufficiently defined.
@@ -58,6 +59,8 @@ Requirements use stable identifiers:
 - `UX-xxx`: user-experience requirements.
 - `SEC-xxx`: security and privacy requirements.
 - `IDN-xxx`: data, identity, and owner-account requirements.
+- `APP-xxx`: application platform, packaging, sandbox, permission, and lifecycle requirements.
+- `SRV-xxx`: system-service boundaries, APIs, authorization, and lifecycle requirements.
 - `APP-xxx`: application platform, packaging, sandbox, permission, and lifecycle requirements.
 - `VAL-xxx`: verification and validation requirements.
 
