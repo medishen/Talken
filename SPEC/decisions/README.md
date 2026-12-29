@@ -11,6 +11,7 @@ An ADR records not only the selected option, but also the context, constraints, 
 - [ADR-0003 — Hierarchical Power Management Architecture](ADR-0003-power-architecture.md) — ACCEPTED
 - [ADR-0004 — Defense-in-Depth Security Baseline](ADR-0004-security-baseline.md) — ACCEPTED
 - [ADR-0005 — Local-First Single-Owner Identity and Data Model](ADR-0005-data-identity.md) — ACCEPTED
+- [ADR-0006 — Flatpak Application Deployment and Sandbox Baseline](ADR-0006-flatpak-app-model.md) — ACCEPTED
 
 ## When to create an ADR
 
