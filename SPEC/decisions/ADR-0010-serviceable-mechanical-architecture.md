@@ -76,7 +76,7 @@ TALKEN should use a serviceable mechanical architecture with explicit module bou
 
 The design should avoid making the battery, display, external connectors, keys, speakers, microphones, or other likely service components irreversibly bonded to unrelated assemblies unless a documented safety, structural, ingress, or lifecycle justification exists.
 
-This does **not** mean every component must be user-replaceable or that the enclosure must have a removable rear cover. The battery replacement path (end-user or professional), module inventory, fastening strategy, and sealing construction remain OPEN until target markets and prototype evidence are available.
+This does **not** mean every component must be user-replaceable or that the enclosure must have a removable rear cover. The battery replacement path, module inventory, fastening strategy, and sealing construction remain OPEN until target markets and prototype evidence are available. For EU smartphone scope, the two battery replacement alternatives in Annex II B of Regulation (EU) 2023/1670 must be applied precisely: a layperson in a use environment with the permitted basic tool conditions, or the alternative generalist/workshop process with its separate cycle-life and IP67 conditions. See [13 — Mechanical and Industrial Design Architecture](../13-mechanical-and-industrial-design-architecture.md) and [14 — Battery, Charging and Energy Storage Architecture](../14-battery-charging-and-energy-storage-architecture.md).
 
 ## Consequences
 
