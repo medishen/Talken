@@ -26,6 +26,7 @@ The specification defines what TALKEN is intended to be, the constraints that sh
 | [11 — User Experience Architecture](11-user-experience-architecture.md) | System shell, navigation, lock screen, notifications, telephony UX, accessibility, localization, and power-aware interaction | Draft |
 | [12 — Display and Input Architecture](12-display-and-input-architecture.md) | Display pipeline, touch, physical controls, haptics, power states, security, and validation | Draft |
 | [13 — Mechanical and Industrial Design Architecture](13-mechanical-and-industrial-design-architecture.md) | Enclosure, packaging, battery integration, RF/thermal/acoustic co-design, repairability, manufacturing, and mechanical verification | Draft |
+| [14 — Battery, Charging and Energy Storage Architecture](14-battery-charging-and-energy-storage-architecture.md) | Battery pack, independent protection, charger and power path, USB-C/PD, fuel gauge, charging policy, health, and validation | Draft |
 | [Decisions](decisions/README.md) | Architecture Decision Records (ADRs) | Active |
 
 Additional electrical, power, mechanical, manufacturing, security, and validation specifications will be added as their requirements become sufficiently defined.
@@ -56,9 +57,9 @@ Requirements use stable identifiers:
 
 - `PRD-xxx`: product requirements.
 - `SYS-xxx`: system requirements.
-- `HW-xxx`: hardware requirements, including display/input HW-070..HW-086 and mechanical/industrial design HW-087..HW-112.
+- `HW-xxx`: hardware requirements, including display/input HW-070..HW-086, mechanical/industrial design HW-087..HW-112, and battery/charging hardware HW-113..HW-121.
 - `SW-xxx`: software requirements.
-- `PWR-xxx`: power and energy-management requirements.
+- `PWR-xxx`: power and energy-management requirements, including battery/charging policy PWR-018..PWR-032.
 - `UX-xxx`: user-experience requirements.
 - `SEC-xxx`: security and privacy requirements.
 - `IDN-xxx`: data, identity, and owner-account requirements.
