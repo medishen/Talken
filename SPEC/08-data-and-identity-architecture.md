@@ -1,0 +1,334 @@
+# 08 — Data and Identity Architecture
+
+> **Status:** Draft  
+> **Architecture decision:** Local-first, single-owner identity model for the first generation  
+> **Implementation maturity:** Logical data classes and trust boundaries selected; credential, key, and application details OPEN
+
+## 1. Purpose
+
+This document defines the identity domains, owner profile, authentication and unlock model, data ownership, storage classes, application data boundaries, and lifecycle operations for TALKEN.
+
+It builds on the accepted Linux, power, and security architectures. It does not select a hardware key-storage component, final filesystem, credential length, or application packaging runtime.
+
+## 2. Core principles
+
+1. **Local-first ownership:** A TALKEN device MUST be usable without creating an online account or depending on a vendor cloud service.
+2. **Identity separation:** Device identity, owner identity, SIM/subscriber identity, application identity, and system-service identity MUST remain distinct.
+3. **Least access:** Data is private by default. Access is granted through explicit, narrow system APIs.
+4. **No implicit sharing:** An application does not gain access to all owner data merely because it runs in the owner's session.
+5. **Minimize pre-unlock data:** Only data strictly necessary for boot, security, and explicitly required pre-unlock services may be available before owner authentication.
+6. **No universal recovery secret:** The project MUST NOT ship a shared master password, universal unlock code, or factory credential that can decrypt owner data.
+7. **Clear lifecycle:** Setup, lock, unlock, reset, transfer, and retirement MUST have defined data and key consequences.
+
+## 3. Identity domains
+
+The following identities represent different principals and MUST NOT be conflated.
+
+### 3.1 Device identity
+
+Represents the physical TALKEN unit.
+
+- Each production device MUST receive a unique cryptographic identity during controlled provisioning.
+- Private device identity keys SHOULD be hardware-protected and non-exportable where the selected platform supports it.
+- Device identity is used for device-local trust, authenticated service operations, and any explicitly enabled device-to-service authentication.
+- A public serial number or hardware identifier MUST NOT automatically become a general application tracking identifier.
+- Applications MUST NOT receive unrestricted access to stable hardware identifiers.
+- Externally visible device identifiers SHOULD be scoped to a purpose and avoid unnecessary cross-service correlation.
+
+Device identity provisioning and key lifecycle are tracked in [Issue #30](https://github.com/medishen/Talken/issues/30).
+
+### 3.2 Owner identity
+
+Represents the human who has configured and owns the device.
+
+**Decision:** The first-generation product supports one primary local owner profile.
+
+- The owner profile is created during first-run setup.
+- A stable internal owner identifier MUST be random and independent of the user's name, phone number, SIM, email address, or serial number.
+- The owner profile MUST be usable offline.
+- A cloud identity MUST NOT be required to create, unlock, or administer the local owner profile.
+- The profile contains owner preferences, local settings, data ownership metadata, and references to protected credentials/keys; it MUST NOT contain raw cryptographic secrets.
+- The owner profile is not a general-purpose Unix login account with unrestricted shell access.
+
+Multiple human profiles, guest mode, and work/personal profile separation are **DEFERRED** from the first-generation baseline. Reconsider them only if a concrete product requirement justifies their storage, UI, and security complexity.
+
+### 3.3 System-service identity
+
+Each privileged system service MUST have its own operating-system identity and SELinux security domain appropriate to its role.
+
+A service identity is not a human account. Services MUST NOT run as the owner merely for convenience, and MUST NOT share credentials or writable state without a documented reason.
+
+### 3.4 Application identity
+
+An application is identified by its package identity and trusted publisher/signing identity, together with a device-local installation identity.
+
+- Each application MUST run in an unprivileged security context.
+- Application processes MUST NOT share a broad owner identity as their sole isolation boundary.
+- Each installed application or explicitly defined trust class MUST have a distinct access-control identity.
+- Application identity MUST be bound to the package/signing and update policy.
+- Uninstalling an application MUST revoke its access grants and remove or securely retire its private data according to the user's chosen data-retention action.
+
+The exact mapping to Unix UID, SELinux domain, namespaces, and package format remains OPEN pending the application runtime decision.
+
+### 3.5 SIM and subscriber identity
+
+SIM/eSIM credentials and mobile subscriber identity belong to the modem/operator domain.
+
+- SIM identity MUST NOT be used as the owner account identifier.
+- Removing or changing a SIM MUST NOT change ownership of local data.
+- The operating system MUST NOT expose raw SIM secrets to ordinary applications.
+- Subscriber identifiers MUST be disclosed only to system components with a documented need and must not be used as general-purpose tracking IDs.
+
+## 4. First-generation account model
+
+### 4.1 Single primary owner
+
+The first-generation baseline has one local owner profile and one foreground owner session.
+
+This is a product-simplicity decision, not a Linux limitation. The device may still run multiple isolated applications and many independent system services.
+
+### 4.2 Setup
+
+First-run setup MUST:
+
+1. Verify the production boot/integrity state.
+2. Initialize the local device state.
+3. Create the primary owner profile.
+4. Establish the initial owner authentication credential.
+5. Create or initialize the protected owner-data area and its key hierarchy.
+6. Explain what data is accessible before and after the first successful unlock.
+7. Allow setup to complete without network access or cloud registration.
+
+An online service MAY be configured later, but it MUST be optional and separate from local device ownership.
+
+### 4.3 No general-purpose root login
+
+The owner MUST NOT receive a general root shell or unrestricted administrative identity in the normal product UI.
+
+Privileged device-management actions are exposed through narrow system services with authorization checks. Developer mode is a separate, visibly elevated device state and is not enabled by default in production.
+
+## 5. Authentication and unlock model
+
+### 5.1 Primary credential
+
+**Decision:** A locally verified knowledge-based credential (PIN or passphrase) is the baseline primary owner authentication method.
+
+- The credential is verified locally.
+- It MUST NOT be sent to a cloud service for routine unlock.
+- Only a protected verifier/key-wrapping result may be stored; the raw credential MUST NOT be stored.
+- Unlock attempts MUST be rate-limited.
+- The implementation MUST use hardware-backed throttling or protected key derivation where supported; software-only delays are not sufficient against offline extraction or invasive attacks.
+- The credential policy, minimum entropy, retry behavior, and hardware integration remain OPEN and are tracked in [Issue #36](https://github.com/medishen/Talken/issues/36).
+
+### 5.2 Biometrics
+
+Biometric authentication is **not required for the first-generation baseline**.
+
+It MAY be added as a convenience factor only after the hardware-backed matching and key-release architecture is evaluated. Biometrics MUST NOT be the only recovery mechanism or be treated as a replaceable secret equivalent to a passphrase.
+
+### 5.3 First Unlock and After First Unlock
+
+The platform MUST distinguish two states:
+
+- **Before First Unlock (BFU):** after boot or reboot, owner credential has not yet been entered; credential-encrypted owner data is unavailable.
+- **After First Unlock (AFU):** owner credential has been verified since the latest boot; required owner-data keys may be active under the OS security policy.
+
+A normal screen lock after first unlock MUST lock the user interface and require re-authentication to interact with the device. It does not necessarily evict every owner-data key from memory, because approved background phone functions may need access while the display is locked.
+
+The device MUST return to BFU after reboot. A separate high-security mode that evicts owner-data keys before reboot or during a lock transition is an OPEN product/security decision.
+
+### 5.4 Authentication service boundary
+
+Authentication and key release MUST be mediated by trusted system components.
+
+- Applications MUST NOT validate the owner's credential themselves.
+- Applications MUST NOT receive raw owner encryption keys.
+- The lock screen submits authentication to a narrow system authentication service.
+- A successful authentication may authorize a key broker to release or activate the required owner-data keys.
+- Authentication success MUST NOT automatically grant the caller access to every owner resource.
+
+The exact service decomposition and D-Bus API are deferred to [Issue #35](https://github.com/medishen/Talken/issues/35).
+
+### 5.5 Recovery
+
+There MUST NOT be a universal vendor or factory credential that bypasses owner authentication.
+
+The exact user-controlled recovery-key, trusted backup, credential-reset, and data-wipe choices remain OPEN. A credential reset that cannot prove access to existing encryption keys MUST NOT silently decrypt or preserve the previous owner's data. The safe fallback may be a cryptographic wipe and new owner setup.
+
+## 6. Data classification
+
+Every persistent data object MUST have a documented owner, classification, access path, retention policy, and encryption state.
+
+| Class | Examples | Default access |
+|---|---|---|
+| Public/system image | Read-only OS binaries, public resources | Read-only; integrity verified |
+| Device-private state | Hardware calibration, device configuration, service state | Authorized system services only |
+| Owner-private data | Contacts, messages, call history, documents, preferences | Owner after authentication |
+| Application-private data | App settings, databases, caches, tokens | Owning application and authorized brokers |
+| Shared/mediated data | User-selected files, contact entries, media selections | Explicit system-mediated grant |
+| Secrets and key material | Device keys, update trust, data-encryption keys | Dedicated trusted key services/hardware |
+| Diagnostics/telemetry | Boot results, error events, security logs | Restricted; minimize personal content |
+
+Classification determines storage and permission requirements. A file's location alone MUST NOT be treated as its authorization policy.
+
+## 7. Storage and encryption model
+
+### 7.1 Logical storage areas
+
+The logical storage model is:
+
+1. **Verified system slots:** immutable A/B operating-system images and boot artifacts, protected by the verified update/integrity chain.
+2. **Device-private state:** minimal mutable settings and service state, accessible only to authorized system services.
+3. **Pre-unlock owner state (DE):** minimal owner-related metadata required for explicitly approved pre-unlock functions; no general personal content.
+4. **Credential-encrypted owner data (CE):** personal information and application data requiring successful owner authentication.
+5. **Application-private areas:** isolated per-application data within the protected owner-data boundary by default.
+6. **Recovery/update metadata:** authenticated state needed to select, verify, and recover system images.
+
+This is a logical model. The number of partitions, filesystem types, subvolumes, and encryption layers remain OPEN until storage and boot hardware are selected.
+
+### 7.2 Device-Encrypted and Credential-Encrypted data
+
+The project adopts the conceptual distinction between DE and CE data.
+
+DE data is limited to the minimum required before first unlock, such as essential system configuration and specifically approved boot-time or telephony state.
+
+CE data includes personal user content, contacts, messages, call history, personal documents, application-private databases, and application credentials.
+
+The DE allowlist MUST be explicit. A service MUST NOT put sensitive owner content in DE merely to make startup more convenient.
+
+Notifications received before unlock MUST be redacted by default. Content from messages, contacts, and other personal data MUST remain hidden until the owner unlocks the device.
+
+The exact DE/CE directory and service map is tracked in [Issue #38](https://github.com/medishen/Talken/issues/38).
+
+### 7.3 Encryption mechanism
+
+The security architecture requires encryption at rest. The exact filesystem and block layout are OPEN.
+
+fscrypt is the preferred candidate for per-directory encryption of CE areas when the selected filesystem and hardware support it. The team MUST account for metadata that fscrypt does not encrypt, hardware inline-encryption constraints, key removal/eviction, backups, and filesystem recovery.
+
+Block-level encryption MAY be combined with fscrypt if the final threat model requires metadata protection or a broader encrypted boundary. The project MUST NOT select an encryption arrangement solely by performance claims without measuring it on target hardware.
+
+### 7.4 Backup and export
+
+No cloud backup service is required by the first-generation baseline.
+
+The owner MUST be able to export their data through an explicit, authenticated operation using a documented format and destination. Sensitive exports SHOULD be encrypted or clearly warn the user when written to unencrypted media.
+
+Any future cloud backup MUST be opt-in, separately authenticated, and use end-to-end protection appropriate to the data. Cloud account credentials MUST NOT become the local device-unlock credential.
+
+## 8. Application data access
+
+The default is application-private storage.
+
+Applications MUST NOT directly browse another application's private files or the complete owner data area.
+
+Cross-application data access MUST use system-mediated APIs, for example:
+
+- A file/document picker for user-selected files.
+- A contacts broker for selected or authorized contacts.
+- A media provider for selected images/audio.
+- A location service with explicit permission.
+- A telephony/messaging API with narrow capabilities and explicit authorization.
+
+Permission grants SHOULD be scoped, revocable, and as narrow as practical. A grant to one contact or one selected file MUST NOT silently become access to the entire database or directory.
+
+System-service authorization MUST combine caller identity, D-Bus/system-bus policy, Unix credentials, and SELinux policy as appropriate. D-Bus connectivity alone is not authorization. Sensitive credentials or personal content MUST NOT be emitted on broadcast signals.
+
+The application distribution and package/runtime model remains governed by [Issue #15](https://github.com/medishen/Talken/issues/15).
+
+## 9. Identity and data lifecycle
+
+### 9.1 Owner profile creation
+
+Creating an owner profile creates a new local identity and new encryption-key hierarchy. It MUST NOT inherit a previous owner's keys or data.
+
+### 9.2 Lock and unlock
+
+Locking the screen prevents interactive access. Unlocking verifies the owner credential and authorizes the system to activate protected owner data. The authentication service MUST not disclose raw keys to the UI or applications.
+
+### 9.3 Owner reset
+
+Resetting the owner credential MUST follow the documented recovery policy. If the existing data-encryption keys cannot be safely recovered, reset MUST invalidate/wipe the prior owner data rather than silently making it accessible.
+
+### 9.4 Factory reset and transfer
+
+Factory reset and ownership transfer MUST invalidate the old owner's data keys and remove owner data, application data, credentials, and owner-specific configuration. The implementation SHOULD use cryptographic erasure where the storage/key architecture supports it, followed by verification that prior data is inaccessible.
+
+A reset MUST also remove registered application grants and device-to-owner bindings. Device identity and production trust anchors are not automatically regenerated by a normal owner reset.
+
+### 9.5 Application removal
+
+Application removal revokes its permissions and identity mapping. The user MUST be told whether its private data will be removed, retained for reinstall, or exported. Retained data MUST remain inaccessible to other applications.
+
+## 10. Privacy-preserving identifiers
+
+- Internal profile and installation identifiers SHOULD be random and opaque.
+- Applications MUST NOT receive IMEI, IMSI, ICCID, serial number, device cryptographic identity, or equivalent stable identifiers unless a narrowly defined system capability explicitly authorizes it.
+- Per-application identifiers SHOULD be scoped so unrelated applications cannot trivially correlate the same device.
+- Services MUST avoid logging raw identifiers unless operationally necessary.
+- Network subscriber identity remains within the modem/telephony trust boundary.
+
+The precise device-ID and app-ID API contract remains OPEN and is tracked in [Issue #40](https://github.com/medishen/Talken/issues/40).
+
+## 11. Data and identity requirements
+
+- **IDN-001:** The first-generation product MUST support one primary local owner profile.
+- **IDN-002:** Local setup and owner unlock MUST work without an online account or cloud service.
+- **IDN-003:** Device, owner, SIM/subscriber, system-service, and application identities MUST remain separate.
+- **IDN-004:** Owner profile identifiers MUST be random internal identifiers and MUST NOT be derived from personal or hardware identifiers.
+- **IDN-005:** System services MUST use dedicated least-privilege operating-system identities and SELinux domains.
+- **IDN-006:** Applications MUST NOT share the owner's broad operating-system identity as their only isolation boundary.
+- **IDN-007:** Application identity MUST be bound to package/publisher trust and a device-local installation identity.
+- **IDN-008:** Application access to owner data MUST be mediated through narrow, authorized system APIs.
+- **IDN-009:** The first-generation baseline MUST NOT require cloud account creation or online authentication.
+- **IDN-010:** Owner authentication MUST be performed locally by trusted system components.
+- **IDN-011:** A PIN or passphrase MUST be the baseline primary knowledge-based authentication method.
+- **IDN-012:** Raw owner credentials and encryption keys MUST NOT be exposed to applications.
+- **IDN-013:** The platform MUST distinguish Before First Unlock and After First Unlock states.
+- **IDN-014:** After reboot, credential-encrypted owner data MUST remain unavailable until successful owner authentication.
+- **IDN-015:** A normal screen lock MUST prevent interactive access; background access after first unlock MUST be governed by explicit system policy.
+- **IDN-016:** The DE data allowlist MUST be explicit and MUST exclude general personal content.
+- **IDN-017:** Notifications containing personal content MUST be redacted before owner unlock by default.
+- **IDN-018:** Application-private data MUST be inaccessible to unrelated applications by default.
+- **IDN-019:** Factory reset and ownership transfer MUST invalidate prior owner-data keys and grants.
+- **IDN-020:** Applications MUST NOT receive unrestricted stable hardware or subscriber identifiers.
+- **IDN-021:** Sensitive system APIs MUST authorize callers using identity and security policy; bus connectivity alone MUST NOT grant access.
+- **IDN-022:** Export, backup, credential recovery, and account reset MUST have explicit data-protection behavior.
+- **IDN-023:** The project MUST NOT provide a universal master credential or undocumented recovery bypass.
+- **IDN-024:** Multiple human profiles and guest mode are DEFERRED from the first-generation baseline.
+
+## 12. Open decisions and required validation
+
+1. Credential minimum length/entropy, retry policy, and hardware-backed throttling.
+2. Owner authentication UI and Authentication/Key Broker service API.
+3. Exact DE/CE service and directory allowlist.
+4. Filesystem, fscrypt, block encryption, and hardware inline-encryption integration.
+5. Application package identity, UID/domain mapping, sandbox implementation, and permission UX.
+6. Device identity format, attestation, key provisioning, and privacy-preserving disclosure policy.
+7. Recovery credential, user-controlled backup, and credential-reset policy.
+8. Data export format, backup/restore behavior, and encrypted external storage support.
+9. Exact cryptographic-erasure and factory-reset verification procedure.
+10. Whether an optional higher-security mode should evict CE keys on screen lock.
+11. Whether additional human profiles or guest mode are needed after first-generation use cases are validated.
+
+## 13. Exit criteria
+
+The data and identity architecture can be promoted to an implementation baseline when:
+
+- Owner, device, application, service, and SIM identities have documented contracts.
+- First-run setup works offline.
+- BFU/AFU and DE/CE behavior are specified and tested.
+- The owner authentication and key-release design is reviewed against the hardware threat model.
+- Application isolation and brokered data APIs are implemented before third-party app installation.
+- Reset, export, backup, recovery, and ownership-transfer operations have explicit tests.
+- Stable hardware/subscriber identifiers are restricted and permission-tested.
+- All sensitive data classes have storage, encryption, access, and retention policies.
+
+## 14. References
+
+- [Linux fscrypt documentation](https://docs.kernel.org/filesystems/fscrypt.html)
+- [fscrypt userspace tool — design and limitations](https://github.com/google/fscrypt)
+- [D-Bus API Design Guidelines — Security Policies](https://dbus.freedesktop.org/doc/dbus-api-design.html)
+- [D-Bus Specification — Authentication](https://dbus.freedesktop.org/doc/dbus-specification.html)
+- [systemd-homed documentation](https://www.freedesktop.org/software/systemd/man/latest/systemd-homed.service.html)
+- [07 — Security Architecture](07-security-architecture.md)
