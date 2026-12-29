@@ -199,7 +199,7 @@ The encryption mechanism MUST use maintained Linux/filesystem/cryptographic comp
 
 The device must distinguish data required for essential system functions before user unlock from personal data that requires successful user authentication.
 
-**OPEN:** The exact Device-Encrypted (DE) and Credential-Encrypted (CE) data split, filesystem encryption mechanism, unlock factors, and key lifecycle must be specified after the user authentication and telephony requirements are defined.
+**OPEN:** The exact Device-Encrypted (DE) and Credential-Encrypted (CE) filesystem layout and key lifecycle remain platform-dependent. The product-level BFU/AFU model, DE allowlist, owner authentication, and pre-unlock privacy behavior are defined in [08 — Data and Identity Architecture](08-data-and-identity-architecture.md).
 
 fscrypt is the preferred candidate for per-directory/per-user credential-encrypted data where the selected filesystem supports it. Its metadata confidentiality limits and online-attack limitations must be considered. Block-level encryption MAY be needed for additional metadata or partition protection.
 
@@ -251,7 +251,7 @@ Production devices MUST:
 - Erase or cryptographically invalidate user data before reassignment, refurbishment, or ownership transfer.
 - Keep production boot trust anchors separate from development trust anchors.
 
-The exact production provisioning process and service/recovery authorization model remain OPEN.
+The exact production provisioning process and service/recovery authorization model remain OPEN. Owner profile creation, account reset, export, and ownership-transfer behavior are specified in [08 — Data and Identity Architecture](08-data-and-identity-architecture.md).
 
 ## 12. Secure development and software supply chain
 
