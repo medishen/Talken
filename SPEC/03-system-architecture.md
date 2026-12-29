@@ -93,7 +93,7 @@ Power management coordinates CPU states, display, memory, radios, sensors, backg
 
 ### Security
 
-Security boundaries cover boot, firmware, operating system, applications, user data, network interfaces, debug access, updates, recovery, and physical access.
+Security boundaries cover boot, firmware, operating system, applications, user data, network interfaces, debug access, updates, recovery, and physical access. The normative threat model and control baseline are defined in [07 — Security Architecture](07-security-architecture.md).
 
 ### Diagnostics and recovery
 
