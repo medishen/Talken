@@ -222,7 +222,7 @@ The default is application-private storage.
 
 Applications MUST NOT directly browse another application's private files or the complete owner data area.
 
-Cross-application data access MUST use system-mediated APIs, for example:
+Cross-application data access MUST use system-mediated APIs and the application portal/broker architecture defined in [09 — Application Architecture](09-application-architecture.md), for example:
 
 - A file/document picker for user-selected files.
 - A contacts broker for selected or authorized contacts.
@@ -234,7 +234,7 @@ Permission grants SHOULD be scoped, revocable, and as narrow as practical. A gra
 
 System-service authorization MUST combine caller identity, D-Bus system-bus policy, Unix credentials, and SELinux policy as appropriate. D-Bus connectivity alone is not authorization, and a session bus MUST NOT be treated as a security boundary between mutually untrusted applications. Sensitive credentials or personal content MUST NOT be emitted on broadcast signals. Public system-service interfaces SHOULD be versioned from their first release.
 
-The application distribution and package/runtime model remains governed by [Issue #15](https://github.com/medishen/Talken/issues/15).
+The application distribution and package/runtime model is defined in [09 — Application Architecture](09-application-architecture.md). Implementation and runtime-validation work is tracked in [Issue #15](https://github.com/medishen/Talken/issues/15) and [Issue #37](https://github.com/medishen/Talken/issues/37).
 
 ## 9. Identity and data lifecycle
 
