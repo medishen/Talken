@@ -448,6 +448,7 @@ Production hardware MUST define how debug access is secured, restricted, or disa
 | HW-040–042 | Sensors have use cases and privacy/power treatment | Requirements and power tests |
 | HW-050–056 | Power rails, peaks, charging, safety and measurement defined | Power integrity and safety tests |
 | HW-060–063 | Mechanical, RF, thermal and repair constraints considered | Mechanical, RF, thermal validation |
+| HW-070–086 | Display presentation, touch, input routing, physical controls, haptics, and failure behavior defined | Driver/compositor integration, physical usability, power, and fault-injection tests |
 
 ## 18. Open hardware decisions
 
