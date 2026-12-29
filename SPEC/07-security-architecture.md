@@ -169,21 +169,13 @@ Out-of-tree kernel modules MUST be minimized. Production module loading SHOULD b
 
 ## 7. Application security
 
-The first-generation baseline does not promise Android APK compatibility. The third-party application distribution model remains OPEN.
+The application packaging, sandbox, portal, permission, and lifecycle baseline is defined in [09 — Application Architecture](09-application-architecture.md).
 
-Until an application sandbox and permission model are implemented and tested, production TALKEN MUST NOT provide unrestricted installation of arbitrary third-party native binaries.
+The selected installable-app baseline is Flatpak with restrictive defaults, layered with production SELinux enforcement. Applications MUST NOT receive unrestricted host filesystem, device-node, process, system-bus, or network access by default.
 
-The future application model MUST provide:
+Applications MUST receive owner data and hardware capabilities through authorized portals and TALKEN-specific brokers. The broker MUST validate application identity, publisher trust, capability declarations, owner grants, device/lock state, and SELinux policy.
 
-- Separate process identity and SELinux security domain for each application or trust class.
-- Restricted filesystem and inter-process access.
-- No direct access to privileged device nodes.
-- Explicit permission-mediated access to contacts, messages, location, camera, microphone, and other sensitive resources.
-- Resource and background execution controls.
-- A defined application signing, update, uninstall, and revocation path.
-- Isolation that remains effective when an application is compromised.
-
-Namespaces, seccomp, cgroups, read-only filesystem views, and brokered APIs MAY be combined with SELinux to implement the sandbox. The exact packaging and runtime model is deferred to the application architecture decision.
+Production installation of arbitrary unsigned native binaries remains prohibited. Third-party app distribution MUST remain disabled until sandbox, permission, lifecycle, and SELinux integration pass the validation gates in the application architecture.
 
 ## 8. Data-at-rest protection and key management
 
