@@ -133,7 +133,7 @@ Potential service domains include:
 - Update and recovery.
 - User settings and permissions.
 
-The service inventory and API contracts will be specified separately. The owner profile, authentication/key-release boundary, and application data-access model are defined in [08 — Data and Identity Architecture](08-data-and-identity-architecture.md).
+The service inventory, D-Bus contracts, data ownership, and portal boundary are defined in [10 — System Services Architecture](10-system-services-architecture.md). The owner profile, authentication/key-release boundary, and application data-access model are defined in [08 — Data and Identity Architecture](08-data-and-identity-architecture.md).
 
 ## 8. Cellular and connectivity software
 
@@ -157,7 +157,7 @@ Baseband firmware is expected to remain vendor-controlled unless a feasible, leg
 
 ## 9. Audio and multimedia
 
-PipeWire is the preferred audio and multimedia routing framework.
+PipeWire is the selected audio and multimedia transport framework. WirePlumber is selected as its preferred session and policy manager. A TALKEN Audio Policy Service owns phone-level call/media/notification routing decisions and coordinates them through PipeWire/WirePlumber; it does not reimplement the media graph. See [10 — System Services Architecture](10-system-services-architecture.md).
 
 The integration must validate:
 
