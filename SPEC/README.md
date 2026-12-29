@@ -55,7 +55,7 @@ Requirements use stable identifiers:
 
 - `PRD-xxx`: product requirements.
 - `SYS-xxx`: system requirements.
-- `HW-xxx`: hardware requirements.
+- `HW-xxx`: hardware requirements, including display and input requirements HW-070..HW-086.
 - `SW-xxx`: software requirements.
 - `PWR-xxx`: power and energy-management requirements.
 - `UX-xxx`: user-experience requirements.
@@ -63,7 +63,6 @@ Requirements use stable identifiers:
 - `IDN-xxx`: data, identity, and owner-account requirements.
 - `APP-xxx`: application platform, packaging, sandbox, permission, and lifecycle requirements.
 - `SRV-xxx`: system-service boundaries, APIs, authorization, and lifecycle requirements.
-- `HW-xxx`: hardware requirements, including display and input requirements HW-070..HW-086.
 - `VAL-xxx`: verification and validation requirements.
 
 Identifiers should remain stable when wording changes. Retired requirements should be marked as such rather than having their identifiers reused.
