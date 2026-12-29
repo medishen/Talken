@@ -146,6 +146,8 @@ Candidate technologies may include managed flash storage or other supported non-
 
 ## 6. Display and touch subsystem
 
+Detailed display, touch, presentation, input-routing, haptic, and validation contracts are defined in [12 — Display and Input Architecture](12-display-and-input-architecture.md). That document extends this subsystem description without selecting a panel or controller.
+
 ### 6.1 Display responsibilities
 
 The display subsystem provides the primary visual output. It includes the panel, timing/control electronics, backlight or emissive drive, connectors, and required power rails.
@@ -183,6 +185,8 @@ Selection criteria:
 - **HW-011:** Display power MUST be controllable independently enough to support dimming and low-power states.
 - **HW-012:** Touch input SHOULD support interrupt-driven wakeup rather than continuous polling.
 - **HW-013:** Display selection MUST be evaluated using measured power at representative brightness and refresh workloads.
+
+Additional display/input requirements are defined as HW-070..HW-086 in [12 — Display and Input Architecture](12-display-and-input-architecture.md).
 
 Display size, resolution, panel technology, refresh rate, and touch controller remain OPEN.
 
