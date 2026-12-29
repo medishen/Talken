@@ -173,17 +173,20 @@ If PipeWire proves unsuitable for the selected modem or audio hardware, an ADR i
 
 ## 10. Application model
 
-The initial product will use a native Linux application model.
+The product uses the split deployment model defined in [09 — Application Architecture](09-application-architecture.md).
 
-- Core TALKEN applications SHOULD use Qt 6 / Qt Quick for UI and native services/libraries for system integration.
-- Applications MUST NOT receive unrestricted access to privileged system services or device nodes.
-- A permission and isolation model MUST be designed before third-party application installation is enabled.
-- Application packaging, signing, update, uninstall, and rollback behavior MUST be defined before a public application distribution channel exists.
+- Core platform components, privileged system services, drivers, and firmware remain in the Yocto image or their appropriate firmware lifecycle.
+- Installable first-party and third-party user applications use Flatpak with the versioned TALKEN application runtime.
+- The initial native UI stack is Qt 6 / Qt Quick.
+- Host files, devices, owner data, and privileged capabilities are accessed through XDG portals or TALKEN-specific brokers.
+- Application sandboxing is layered with SELinux enforcement; apps receive no unrestricted system-bus access.
+- Production images trust a TALKEN-controlled application remote by default. Unrestricted unsigned native binary installation is prohibited.
+- Third-party distribution is gated on successful Yocto, SELinux, permission-broker, lifecycle, and security validation.
 
 **Decision:** Android APK compatibility is not a first-generation requirement. No Android runtime or compatibility layer will be included in the initial baseline.
 
-**OPEN:** Whether users can install third-party applications in the first public release, and what stable developer API is offered, requires a separate product decision. Until a sandbox, application identity, signing, permissions, and brokered data APIs are implemented and tested, arbitrary third-party native binary installation MUST NOT be enabled in production. See [08 — Data and Identity Architecture](08-data-and-identity-architecture.md).
-
+The package/runtime model is accepted; the storefront UI, publisher onboarding, permission prompt details, SDK ABI policy, and whether a first public release exposes a graphical app catalog remain OPEN.
+ 
 ## 11. Security architecture
 
 The normative threat model and security controls are defined in [07 — Security Architecture](07-security-architecture.md).
