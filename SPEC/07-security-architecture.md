@@ -169,7 +169,7 @@ Out-of-tree kernel modules MUST be minimized. Production module loading SHOULD b
 
 ## 7. Application security
 
-The application packaging, sandbox, portal, permission, and lifecycle baseline is defined in [09 — Application Architecture](09-application-architecture.md).
+The application packaging, sandbox, portal, permission, and lifecycle baseline is defined in [09 — Application Architecture](09-application-architecture.md). The service ownership, system-bus boundaries, and privileged backend contracts are defined in [10 — System Services Architecture](10-system-services-architecture.md).
 
 The selected installable-app baseline is Flatpak with restrictive defaults, layered with production SELinux enforcement. Applications MUST NOT receive unrestricted host filesystem, device-node, process, system-bus, or network access by default.
 
