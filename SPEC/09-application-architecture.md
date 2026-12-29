@@ -182,7 +182,7 @@ A generic unconfined application domain is prohibited. If the chosen Flatpak int
 
 Applications MUST NOT receive unrestricted system-bus access.
 
-Applications SHOULD communicate with TALKEN system capabilities through portal APIs and documented client libraries. The host portal/backend performs caller identity checks and authorization. A sandboxed app's ability to connect to a D-Bus endpoint is not itself a permission.
+Applications SHOULD communicate with TALKEN system capabilities through portal APIs and documented client libraries. The privileged service APIs and logical ownership rules behind those portals are defined in [10 — System Services Architecture](10-system-services-architecture.md). The host portal/backend performs caller identity checks and authorization. A sandboxed app's ability to connect to a D-Bus endpoint is not itself a permission.
 
 Unrelated applications MUST NOT receive one another's private D-Bus names or sensitive message payloads.
 
