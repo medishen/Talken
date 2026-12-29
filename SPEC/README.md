@@ -18,6 +18,7 @@ The specification defines what TALKEN is intended to be, the constraints that sh
 | [03 — System Architecture](03-system-architecture.md) | System decomposition, boundaries, interfaces, architecture constraints | Draft |
 | [04 — Hardware Architecture](04-hardware-architecture.md) | Hardware subsystems, interfaces, constraints, and open selections | Draft |
 | [05 — Software Architecture](05-software-architecture.md) | OS, build system, UI, services, applications, security, and updates | Draft |
+| [06 — Power Architecture](06-power-architecture.md) | Power policy, runtime PM, suspend, wakeups, thermal behavior, and energy validation | Draft |
 | [Decisions](decisions/README.md) | Architecture Decision Records (ADRs) | Active |
 
 Additional electrical, power, mechanical, manufacturing, security, and validation specifications will be added as their requirements become sufficiently defined.
@@ -50,6 +51,7 @@ Requirements use stable identifiers:
 - `SYS-xxx`: system requirements.
 - `HW-xxx`: hardware requirements.
 - `SW-xxx`: software requirements.
+- `PWR-xxx`: power and energy-management requirements.
 - `UX-xxx`: user-experience requirements.
 - `SEC-xxx`: security and privacy requirements.
 - `VAL-xxx`: verification and validation requirements.
