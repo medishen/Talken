@@ -76,7 +76,7 @@ class ProductSafetyHazardRegisterTests(unittest.TestCase):
         for row in self.rows:
             self.assertEqual(row["market_applicability"], "OPEN_BY_SKU_AND_LAUNCH_MARKET")
         for hazard in self.summary["hazards"]:
-            self.assertTrue(hazard["candidate"])
+            self.assertTrue(hazard["title"])
         self.assertEqual(self.summary["method"]["market_scope"], "OPEN. Each SKU and launch market requires a date-specific legal/standards applicability review.")
 
     def test_evidence_and_gate_boundaries_are_not_promoted(self) -> None:
@@ -93,7 +93,7 @@ class ProductSafetyHazardRegisterTests(unittest.TestCase):
         for hazard in self.summary["hazards"]:
             self.assertTrue(hazard["title"])
             self.assertTrue(hazard["requirement_ids"])
-            self.assertEqual(hazard["status"], "UNREVIEWED_HAZARD_IDENTIFICATION")
+            self.assertEqual(hazard["review_state"], "UNREVIEWED_HAZARD_IDENTIFICATION")
 
 
 if __name__ == "__main__":
