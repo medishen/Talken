@@ -120,6 +120,10 @@ tests/test_dbus_contracts.py performs static contract checks over the XML and th
 
 The method-level caller allowlists for the profile-preference interface and the three proposed private Session Manager / Authentication interfaces are recorded in [dbus-selinux-authorization-matrix.json](dbus-selinux-authorization-matrix.json). The companion [policy design](dbus-selinux-policy-design.md) separates D-Bus routing restrictions, SELinux confinement and mandatory receiver-side authorization. It includes a non-installable D-Bus shape template and intentionally leaves service UIDs, process boundaries and SELinux types OPEN until the pinned Yocto/security profile is selected. This is a **PROPOSED** design input; it does not claim runtime enforcement or authorize P0.
 
+## Service process isolation and lifecycle
+
+The proposed process boundary, ownership, readiness and restart model for Identity & Profile, Session Manager, Authentication and the trusted shell is recorded in [service-process-isolation-model.json](service-process-isolation-model.json), with rationale and a systemd hardening review checklist in [service-process-isolation.md](service-process-isolation.md). The three privileged authorities are proposed as separate processes; exact Unix accounts, SELinux domains, unit dependencies and resource budgets remain OPEN. No unit files or runtime evidence are claimed.
+
 ## References
 
 - [SPEC/08 — Data and Identity](../../SPEC/08-data-and-identity-architecture.md)
