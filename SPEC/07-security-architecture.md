@@ -300,7 +300,7 @@ A documented vulnerability-reporting contact, triage process, severity policy, p
 - **SEC-019:** Production releases MUST include an SBOM and vulnerability review evidence.
 - **SEC-020:** Security diagnostics MUST avoid exposing secrets or personal content.
 - **SEC-021:** TALKEN MUST NOT implement custom cryptographic algorithms or security protocols.
-- **SEC-022:** Security-sensitive functions MUST have documented threat assumptions and verification tests.
+- **SEC-022:** Security-sensitive functions MUST have documented threat assumptions and verification tests.\n- **SEC-023:** Camera capture MUST be permission-mediated, denied in BFU, indicated by system-owned active-use UI, and promptly terminated when authorization is revoked.
 
 ## 15. Open decisions and required validation
 
