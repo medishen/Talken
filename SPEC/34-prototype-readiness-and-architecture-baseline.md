@@ -509,7 +509,7 @@ The minimum dependency order for the first vertical slice is:
 5. **Session shell:** #167 consumes the build image, session lifecycle and canonical service contracts.
 6. **Owner profile API:** #35 supplies the Identity & Profile Service owner/profile contract; #49 supplies its versioned introspection XML and authorization/compatibility rules.
 7. **Vertical workflow:** #168 integrates shell, synthetic test-owner context, Identity & Profile Service preference API, service-owned persistence and recovery behavior.
-7. **Resilience regression:** #146 and #156 verify failure boundaries and transaction recovery, with evidence typed to host/emulator limits.
+8. **Resilience regression:** #146 and #156 verify failure boundaries and transaction recovery, with evidence typed to host/emulator limits.
 
 Packages may be designed in parallel. Their implementation dependencies must not be bypassed merely to make a demonstration appear earlier.
 
