@@ -381,3 +381,12 @@ This architecture can be promoted to an implementation baseline when:
 - [09 — Application Architecture](09-application-architecture.md)
 - [10 — System Services Architecture](10-system-services-architecture.md)
 - [15 — Connectivity, Radio and RF Architecture](15-connectivity-radio-and-rf-architecture.md)
+
+
+## 19. Privacy Dashboard and microphone indicator integration
+
+Audio Policy Service remains authoritative for product-level capture policy and MUST provide trustworthy, attributable microphone capture state to the system indicator/dashboard path. PipeWire/WirePlumber and the selected audio backend must be integrated so an app cannot suppress the indicator by bypassing the normal client policy. The indicator represents live capture, not merely a granted microphone permission.
+
+User mute, hardware electrical mute (if later supported), capture suspension and backend unavailability must be represented as distinct states where the platform can verify them. Revocation must stop the app capture path and invalidate active stream access without disrupting unrelated trusted telephony paths.
+
+See [21 — Privacy Controls, Permissions and Security Transparency](21-privacy-controls-permissions-and-security-transparency.md). No hardware mute switch is selected.
