@@ -448,3 +448,8 @@ The owner-facing dashboard, permission lifecycle, capability-specific grant sema
 ## Accessibility contract
 
 Installable applications MUST expose semantic controls through supported toolkit/Linux accessibility interfaces and MUST NOT require privileged global accessibility access for ordinary operation. An application MUST NOT gain unrestricted cross-app screen observation or input injection by claiming accessibility functionality. TALKEN's accessibility requirements and validation model are defined in [22 — Accessibility, Assistive Technology and Inclusive Interaction](22-accessibility-assistive-technology-and-inclusive-interaction.md).
+
+
+## Localization and input-method contract (Stage 23)
+
+Applications MUST externalize user-visible strings, declare supported languages and fallback behavior, and use documented platform locale/formatting/input-method APIs. Applications MUST NOT modify global owner locale preferences. Locale-formatted strings are presentation, not canonical application data. IMEs are replaceable providers; composition and secure-field restrictions must be respected. The platform's normative requirements are in [23 — Internationalization, Localization and Regional Adaptation](23-internationalization-localization-and-regional-adaptation.md).
