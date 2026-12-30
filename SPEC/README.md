@@ -33,6 +33,7 @@ The specification defines what TALKEN is intended to be, the constraints that sh
 | [18 — Location and Sensor Architecture](18-location-and-sensor-architecture.md) | GNSS, location providers, motion/environmental sensors, Linux IIO, Sensor and Location Services, permissions, fusion, privacy, power, calibration, and validation | Draft |
 | [19 — Trusted Hardware and Key Management Architecture](19-trusted-hardware-and-key-management-architecture.md) | Hardware trust boundaries, key hierarchy, Key Broker, TEE/Secure Element evaluation, biometrics, attestation, provisioning, and validation | Draft |
 | [20 — Connectivity and Network Security Architecture](20-connectivity-and-network-security-architecture.md) | Host firewall, app network grants, DNS privacy, VPN, Wi-Fi trust, hotspot isolation, credentials, network metadata, and validation | Draft |
+| [21 — Privacy Controls, Permissions and Security Transparency](21-privacy-controls-permissions-and-security-transparency.md) | Privacy Dashboard, permission lifecycle, active-use indicators, clipboard controls, security events, BFU/AFU privacy surfaces, and validation | Draft |
 | [Decisions](decisions/README.md) | Architecture Decision Records (ADRs) | Active |
 
 Additional electrical, power, mechanical, manufacturing, security, and validation specifications will be added as their requirements become sufficiently defined.
@@ -71,7 +72,12 @@ Requirements use stable identifiers:
 - `SEC-xxx`: security and privacy requirements.
 - `IDN-xxx`: data, identity, and owner-account requirements.
 - `APP-xxx`: application platform, packaging, sandbox, permission, and lifecycle requirements, including camera access APP-024 and location/sensor access APP-025.
-- `SRV-xxx`: system-service boundaries, APIs, authorization, and lifecycle requirements, including radio service contracts SRV-021..SRV-028, audio policy contracts SRV-029..SRV-032, camera service contracts SRV-033..SRV-038, and location/sensor service contracts SRV-039..SRV-044.
+- `SRV-xxx`: system-service boundaries, APIs, authorization, and lifecycle requirements, including radio service contracts SRV-021..SRV-028, audio policy contracts SRV-029..SRV-032, camera service contracts SRV-033..SRV-038, location/sensor service contracts SRV-039..SRV-044, and connectivity contracts SRV-045..SRV-050.
+- `PRV-xxx`: owner-facing privacy controls, dashboard, BFU/AFU privacy and transparency requirements.
+- `PER-xxx`: application permission lifecycle, scope, duration and revocation requirements.
+- `IND-xxx`: system-owned privacy indicator requirements.
+- `CLIP-xxx`: clipboard access and sensitive-data handoff requirements.
+- `SEV-xxx`: security event, privacy history, retention and export requirements.
 - `AUD-xxx`: audio, acoustics, telephony audio, privacy, routing, and acoustic validation requirements AUD-001..AUD-026.
 - `CAM-xxx`: camera hardware, imaging pipeline, capture, privacy, performance, and validation requirements CAM-001..CAM-024.
 - `SNS-xxx`: physical sensor interfaces, sampling, calibration, permissions, power, and validation requirements SNS-001..SNS-022.
