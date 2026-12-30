@@ -2,7 +2,7 @@
 
 - **Status:** Proposed semantic contract for review under Issues #35, #41, #49 and #54.
 - **Scope:** Trusted service-to-service state exchange used by Identity & Profile Service before admitting interactive owner-profile operations.
-- **Wire/API status:** OPEN. This document does not select D-Bus method names, object paths, signatures, or an in-process transport.
+- **Wire/API status:** PROPOSED_FOR_REVIEW. A concrete private D-Bus method/signature proposal is in [internal-session-auth-wire-contract.md](internal-session-auth-wire-contract.md); final production names, policy/SELinux identities, transport approval and lock-barrier implementation remain OPEN.
 - **Not a new ADR:** It refines the existing service and identity boundaries. It does not approve ADR-0031, pass G0, or authorize P0 execution.
 - **Machine-readable companion:** [identity-session-auth-exchange.json](identity-session-auth-exchange.json).
 - **Proposed private wire API:** [internal-session-auth-wire-contract.md](internal-session-auth-wire-contract.md), with canonical proposed XML and [machine-readable method contract](internal-session-auth-wire-contract.json).
