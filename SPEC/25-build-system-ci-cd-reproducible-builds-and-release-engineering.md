@@ -684,3 +684,12 @@ Stage 25 defines how CI builds, stores, signs and promotes artifacts. Stage 26 d
 Build outputs SHOULD be tested through the appropriate stages: unit/component and metadata checks, Yocto package/image tests, kernel tests, QEMU integration, subsystem HIL and production qualification. Each result must identify the source commit, locked build manifest, artifact digest, target/board and execution environment. Missing or blocked hardware tests remain visible and cannot be reported as passed.
 
 Release promotion requires the test matrix and accepted exceptions for the exact release candidate. Emulator and host-test passes do not replace physical radio, power, thermal, acoustics, battery safety, recovery or regulatory qualification. See [26 — Testing Strategy, Quality Assurance and Verification Engineering](26-testing-strategy-quality-assurance-and-verification-engineering.md), ADR-0023 (PROPOSED), and TST-001..TST-040.
+
+
+## 25. Observability artifacts and release diagnostics (Stage 27)
+
+Release engineering must archive the exact unstripped symbols/debug files, build IDs and image manifests needed to interpret production crash stack offsets. Symbol archives are restricted engineering artifacts and are mapped to the immutable source/build manifest and artifact digests.
+
+The release process must also retain diagnostic schema versions, crash-handler configuration, relevant kernel/systemd versions and test results. Device bundles reference exact build/image/firmware identity without embedding release secrets. Diagnostic bundle schemas and tools must remain compatible with supported releases or report the incompatibility explicitly.
+
+See [27 — Observability, Diagnostics, Logging and Crash Reporting](27-observability-diagnostics-logging-and-crash-reporting.md), ADR-0024 (PROPOSED), OBS-028..OBS-037 and Stage 25 release evidence requirements.
