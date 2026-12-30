@@ -143,7 +143,7 @@ A test-only P0 session provider may exercise the API shape in an isolated develo
 - use synthetic identities and non-sensitive test data;
 - label all results as fixture/emulator evidence.
 
-A passing fixture test is not evidence for real system-bus credentials, Session Manager identity binding, Authentication Service state, Key Broker/CE integration, production SELinux policy, secure boot or hardware-backed authentication. Those require separate target implementation and tests.
+A passing fixture test does not validate real system-bus credentials, Session Manager identity binding, Authentication Service state, Key Broker/CE integration, production SELinux policy, secure boot or hardware-backed authentication. Those require separate target implementation and tests.
 
 ## 9. Decisions deliberately left open
 
