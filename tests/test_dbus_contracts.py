@@ -331,13 +331,13 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
     def test_internal_exchange_is_proposed_semantics_not_a_wire_api(self) -> None:
         exchange = self.exchange
         self.assertEqual(exchange["contract_status"], "PROPOSED")
-        self.assertEqual(exchange["wire_contract_status"], "OPEN")
+        self.assertEqual(exchange["wire_contract_status"], "PROPOSED_FOR_REVIEW")
         self.assertFalse(exchange["evidence_boundary"]["runtime_implementation_claimed"])
         self.assertEqual(
             exchange["evidence_boundary"]["production_dbus_names_methods_signatures"],
             "not-selected",
         )
-        self.assertIn("does not select D-Bus method names", self.exchange_document)
+        self.assertIn("concrete private D-Bus method/signature proposal", self.exchange_document)
         self.assertIn("not implemented", self.exchange_document.lower())
 
     def test_session_manager_authentication_and_identity_authorities_are_separate(self) -> None:
