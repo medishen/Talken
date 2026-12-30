@@ -291,12 +291,9 @@ def build_outputs() -> tuple[list[dict[str, str]], dict[str, object]]:
             "hazard_id": hazard_id,
             "domain": hazard["domain"],
             "title": hazard["title"],
-            "scenario": compact(hazard["situation"], 155),
             "requirement_ids": sorted(linked_ids),
-            "severity": "UNASSESSED",
-            "likelihood": "UNASSESSED",
-            "residual_risk": "UNASSESSED_NOT_ACCEPTED",
-            "status": "UNREVIEWED_HAZARD_IDENTIFICATION",
+            "assessment_state": "UNASSESSED_NOT_ACCEPTED",
+            "review_state": "UNREVIEWED_HAZARD_IDENTIFICATION",
         })
 
     phase_counts = dict(sorted(Counter(row["candidate_phase"] for row in output_rows).items()))
