@@ -280,7 +280,17 @@ def build_outputs() -> tuple[list[dict[str, str]], dict[str, object]]:
             raise ValueError(f"unreferenced hazard: {hazard_id}")
         linked_hazards.append({
             "hazard_id": hazard_id,
-            **hazard,
+            "domain": hazard["domain"],
+            "title": hazard["title"],
+            "situation": hazard["situation"],
+            "initiators": hazard["initiators"],
+            "harm": hazard["harm"],
+            "documented": hazard["documented"].split(". ", 1)[0] + ".",
+            "candidate": hazard["candidate"].split(". ", 1)[0] + ".",
+            "verification": hazard["verification"].split(". ", 1)[0] + ".",
+            "safe_state": hazard["safe_state"].split(". ", 1)[0] + ".",
+            "standards": hazard["standards"].split(". ", 1)[0] + ".",
+            "owner": hazard["owner"],
             "requirement_ids": sorted(linked_ids),
             "severity": "UNASSESSED",
             "likelihood": "UNASSESSED",
