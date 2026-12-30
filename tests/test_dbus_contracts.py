@@ -402,7 +402,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         self.assertIn("invalidation hints only", freshness["events"])
         self.assertIn("fresh authoritative snapshot", freshness["missed_events"])
         self.assertIn("invalidates", freshness["service_restart"])
-        self.assertIn("arbitrary time-to-live", freshness["no_arbitrary_ttl"])
+        self.assertIn("invented time-to-live", freshness["no_arbitrary_ttl"])
 
     def test_cross_service_lock_protocol_closes_admission_before_completion(self) -> None:
         lock = self.exchange["lock_transition_protocol"]
