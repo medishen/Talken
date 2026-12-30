@@ -142,13 +142,18 @@ def validate_repository(root: Path) -> tuple[list[str], dict[str, int]]:
         missing = sorted(set(EXPECTED_SPEC_NUMBERS) - set(indexed_spec_numbers))
         extra = sorted(set(indexed_spec_numbers) - set(EXPECTED_SPEC_NUMBERS))
         errors.append(f"SPEC index inventory mismatch: missing={missing}, extra={extra}")
+    expected_spec_names = {
+        int(path.name[:2]): path.name
+        for path in docs
+        if path.name[:2].isdigit()
+    }
     for number, relative_path in spec_entries:
         indexed_path = spec_dir / relative_path
         if not indexed_path.is_file():
             errors.append(f"SPEC index entry {number:02d} points to missing file: {relative_path}")
-        elif indexed_path.name[:2] != f"{number:02d}":
+        elif relative_path != expected_spec_names.get(number):
             errors.append(
-                f"SPEC index entry {number:02d} points to inconsistent filename: {relative_path}"
+                f"SPEC index entry {number:02d} does not point to its canonical document: {relative_path}"
             )
 
     markdown_files = sorted(p for p in spec_dir.rglob("*.md") if p.is_file())
