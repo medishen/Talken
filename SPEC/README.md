@@ -34,6 +34,7 @@ The specification defines what TALKEN is intended to be, the constraints that sh
 | [19 — Trusted Hardware and Key Management Architecture](19-trusted-hardware-and-key-management-architecture.md) | Hardware trust boundaries, key hierarchy, Key Broker, TEE/Secure Element evaluation, biometrics, attestation, provisioning, and validation | Draft |
 | [20 — Connectivity and Network Security Architecture](20-connectivity-and-network-security-architecture.md) | Host firewall, app network grants, DNS privacy, VPN, Wi-Fi trust, hotspot isolation, credentials, network metadata, and validation | Draft |
 | [21 — Privacy Controls, Permissions and Security Transparency](21-privacy-controls-permissions-and-security-transparency.md) | Privacy Dashboard, permission lifecycle, active-use indicators, clipboard controls, security events, BFU/AFU privacy surfaces, and validation | Draft |
+| [21 — Privacy Controls, Permissions and Security Transparency](21-privacy-controls-permissions-and-security-transparency.md) | Privacy Dashboard, permission lifecycle, active-use indicators, clipboard controls, security events, BFU/AFU privacy surfaces, and validation | Draft |
 | [Decisions](decisions/README.md) | Architecture Decision Records (ADRs) | Active |
 
 Additional electrical, power, mechanical, manufacturing, security, and validation specifications will be added as their requirements become sufficiently defined.
