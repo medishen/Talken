@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<!-- PROPOSED private interface; see internal-session-auth-wire-contract.md -->
+<node name="/org/talken/Identity1/InternalSessionControl">
+  <interface name="org.talken.Identity1.InternalSessionControl">
+    <!-- Only Session Manager may call this method. A DRAINED reply means no admitted operation can still commit or disclose a result. -->
+    <method name="DrainInteractiveProfileOperations">
+      <arg name="transition_id" type="s" direction="in"/>
+      <arg name="session_reference" type="s" direction="in"/>
+      <arg name="session_manager_instance_id" type="s" direction="in"/>
+      <arg name="binding_generation" type="t" direction="in"/>
+      <arg name="deadline_monotonic_usec" type="t" direction="in"/>
+      <arg name="drain_result" type="s" direction="out"/>
+      <arg name="outstanding_operations" type="u" direction="out"/>
+      <arg name="identity_profile_service_instance_id" type="s" direction="out"/>
+    </method>
+  </interface>
+</node>
