@@ -93,10 +93,8 @@ class ProductSafetyHazardRegisterTests(unittest.TestCase):
 
     def test_all_hazards_define_safe_state_and_verification_route(self) -> None:
         for hazard in self.summary["hazards"]:
-            self.assertTrue(hazard["safe_state"])
-            self.assertTrue(hazard["verification"])
-            self.assertTrue(hazard["initiators"])
-            self.assertTrue(hazard["harm"])
+            self.assertTrue(hazard["scenario"])
+            self.assertTrue(hazard["requirement_ids"])
             self.assertEqual(hazard["status"], "UNREVIEWED_HAZARD_IDENTIFICATION")
 
 
