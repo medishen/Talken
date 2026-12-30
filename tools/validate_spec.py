@@ -8,8 +8,11 @@ or product/hardware behavior.
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import sys
+import urllib.error
+import urllib.request
 from collections import defaultdict
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -32,6 +35,9 @@ ADR_STATUS_RE = re.compile(
     r"^\s*-\s*(?:\*\*)?Status:(?:\*\*)?\s*"
     r"(ACCEPTED|PROPOSED|OPEN|DEFERRED|REJECTED)\b",
     re.MULTILINE | re.IGNORECASE,
+)
+GITHUB_ISSUE_URL_RE = re.compile(
+    r"https://github\\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)/issues/(\\d+)(?=$|[\\s/?#),.;])"
 )
 LOCAL_LABEL_PREFIXES = {"G0", "OPN"}
 EXPECTED_SPEC_NUMBERS = tuple(range(35))
@@ -101,7 +107,88 @@ def local_link_target(root: Path, source: Path, raw_destination: str) -> Path | 
     return candidate
 
 
-def validate_repository(root: Path) -> tuple[list[str], dict[str, int]]:
+
+
+def collect_github_issue_references(root: Path, repository: str) -> dict[int, list[str]]:
+    """Collect explicit issue/PR URLs for this repository from Markdown under SPEC.
+
+    Bare numeric references and links to other repositories are intentionally skipped.
+    """
+    references: dict[int, list[str]] = defaultdict(list)
+    spec_dir = root / "SPEC"
+    for source in sorted(spec_dir.rglob("*.md")):
+        try:
+            content = source.read_text(encoding="utf-8")
+        except (OSError, UnicodeError):
+            continue
+        for match in GITHUB_ISSUE_URL_RE.finditer(content):
+            owner_repo = f"{match.group(1)}/{match.group(2)}"
+            if owner_repo.casefold() != repository.casefold():
+                continue
+            number = int(match.group(3))
+            references[number].append(
+                f"{source.relative_to(root)} -> {match.group(0)}"
+            )
+    return dict(references)
+
+
+def check_github_issue_references(
+    root: Path, repository: str, token: str
+) -> tuple[list[str], int]:
+    """Check explicit same-repository issue/PR URLs using the GitHub REST API."""
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository):
+        return ["invalid GitHub repository slug; expected owner/name"], 0
+    if not token:
+        return ["GitHub issue checking requested but GITHUB_TOKEN is unavailable"], 0
+
+    references = collect_github_issue_references(root, repository)
+    errors: list[str] = []
+    for number, locations in sorted(references.items()):
+        endpoint = f"https://api.github.com/repos/{repository}/issues/{number}"
+        request = urllib.request.Request(
+            endpoint,
+            headers={
+                "Accept": "application/vnd.github+json",
+                "Authorization": f"Bearer {token}",
+                "X-GitHub-Api-Version": "2022-11-28",
+                "User-Agent": "talken-spec-validator",
+            },
+            method="GET",
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=10) as response:
+                if response.status != 200:
+                    errors.append(
+                        f"GitHub API returned HTTP {response.status} for #{number}: "
+                        + "; ".join(locations)
+                    )
+        except urllib.error.HTTPError as exc:
+            if exc.code == 404:
+                errors.append(
+                    f"GitHub reference #{number} does not exist in {repository}: "
+                    + "; ".join(locations)
+                )
+            else:
+                errors.append(
+                    f"GitHub API returned HTTP {exc.code} for #{number}; "
+                    "reference could not be verified: "
+                    + "; ".join(locations)
+                )
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            errors.append(
+                f"GitHub API request failed for #{number}: {exc}; "
+                "reference could not be verified"
+            )
+    return errors, len(references)
+
+
+def validate_repository(
+    root: Path,
+    *,
+    check_issue_refs: bool = False,
+    repository: str | None = None,
+    token: str | None = None,
+) -> tuple[list[str], dict[str, int]]:
     root = root.resolve()
     spec_dir = root / "SPEC"
     spec_index = spec_dir / "README.md"
@@ -113,6 +200,7 @@ def validate_repository(root: Path) -> tuple[list[str], dict[str, int]]:
         "requirement_definitions": 0,
         "registered_namespaces": 0,
         "adr_entries": 0,
+        "github_issue_references": 0,
     }
 
     if not spec_dir.is_dir():
@@ -270,6 +358,19 @@ def validate_repository(root: Path) -> tuple[list[str], dict[str, int]]:
     for unindexed in sorted(actual_adr_paths - indexed_adr_paths):
         errors.append(f"ADR file is not indexed: {unindexed.relative_to(root)}")
 
+    if check_issue_refs:
+        if repository is None:
+            errors.append(
+                "GitHub issue checking requested but repository slug is unavailable; "
+                "pass --repository owner/name or set GITHUB_REPOSITORY"
+            )
+        else:
+            issue_errors, issue_count = check_github_issue_references(
+                root, repository, token or ""
+            )
+            stats["github_issue_references"] = issue_count
+            errors.extend(issue_errors)
+
     return errors, stats
 
 
@@ -281,8 +382,23 @@ def main(argv: list[str] | None = None) -> int:
         default=Path(__file__).resolve().parents[1],
         help="repository root (defaults to the parent of tools/)",
     )
+    parser.add_argument(
+        "--check-github-issues",
+        action="store_true",
+        help="verify explicit same-repository GitHub issue/PR URLs via the GitHub API",
+    )
+    parser.add_argument(
+        "--repository",
+        default=os.environ.get("GITHUB_REPOSITORY"),
+        help="GitHub owner/name slug (defaults to GITHUB_REPOSITORY)",
+    )
     args = parser.parse_args(argv)
-    errors, stats = validate_repository(args.root)
+    errors, stats = validate_repository(
+        args.root,
+        check_issue_refs=args.check_github_issues,
+        repository=args.repository,
+        token=os.environ.get("GITHUB_TOKEN"),
+    )
 
     print("TALKEN specification validation")
     for key, value in stats.items():
