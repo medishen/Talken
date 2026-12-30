@@ -455,3 +455,10 @@ Accessibility is a cross-platform requirement, not a visual preference layer. Th
 The platform MUST support meaningful accessible names, roles, values, states, focus order and actions. Custom Qt Quick controls MUST expose equivalent semantics. Screen reading, speech output, visual adaptation, alternative input and multimodal feedback are specified in [22 — Accessibility, Assistive Technology and Inclusive Interaction](22-accessibility-assistive-technology-and-inclusive-interaction.md).
 
 Core workflows requiring accessibility coverage include first-run setup, authentication, lock screen, incoming/active/emergency calls, messaging, notifications, permission prompts, privacy dashboard, power warnings and recovery. Spoken content MUST preserve BFU/AFU and lock-screen redaction. Accessibility behavior is not considered verified until tested with representative assistive technology and users.
+
+
+## 19. Internationalization and regional adaptation (Stage 23)
+
+TALKEN MUST keep UI language, content-language preferences, locale, script/direction, region, time zone, calendar, numbering system, measurement system and input method as distinct concepts. Global preferences are owner-controlled; applications MUST NOT silently mutate them. RTL layout and mixed-direction text must preserve logical content order and trusted UI boundaries.
+
+The shell owns global presentation preferences; applications use documented toolkit/platform APIs; domain services preserve canonical typed values rather than localized display strings. Locale selection MUST NOT determine radio configuration, emergency policy or legal market state. See [23 — Internationalization, Localization and Regional Adaptation](23-internationalization-localization-and-regional-adaptation.md) for normative requirements and validation.
