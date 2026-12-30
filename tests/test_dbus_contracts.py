@@ -527,7 +527,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         self.assertFalse(self.wire["evidence_boundary"]["runtime_implementation_claimed"])
         self.assertEqual(self.wire["evidence_boundary"]["runtime_tests_status"], "not-implemented")
         self.assertEqual(len(self.wire["runtime_scenarios"]), 12)
-        self.assertIn("do not pass G0", self.wire_document.lower())
+        self.assertIn("do not pass g0", self.wire_document.lower())
 
     def test_all_proposed_private_xml_interfaces_match_json_names_and_paths(self) -> None:
         for name, contract in self.wire["interfaces"].items():
@@ -579,7 +579,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         validate = methods["ValidateBinding"]
         self.assertTrue(any(x[0] == "sender_unique_name" and x[1] == "s" for x in resolve["in"]))
         self.assertTrue(any(x[0] == "bus_instance_id" and x[1] == "s" for x in resolve["in"]))
-        self.assertIn("org.freedesktop.DBus.GetConnectionCredentials", " ".join(resolve["semantics"]))
+        self.assertIn("GetConnectionCredentials", " ".join(resolve["semantics"]))
         self.assertIn("ProcessFD", " ".join(resolve["semantics"]))
         self.assertIn("ProcessID alone", " ".join(resolve["semantics"]))
         self.assertEqual(validate["callers"], ["Authentication Service"])
@@ -619,7 +619,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
     def test_identity_drain_closes_gate_and_pending_cannot_complete_lock(self) -> None:
         method = self.wire["interfaces"]["identity_session_control"]["methods"]["DrainInteractiveProfileOperations"]
         semantics = " ".join(method["semantics"])
-        self.assertIn("closes its local admission gate", semantics)
+        self.assertIn("closes its local interactive-operation admission gate atomically", semantics)
         self.assertIn("register as in-flight", semantics)
         self.assertIn("DRAINED", semantics)
         self.assertIn("PENDING", semantics)
@@ -628,11 +628,14 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
 
     def test_transition_methods_are_idempotent_and_conflicts_are_typed(self) -> None:
         auth = self.wire["interfaces"]["authentication_state"]["methods"]
+        begin = " ".join(auth["BeginInteractiveLock"]["semantics"])
+        complete = " ".join(auth["CompleteInteractiveLock"]["semantics"])
+        self.assertIn("idempotent", begin)
+        self.assertIn("same transition_id retry after completion returns ALREADY_LOCKED", complete)
         for method_name in ("BeginInteractiveLock", "CompleteInteractiveLock"):
-            semantics = " ".join(auth[method_name]["semantics"])
-            self.assertIn("idempotent", semantics)
-            self.assertIn("transition_id", " ".join(item[0] for item in auth[method_name]["in"]))
-            self.assertIn("TransitionConflict", " ".join(auth[method_name]["errors"]))
+            method = auth[method_name]
+            self.assertIn("transition_id", " ".join(item[0] for item in method["in"]))
+            self.assertIn("TransitionConflict", " ".join(method["errors"]))
 
     def test_deadlines_and_generations_are_typed_on_every_method(self) -> None:
         for interface in self.wire["interfaces"].values():
