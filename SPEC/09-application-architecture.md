@@ -372,6 +372,7 @@ A package signature is a statement about package origin/integrity under a config
 - **APP-020:** A stable developer SDK and API compatibility policy MUST exist before public third-party app distribution.
 - **APP-021:** Core platform services MUST remain available and protected under application resource exhaustion.
 - **APP-022:** Each published application SHOULD include manifest, dependency, and vulnerability evidence.
+- **APP-023:** Application microphone capture MUST be permission-mediated, attributable to the requesting application, revocable, and accompanied by a system-owned capture indicator.
 
 ## 13. Open decisions and required validation
 
