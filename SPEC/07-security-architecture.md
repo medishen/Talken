@@ -344,3 +344,17 @@ The security architecture can be promoted to an implementation baseline when:
 - [RAUC — Creating and Verifying Signed Bundles](https://rauc.readthedocs.io/en/latest/using.html)
 - [RAUC — Update Integration](https://rauc.readthedocs.io/en/latest/integration.html)
 - [Verified Boot and Rollback Protection — Android Open Source Project](https://source.android.com/docs/security/features/verifiedboot)
+
+
+## 18. Trusted hardware and key management
+
+The detailed trust-boundary, key hierarchy, Key Broker, TEE, Secure Element, biometric, attestation, provisioning and validation architecture is defined in [19 — Trusted Hardware and Key Management Architecture](19-trusted-hardware-and-key-management-architecture.md), with proposed [ADR-0016](decisions/ADR-0016-trusted-hardware-and-key-management.md).
+
+- **SEC-025:** Device identity keys MUST be unique per device and hardware-protected/non-exportable where supported and verified.
+- **SEC-026:** Long-lived private keys and root secrets MUST NOT be stored in source control, ordinary build artifacts, application packages or logs.
+- **SEC-027:** Key operations MUST be mediated by an authenticated Key Broker or equivalent trusted boundary.
+- **SEC-028:** Hardware-backed and software-only protection MUST be distinguishable; sensitive operations MUST NOT silently downgrade.
+- **SEC-029:** Production provisioning MUST NOT use fleet-wide private device keys or universal factory credentials.
+- **SEC-030:** TEE, SE, biometric and attestation claims MUST be limited to capabilities demonstrated on the exact hardware/firmware.
+- **SEC-031:** Key metadata and lifecycle events MUST be protected and auditable without exposing key material.
+- **SEC-032:** Trusted input/display or biometric capture claims MUST require complete-path protection and validation.
