@@ -60,6 +60,8 @@ The specification defines what TALKEN is intended to be, the constraints that sh
 | [Product Safety Hazard Register](product-safety-hazard-register.json) | Machine-readable catalogue of 12 initial hazard scenarios linked to source requirement IDs; risk remains unassessed | PROPOSED — assessment required |
 | [Cross-System Hazard Review and Assurance Plan](cross-system-hazard-review-and-assurance-plan.md) | Reviews 12 interaction scenarios across power, charging, telephony, radio, updates, service, manufacturing, reliability, UX and diagnostics; links to parent subsystem hazards | PROPOSED — assessment required |
 | [Cross-System Hazard Register](cross-system-hazard-register.json) | Machine-readable index of 12 cross-system scenarios linked to 11 parent hazard IDs; all risk remains unassessed | PROPOSED — assessment required |
+| [Common-Cause Failure and Fault-Tree Analysis](common-cause-failure-and-fault-tree-analysis.md) | 9 unconfirmed common-cause hypotheses and 7 qualitative Boolean fault trees; no probabilities or independence assumptions | PROPOSED — engineering review required |
+| [Common-Cause and Fault-Tree Register](common-cause-and-fault-tree-register.json) | Canonical machine-readable CCF hypotheses and 57 FTA nodes linked to subsystem hazards and requirements | PROPOSED — engineering review required |
 
 Additional electrical, power, mechanical, manufacturing, security, and validation specifications will be added as their requirements become sufficiently defined.
 
