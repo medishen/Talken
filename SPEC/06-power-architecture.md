@@ -355,3 +355,12 @@ Power and energy claims must follow the common test/evidence rules in [26 — Te
 Each power benchmark must record the exact hardware/software revision, workload, system/radio/display state, battery condition, temperature, RF/network environment, instrument identity/calibration and sampling method. Average energy and peak/transient current must be treated as different metrics. Power traces SHOULD be correlated with wake reasons, CPU/device residency, radio activity, service state and suspend/resume transitions.
 
 Host or QEMU measurements cannot establish physical handset battery life, transient current, real suspend-to-RAM residency or thermal behavior. Hardware-dependent power gates remain blocked until a suitable board and measurement fixture exist. Numeric targets and regression tolerances must come from accepted requirements and measured baselines, not arbitrary values. See Issues #26 and #132 and ADR-0023 (PROPOSED).
+
+
+## 21. Observability overhead and diagnostic power policy (Stage 27)
+
+Logging, metrics, tracing and profiling are workloads subject to the same power budget as other platform functions. Normal production observation MUST be event-driven and bounded. Avoid high-frequency polling, continuous profiling, repeated exporter retries and unbounded crash/log writes.
+
+The Power Manager may provide power-state context and coordinate when noncritical diagnostic work is paused, batched or deferred. It does not own log content or diagnostic authorization. Thermal and electrical protection always take precedence. Critical safety/security events must not be silently suppressed, but their recording path must remain bounded.
+
+Diagnostic mode MUST have an explicit purpose, authorization, duration and resource budget and must end automatically on expiry/reboot or invalid authorization. Power overhead must be measured on target hardware. See [27 — Observability, Diagnostics, Logging and Crash Reporting](27-observability-diagnostics-logging-and-crash-reporting.md); OBS-015..OBS-027, OBS-036 and OBS-038.
