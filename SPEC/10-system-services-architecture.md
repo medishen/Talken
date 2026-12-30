@@ -246,6 +246,22 @@ The authoritative owner MAY delegate storage operations to a shared storage laye
 
 The Device Configuration Service MUST NOT create a second writable copy of owner-profile preference records. A shared UI may display settings from several services, but it MUST NOT bypass their authorization, commit, revocation, or lifecycle contracts. The first P0 settings vertical slice uses one low-risk profile-scoped preference owned by Identity & Profile Service; it does not introduce a separate Settings Service.
 
+
+
+### 7.1 Settings routing and profile-preference access contract
+
+The Settings UI may present one coherent settings experience, but each read/write operation MUST retain the authority and authorization of its actual owner:
+
+- **Profile-scoped preference:** Identity & Profile Service owns the record, schema and commit. The profile preference API MUST be narrow and versioned; validate each supported key and value type; bind access to the active owner/profile context; and define typed unavailable, locked, denied, invalid-value and stale-update errors.
+- **Device-wide configuration:** Device Configuration Service owns device-wide defaults, policy and device-level configuration state. It MUST NOT keep a second writable copy of owner-profile preference records.
+- **Domain setting:** Connectivity, Power, Audio, Camera, Location, Permission/Portal and other domain services remain authoritative for their policies and active state. A Settings screen may request a change, but it MUST NOT treat its local UI state as proof that the domain accepted or applied it.
+- **Authentication/key boundary:** Identity & Profile Service MUST NOT verify owner credentials or release encryption keys. Authentication Service owns credential verification and lock/unlock outcomes; Key Broker owns controlled key activation/release. Successful authentication does not grant blanket access to all owner data.
+- **Session and storage boundary:** Owner-private profile preferences are unavailable before the first successful owner unlock after boot and follow the owner-data/lock policy. A profile API call MUST derive the authorized active-profile context from trusted system/session state; it MUST NOT trust an arbitrary profile identifier supplied by a caller.
+- **Client boundary:** The system shell/Settings UI uses only the documented authorized service APIs. Installable apps do not call the Identity/Profile or Device Configuration system-bus interfaces directly; app-facing access, where allowed, goes through the Permission & Portal Broker and narrowly scoped portals.
+- **P0 test boundary:** A synthetic development-owner context MAY be used only in an explicitly test-only P0 configuration. It MUST be separate from production owner enrollment, credential verification and Key Broker release, and MUST NOT be described as proof of BFU/AFU or production authentication.
+
+The exact D-Bus member names, signatures, error names, compatibility rules and introspection XML are maintained under the canonical contract work in [Issue #49](https://github.com/medishen/Talken/issues/49), with owner/profile semantics tracked by [Issue #35](https://github.com/medishen/Talken/issues/35). This section defines the authority invariants; it does not prematurely choose a backing database or storage engine.
+
 ## 8. Cross-service workflows
 
 ### 8.1 Incoming call
