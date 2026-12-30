@@ -1,7 +1,7 @@
 test_case_id,requirement_id,verification_method,test_level,status,owner,evidence_reference,notes
 TC-DBUS-001,SRV-004,inspection,static,implemented,Architecture/QA owner,,Checks the versioned Identity service bus name interface and object path in canonical XML; no runtime service test.
 TC-DBUS-001,SRV-005,inspection,static,implemented,Architecture/QA owner,,Parses canonical D-Bus introspection XML and checks the documented method signature shape only.
-TC-DBUS-002,SRV-003,inspection,static,implemented,Architecture/QA owner,,Checks peer credentials queried by Session Manager from the bus, ProcessFD/PID-reuse handling, D-Bus/SELinux service identity, machine-readable profile gate, internal state exchange and restart semantics; does not execute runtime policy.
+TC-DBUS-002,SRV-003,inspection,static,implemented,Architecture/QA owner,,Checks original bus credentials and ProcessFD/PID-reuse handling, three private XML interfaces against the machine-readable wire contract, exact method signatures/caller allowlists, generation/deadline semantics and Begin/Drain/Complete lock ordering; does not execute runtime policy.
 TC-DBUS-002,IDN-021,inspection,static,implemented,Architecture/QA owner,,Checks written authorization invariants, the machine-readable per-method gate/error matrix, and absence of caller-supplied profile identity; not an adversarial runtime proof.
 TC-DBUS-003,SRV-006,inspection,static,implemented,Architecture/QA owner,,Checks sole-owner settings routing and that the API has no alternate profile or broadcast data path.
 TC-DBUS-003,IDN-014,inspection,static,implemented,Architecture/QA owner,,Checks the documented BFU owner-data exclusion; does not validate CE key release or hardware enforcement.
