@@ -14,6 +14,13 @@ AUTH_DOC_PATH = INTERFACE_DIR / "identity-profile-authorization.md"
 AUTH_MATRIX_PATH = INTERFACE_DIR / "profile-preference-authorization-matrix.json"
 EXCHANGE_DOC_PATH = INTERFACE_DIR / "identity-session-auth-exchange.md"
 EXCHANGE_CONTRACT_PATH = INTERFACE_DIR / "identity-session-auth-exchange.json"
+WIRE_DOC_PATH = INTERFACE_DIR / "internal-session-auth-wire-contract.md"
+WIRE_CONTRACT_PATH = INTERFACE_DIR / "internal-session-auth-wire-contract.json"
+WIRE_XML_PATHS = {
+    "session_binding": INTERFACE_DIR / "org.talken.Session1.InternalBinding.xml",
+    "authentication_state": INTERFACE_DIR / "org.talken.Authentication1.InternalOwnerSession.xml",
+    "identity_session_control": INTERFACE_DIR / "org.talken.Identity1.InternalSessionControl.xml",
+}
 
 
 class IdentityProfileDbusContractTests(unittest.TestCase):
@@ -25,6 +32,9 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         cls.authorization_matrix = json.loads(AUTH_MATRIX_PATH.read_text(encoding="utf-8"))
         cls.exchange_document = EXCHANGE_DOC_PATH.read_text(encoding="utf-8")
         cls.exchange = json.loads(EXCHANGE_CONTRACT_PATH.read_text(encoding="utf-8"))
+        cls.wire_document = WIRE_DOC_PATH.read_text(encoding="utf-8")
+        cls.wire = json.loads(WIRE_CONTRACT_PATH.read_text(encoding="utf-8"))
+        cls.wire_xml_roots = {name: ET.parse(path).getroot() for name, path in WIRE_XML_PATHS.items()}
         cls.interface = cls.root.find("./interface")
 
     def test_xml_is_well_formed_and_uses_versioned_address(self) -> None:
@@ -507,6 +517,167 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         self.assertIn("valid active-but-locked session state", state)
         self.assertIn("not an authority contradiction", state.lower())
         self.assertIn("valid active-but-locked state", self.exchange_document)
+
+
+    def test_wire_contract_is_proposed_private_and_not_runtime_implemented(self) -> None:
+        self.assertEqual(self.wire["contract_status"], "PROPOSED")
+        self.assertEqual(self.wire["wire_contract_status"], "PROPOSED_FOR_REVIEW")
+        self.assertTrue(self.wire["transport"]["private_only"])
+        self.assertIn("forbidden", self.wire["transport"]["application_access"])
+        self.assertFalse(self.wire["evidence_boundary"]["runtime_implementation_claimed"])
+        self.assertEqual(self.wire["evidence_boundary"]["runtime_tests_status"], "not-implemented")
+        self.assertEqual(len(self.wire["runtime_scenarios"]), 12)
+        self.assertIn("do not pass G0", self.wire_document.lower())
+
+    def test_all_proposed_private_xml_interfaces_match_json_names_and_paths(self) -> None:
+        for name, contract in self.wire["interfaces"].items():
+            root = self.wire_xml_roots[name]
+            self.assertEqual(root.attrib.get("name"), contract["object_path"])
+            interface = root.find("./interface")
+            self.assertIsNotNone(interface)
+            assert interface is not None
+            self.assertEqual(interface.attrib.get("name"), contract["interface"])
+            self.assertEqual(contract["status"], "PROPOSED")
+            self.assertEqual(interface.findall("signal"), [])
+            self.assertEqual(interface.findall("property"), [])
+
+    def test_private_wire_xml_method_signatures_match_machine_contract_exactly(self) -> None:
+        for name, contract in self.wire["interfaces"].items():
+            root = self.wire_xml_roots[name]
+            interface = root.find("./interface")
+            assert interface is not None
+            actual = {}
+            for method in interface.findall("method"):
+                actual[method.attrib["name"]] = [
+                    (arg.attrib["name"], arg.attrib["type"], arg.attrib["direction"])
+                    for arg in method.findall("arg")
+                ]
+            expected = {}
+            for method_name, method in contract["methods"].items():
+                expected[method_name] = (
+                    [(item[0], item[1], "in") for item in method["in"]]
+                    + [(item[0], item[1], "out") for item in method["out"]]
+                )
+            self.assertEqual(actual, expected, msg=f"Wire signature drift in {name}")
+
+    def test_private_wire_method_allowlists_are_minimal_and_explicit(self) -> None:
+        expected = {
+            ("session_binding", "ResolveInvocation"): ["Identity & Profile Service"],
+            ("session_binding", "ValidateBinding"): ["Authentication Service"],
+            ("authentication_state", "EvaluateInteractiveState"): ["Identity & Profile Service"],
+            ("authentication_state", "BeginInteractiveLock"): ["Session Manager"],
+            ("authentication_state", "CompleteInteractiveLock"): ["Session Manager"],
+            ("identity_session_control", "DrainInteractiveProfileOperations"): ["Session Manager"],
+        }
+        for (interface_name, method_name), callers in expected.items():
+            method = self.wire["interfaces"][interface_name]["methods"][method_name]
+            self.assertEqual(method["callers"], callers)
+
+    def test_session_binding_wire_methods_verify_original_bus_and_current_generations(self) -> None:
+        methods = self.wire["interfaces"]["session_binding"]["methods"]
+        resolve = methods["ResolveInvocation"]
+        validate = methods["ValidateBinding"]
+        self.assertTrue(any(x[0] == "sender_unique_name" and x[1] == "s" for x in resolve["in"]))
+        self.assertTrue(any(x[0] == "bus_instance_id" and x[1] == "s" for x in resolve["in"]))
+        self.assertIn("org.freedesktop.DBus.GetConnectionCredentials", " ".join(resolve["semantics"]))
+        self.assertIn("ProcessFD", " ".join(resolve["semantics"]))
+        self.assertIn("ProcessID alone", " ".join(resolve["semantics"]))
+        self.assertEqual(validate["callers"], ["Authentication Service"])
+        self.assertTrue(any(x[0] == "expected_binding_generation" and x[1] == "t" for x in validate["in"]))
+        self.assertIn("exact equality", " ".join(validate["semantics"]))
+
+    def test_authentication_evaluation_requires_valid_binding_afu_and_unlocked(self) -> None:
+        method = self.wire["interfaces"]["authentication_state"]["methods"]["EvaluateInteractiveState"]
+        self.assertEqual(method["callers"], ["Identity & Profile Service"])
+        required = " ".join(method["semantics"])
+        self.assertIn("ValidateBinding", required)
+        self.assertIn("AFU", required)
+        self.assertIn("UNLOCKED", required)
+        self.assertIn("not a bearer", required)
+        out_names = {arg[0] for arg in method["out"]}
+        self.assertTrue({
+            "evaluation_result",
+            "binding_validation_result",
+            "first_unlock_state",
+            "interactive_authorization_state",
+            "observed_binding_generation",
+            "authentication_state_generation",
+            "authentication_service_instance_id",
+        }.issubset(out_names))
+
+    def test_lock_transition_wire_order_is_begin_drain_complete(self) -> None:
+        flow = self.wire["lock_flow"]
+        self.assertEqual(len(flow), 6)
+        self.assertIn("BeginInteractiveLock", flow[1])
+        self.assertIn("DrainInteractiveProfileOperations", flow[2])
+        self.assertIn("CompleteInteractiveLock", flow[4])
+        self.assertIn("only after LOCKED", flow[5])
+        auth_methods = self.wire["interfaces"]["authentication_state"]["methods"]
+        self.assertEqual(auth_methods["BeginInteractiveLock"]["callers"], ["Session Manager"])
+        self.assertEqual(auth_methods["CompleteInteractiveLock"]["callers"], ["Session Manager"])
+
+    def test_identity_drain_closes_gate_and_pending_cannot_complete_lock(self) -> None:
+        method = self.wire["interfaces"]["identity_session_control"]["methods"]["DrainInteractiveProfileOperations"]
+        semantics = " ".join(method["semantics"])
+        self.assertIn("closes its local admission gate", semantics)
+        self.assertIn("register as in-flight", semantics)
+        self.assertIn("DRAINED", semantics)
+        self.assertIn("PENDING", semantics)
+        self.assertIn("gate closed", semantics)
+        self.assertTrue(any("PENDING" in step and "must not call CompleteInteractiveLock" in step for step in self.wire["lock_flow"]))
+
+    def test_transition_methods_are_idempotent_and_conflicts_are_typed(self) -> None:
+        auth = self.wire["interfaces"]["authentication_state"]["methods"]
+        for method_name in ("BeginInteractiveLock", "CompleteInteractiveLock"):
+            semantics = " ".join(auth[method_name]["semantics"])
+            self.assertIn("idempotent", semantics)
+            self.assertIn("transition_id", " ".join(item[0] for item in auth[method_name]["in"]))
+            self.assertIn("TransitionConflict", " ".join(auth[method_name]["errors"]))
+
+    def test_deadlines_and_generations_are_typed_on_every_method(self) -> None:
+        for interface in self.wire["interfaces"].values():
+            for method_name, method in interface["methods"].items():
+                deadline_args = [arg for arg in method["in"] if arg[0] == "deadline_monotonic_usec"]
+                self.assertEqual(deadline_args, [["deadline_monotonic_usec", "t", "Absolute CLOCK_MONOTONIC deadline."]])
+                self.assertIn("deadline_monotonic_usec", " ".join(method["semantics"]) + self.wire["transport"]["deadline"]["receiver_behavior"] if method_name == "ResolveInvocation" else self.wire["transport"]["deadline"]["receiver_behavior"])
+        generation = self.wire["transport"]["generation"]
+        self.assertEqual(generation["dbus_signature"], "t")
+        self.assertEqual(generation["zero"], "reserved as invalid/uninitialized")
+        self.assertEqual(generation["wraparound"], "forbidden")
+
+    def test_wire_errors_are_scoped_to_the_receiving_service(self) -> None:
+        for interface_name, interface in self.wire["interfaces"].items():
+            service = interface["bus_name"].split(".")[-1]
+            prefix = f"org.talken.{service}.Error."
+            for method_name, method in interface["methods"].items():
+                self.assertTrue(method["errors"], msg=f"No errors documented for {interface_name}.{method_name}")
+                self.assertTrue(all(error.startswith(prefix) for error in method["errors"]))
+
+    def test_wire_contract_keeps_sensitive_material_out_of_messages_and_outputs(self) -> None:
+        state = self.wire["state_privacy"]
+        self.assertTrue(state["no_public_signals"])
+        self.assertTrue(state["no_profile_or_owner_data_in_exchange"])
+        self.assertTrue(state["no_raw_credentials_or_keys"])
+        for interface in self.wire["interfaces"].values():
+            for method in interface["methods"].values():
+                out_names = {item[0].lower() for item in method["out"]}
+                forbidden = {"uid", "pid", "linuxsecuritylabel", "credential", "key", "preference_value", "owner_id", "profile_id"}
+                self.assertFalse(out_names & forbidden)
+
+    def test_deadline_and_restart_rules_are_fail_closed(self) -> None:
+        deadline = self.wire["transport"]["deadline"]
+        self.assertEqual(deadline["clock"], "CLOCK_MONOTONIC in microseconds since the current boot")
+        self.assertIn("fail-closed", deadline["client_behavior"])
+        self.assertIn("new decision", deadline["retry"])
+        self.assertIn("invalid", deadline["reboot"])
+        self.assertTrue(any("restart" in item.lower() for item in self.wire["open_items"]))
+
+    def test_wire_runtime_scenarios_remain_planned_not_executed(self) -> None:
+        self.assertTrue(all(item.startswith(f"TC-WIRE-{index:03d}:") for index, item in enumerate(self.wire["runtime_scenarios"], 1)))
+        self.assertIn("not implemented", self.wire_document.lower())
+        self.assertEqual(self.wire["evidence_boundary"]["g0"], "BLOCKED")
+        self.assertEqual(self.wire["evidence_boundary"]["adr_0031"], "PROPOSED")
+        self.assertEqual(self.wire["evidence_boundary"]["p0"], "NOT_STARTED")
 
 
 if __name__ == "__main__":
