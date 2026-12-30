@@ -113,6 +113,13 @@ class ValidatorTests(unittest.TestCase):
         )
         (spec_dir / "README.md").write_text("\n".join(spec_rows), encoding="utf-8")
 
+        tests_dir = root / "tests"
+        tests_dir.mkdir()
+        (tests_dir / "traceability.csv").write_text(
+            ",".join(validator.TRACEABILITY_FIELDS) + "\n",
+            encoding="utf-8",
+        )
+
         adr_rows = ["# ADR index", "", "## Recorded decisions"]
         for number in range(1, 32):
             filename = f"ADR-{number:04d}-test.md"
@@ -136,6 +143,9 @@ class ValidatorTests(unittest.TestCase):
             self.assertEqual(errors, [])
             self.assertEqual(stats["adr_entries"], 31)
             self.assertEqual(stats["requirement_definitions"], 2)
+            self.assertEqual(stats["traceability_rows"], 0)
+            self.assertEqual(stats["traceability_mapped_requirements"], 0)
+            self.assertEqual(stats["traceability_unmapped_requirements"], 2)
 
     def test_spec_index_must_point_to_canonical_document(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -278,6 +288,65 @@ class ValidatorTests(unittest.TestCase):
             )
             self.assertEqual(count, 0)
             self.assertTrue(any("GITHUB_TOKEN is unavailable" in error for error in errors))
+
+
+    def test_traceability_registry_accepts_planned_mapping(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            tests_dir = root / "tests"
+            tests_dir.mkdir()
+            rows = [
+                ",".join(validator.TRACEABILITY_FIELDS),
+                "TC-DOCVAL-001,HW-001,inspection,static,planned,QA,,Checks requirement ID parsing",
+            ]
+            (tests_dir / "traceability.csv").write_text("\n".join(rows) + "\n", encoding="utf-8")
+            errors, row_count, mapped = validator.validate_traceability_registry(
+                root, {"HW-001", "HW-002"}
+            )
+            self.assertEqual(errors, [])
+            self.assertEqual(row_count, 1)
+            self.assertEqual(mapped, 1)
+
+    def test_traceability_registry_rejects_unknown_requirement(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            tests_dir = root / "tests"
+            tests_dir.mkdir()
+            rows = [
+                ",".join(validator.TRACEABILITY_FIELDS),
+                "TC-DOCVAL-001,UNKNOWN-999,inspection,static,planned,QA,,Unknown ID",
+            ]
+            (tests_dir / "traceability.csv").write_text("\n".join(rows) + "\n", encoding="utf-8")
+            errors, _, _ = validator.validate_traceability_registry(root, {"HW-001"})
+            self.assertTrue(any("unknown requirement_id" in error for error in errors))
+
+    def test_traceability_registry_requires_evidence_for_passed_result(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            tests_dir = root / "tests"
+            tests_dir.mkdir()
+            rows = [
+                ",".join(validator.TRACEABILITY_FIELDS),
+                "TC-DOCVAL-001,HW-001,inspection,static,passed,QA,,Evidence missing",
+            ]
+            (tests_dir / "traceability.csv").write_text("\n".join(rows) + "\n", encoding="utf-8")
+            errors, _, _ = validator.validate_traceability_registry(root, {"HW-001"})
+            self.assertTrue(any("requires evidence_reference" in error for error in errors))
+
+    def test_traceability_registry_rejects_duplicate_mapping_pairs(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            tests_dir = root / "tests"
+            tests_dir.mkdir()
+            row = "TC-DOCVAL-001,HW-001,inspection,static,planned,QA,,Duplicate pair"
+            rows = [",".join(validator.TRACEABILITY_FIELDS), row, row]
+            (tests_dir / "traceability.csv").write_text("\n".join(rows) + "\n", encoding="utf-8")
+            errors, row_count, mapped = validator.validate_traceability_registry(
+                root, {"HW-001"}
+            )
+            self.assertEqual(row_count, 2)
+            self.assertEqual(mapped, 1)
+            self.assertTrue(any("duplicate test_case_id/requirement_id" in error for error in errors))
 
 
 if __name__ == "__main__":
