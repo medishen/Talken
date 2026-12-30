@@ -452,3 +452,12 @@ The companion [System Data-Flow and Attack-Surface Map](system-data-flow-and-att
 This map supplements rather than replaces SPEC/07, SPEC/08, SPEC/09, SPEC/10 and the domain specifications. The paths are architecture-level, not observed implementation call graphs or traffic captures. Candidate physical transports are not selected interfaces. Optional radios, camera, NFC, location, sensor and USB capabilities remain conditional on product scope and hardware validation.
 
 Static consistency is checked by `tests/test_system_data_flow_map.py` and mapped through `TC-FLOW-001` to SEC-022. The 24 `TC-FLOW-RT-001..024` scenarios remain planned, not implemented or executed. No runtime flow observation, hardware probe, fuzzing, penetration test or independent review is claimed. G0 remains BLOCKED, ADR-0031 PROPOSED and P0 NOT STARTED.
+
+
+## 27. Security control allocation and verification matrix
+
+The companion [Security Control Allocation and Verification Matrix](security-control-allocation-and-verification-matrix.md) allocates 24 logical controls across all 20 threat scenarios, 37 data/control flows and 30 attack-surface entries. Each allocation identifies the logical enforcing owner, receiver-side enforcement point, existing requirement references, linked planned verification scenarios, dependencies and evidence needed for acceptance.
+
+The matrix does not duplicate or replace SEC/TRUST/KEY/domain requirements. It does not promote a documented control to an implemented or verified state. All 24 controls remain `NOT_IMPLEMENTED` and `NOT_RUN`; approval remains `AWAITING_FORMAL_REVIEW`. Its static consistency test is `tests/test_security_control_allocation.py`, mapped as `TC-CTRL-001` to SEC-022/TST-035/TST-040. Planned runtime tests remain sourced from the threat model and flow map; they are not executed by this stage.
+
+GATE-SEC-01 allocation is documented but formal approval remains blocked by G0. GATE-SEC-02..05 have not started. G0 remains BLOCKED, ADR-0031 remains PROPOSED and P0 remains NOT STARTED.
