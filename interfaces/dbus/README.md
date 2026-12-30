@@ -32,7 +32,7 @@ s is a D-Bus string, v a D-Bus variant, and t an unsigned 64-bit integer. The va
 |---|---|---|---|
 | shell.appearance.theme | s | system, light, dark | system |
 
-Unsupported keys, signatures and values are rejected. Adding keys or changing value semantics requires review of schema compatibility, localization behavior, privacy classification and migration/default behavior. User-visible localized strings are not stored as preference identifiers or enum values.
+Unsupported keys, signatures and values are rejected. The theme key/value set is only the first P0 contract-test fixture; it is not a final visual-design or product customization commitment. Adding keys or changing value semantics requires review of schema compatibility, localization behavior, privacy classification and migration/default behavior. User-visible localized strings are not stored as preference identifiers or enum values.
 
 The interface does not expose a generic profile database, arbitrary key/value enumeration, credential operations, key release, profile deletion, or caller-selected profile identifiers. Profile lifecycle and Authentication/Key Broker operations remain separate parts of the Identity/Profile architecture and must follow [Issue #35](https://github.com/medishen/Talken/issues/35) and their own authorization review.
 
@@ -89,6 +89,7 @@ The following stable errors are part of version 1. They are returned as D-Bus me
 | org.talken.Identity1.Error.RevisionConflict | Expected and authoritative revisions differ |
 | org.talken.Identity1.Error.StorageUnavailable | Authoritative store is unavailable, full or read-only |
 | org.talken.Identity1.Error.CommitFailed | The documented transaction did not commit |
+| org.talken.Identity1.Error.RevisionExhausted | The per-key revision counter cannot advance; the mutation is rejected pending an explicit migration |
 
 Error messages and logs must not include preference values, owner identifiers, credential material or unrelated profile data. Invalid/unknown keys may be named only where that does not disclose protected schema information to an unauthorized caller; authorization must occur before profile-state disclosure.
 
