@@ -302,6 +302,7 @@ A documented vulnerability-reporting contact, triage process, severity policy, p
 - **SEC-021:** TALKEN MUST NOT implement custom cryptographic algorithms or security protocols.
 - **SEC-022:** Security-sensitive functions MUST have documented threat assumptions and verification tests.
 - **SEC-023:** Camera capture MUST be permission-mediated, denied in BFU, indicated by system-owned active-use UI, and promptly terminated when authorization is revoked.
+- **SEC-024:** Location and sensitive/high-rate sensor access MUST be permission-mediated, attributable to authenticated application identity, denied to ordinary apps in BFU, revocable, and privacy-preserving in logs and diagnostics.
 
 ## 15. Open decisions and required validation
 
