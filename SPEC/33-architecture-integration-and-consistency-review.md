@@ -214,41 +214,49 @@ This record captures an internal, maintainer-directed, tool-assisted consistency
 | G0-003 | Pass — registry check | ADR-0001–0031 | All ADR files are indexed and their status labels match the decision index. Proposed statuses remain proposed. |
 | G0-004 | Blocker — approval outstanding | ADR-0031; SPEC/34; #164 | Prototype tiers and G0–G5 criteria remain PROPOSED. Obtain explicit project approval and update the ADR/issue before declaring G0 passed. |
 | G0-005 | Blocker — accountability incomplete | SPEC/34 OPN-001..OPN-018; #165 | The register names accountable roles, not actual assigned maintainers. Assign real issue owners or explicitly record unstaffed risks and acceptance authority. |
-| G0-006 | Partially resolved — structural validator and CI active; traceability automation outstanding | #163 | Local validator and GitHub Actions now check SPEC/00–34 inventory, local relative links, registered namespaces, duplicate canonical requirement definitions, ADR inventory and status agreement. Last successful run: 2026-12-30, 10 unit tests passed. Extend with requirement-to-test traceability and GitHub issue-reference validation; human semantic review remains mandatory. |
+| G0-006 | Partially resolved — structural validator, issue-reference checks and traceability registry active; mappings outstanding | #163 | CI checks SPEC/00–34 inventory, local links, namespaces, duplicate canonical requirement IDs, ADR inventory/status and 69 explicit same-repository Issue/PR URLs. The CSV test-traceability contract is validated, but the registry has 0 rows and 0/768 requirements mapped; CI reports this as an explicit warning. Populate only with real test/analysis records and retained evidence. Human semantic review remains mandatory. |
 | G0-007 | Not started — implementation evidence absent | P0; #166 | No pinned Yocto input set, product build, bootable QEMU image, or core-service vertical slice was found. Begin only under the approved P0 charter and retain hardware NOT VERIFIED boundaries. |
 
 #### G0 disposition
 
 **G0 is NOT PASSED (BLOCKED).** The document inventory, checked relative links, ADR index, and the identified PWR duplication have been reviewed/corrected. However, Gate G0 itself also requires accepted prototype boundaries and accountable disposition of product-critical open decisions. ADR-0031 is still PROPOSED and #164 remains open; #165 has no assigned maintainers, and the current OPN register explicitly contains role-level rather than person-level ownership. These are approval and governance blockers, not reasons to invent hardware choices.
 
-Issue #162 records execution of this architecture review and can be closed as the review task once this report is committed. Issue #163 remains open for automated validation; #164 and #165 remain open as G0 blockers/follow-up work. Issue #166 remains open and P0 has not started. P0 is independent of final handset hardware selection, but that does not make G0 approval or P0 implementation complete.
+Issue #162 records execution of this architecture review and can be closed as the review task once this report is committed. Issue #163 remains open for real requirement-to-test mappings and retained evidence; its structural checks and explicit Issue/PR URL validation are active. Issues #164 and #165 remain open as G0 blockers/follow-up work. Issue #166 remains open and P0 has not started. P0 is independent of final handset hardware selection, but that does not make G0 approval or P0 implementation complete.
 
-### 9.6 Post-audit validator and CI result (2026-12-30)
+### 9.6 Post-audit validator, traceability registry and CI result (2026-12-30)
 
-After the manual review, a deterministic Python-standard-library validator and unit-test suite were added:
+After the manual review, a deterministic Python-standard-library validator, traceability registry contract and unit-test suite were added:
 
-- `tools/validate_spec.py` — specification inventory, canonical SPEC index targets, local Markdown path existence, registered namespace validation, duplicate canonical requirement definitions (bullet and table forms), ADR inventory/index paths, and ADR status agreement.
-- `tests/test_validate_spec.py` — 10 unit tests covering parsing, valid and invalid repository fixtures, duplicate IDs, broken links, canonical index target checks and namespace registration.
-- `.github/workflows/spec-validation.yml` — lightweight documentation-only GitHub Actions workflow on relevant pushes and pull requests. The checkout action is pinned to a full commit SHA. It does not execute a Yocto build.
+- `tools/validate_spec.py` — specification inventory, canonical SPEC index targets, local Markdown path existence, registered namespace validation, duplicate canonical requirement definitions (bullet and table forms), ADR inventory/index paths, ADR status agreement, traceability CSV schema/content validation, and optional GitHub API existence checks for explicit same-repository Issue/PR URLs.
+- `tests/test_validate_spec.py` — 19 unit tests covering parsing, valid and invalid repository fixtures, duplicate IDs, broken links, canonical index target checks, namespace registration, traceability mappings/evidence rules, and GitHub API success/404/permission-error handling.
+- `tests/traceability.csv` — canonical machine-readable requirement-to-test mapping. It currently contains only the header; this is intentional because no product test cases are being invented before P0 establishes runnable test assets.
+- `tests/README.md` — test-case mapping contract and allowed verification/status values.
+- `.github/workflows/spec-validation.yml` — lightweight documentation-only GitHub Actions workflow on relevant pushes and pull requests. The checkout action is pinned to a full commit SHA. The workflow token has read-only Issue access for checking explicit same-repository issue links. It does not execute a Yocto build.
 - `tools/README.md` and this index document local invocation and validator limits.
 
 The first Actions run exposed ten requirement namespaces that were used by requirements but absent from the formal SPEC namespace registry: TRUST, KEY, NET, APPNET, DNS, VPN, WIFI, PRIVNET, A11Y and L10N. These were added to SPEC/README.md as explicit registrations, and the namespace test was expanded.
 
-The latest successful run at this review point is [run #7](https://github.com/medishen/Talken/actions/runs/52734311546) for commit `fccd9ab0b59a102838bf654b2827ded91274e880`; it reported:
+The latest successful run is [run #19](https://github.com/medishen/Talken/actions/runs/52736031701) for commit `a3dbffcc1cd9ad54e29c3a6d3fac72e5ffbf132f`; it reported:
 
 | Check | Result |
 |---|---:|
 | Markdown files scanned under SPEC | 68 |
-| Local relative links resolved | 496 |
+| Local relative links resolved | 498 |
 | Canonical requirement definitions parsed | 768 |
 | Registered namespaces | 42 |
-| ADR entries checked | 31 |
-| Unit tests | 10 passed |
-| Validator / workflow | PASS |
+| ADR entries and status mappings checked | 31 |
+| Explicit same-repository GitHub Issue/PR references verified | 69 |
+| Traceability CSV rows | 0 |
+| Requirements mapped to test cases | 0 / 768 |
+| Requirements not yet mapped | 768 |
+| Validator unit tests | 19 passed |
+| Structural validator / workflow | PASS, with traceability-coverage warning |
 
-This evidence is tied to the exact repository revision and runner execution. It does not prove semantic correctness, remote URL/anchor availability, actual GitHub issue existence, requirement-to-test execution, architecture safety, or hardware behavior.
+The zero-row traceability map is not represented as a product test pass. CI validates its schema and reports the unmapped total as a warning while the structural checks pass. No verification coverage is claimed until real case definitions and evidence are recorded.
 
-**Remaining automation:** requirement-to-test traceability (including verification direction completeness) and actual GitHub issue-reference existence are not yet checked. These remain in Issue #163. Human review remains authoritative for semantic conflicts and gate approvals.
+This evidence is tied to the exact repository revision and runner execution. It does not prove semantic correctness, remote non-issue URLs/anchor availability, bare numeric issue references, requirement-to-test execution, architecture safety, legal applicability, or hardware behavior.
+
+**Remaining automation and engineering work:** populate `tests/traceability.csv` with real test/analysis/inspection cases and evidence as the P0 test portfolio is implemented. Each applicable requirement must have an appropriate case or an explicit, reviewed deferred/not-applicable disposition. Human review remains authoritative for semantic conflicts, evidence sufficiency and gate approvals. Issue #163 remains OPEN for this work.
 
 ## 10. Review outcome and exit criteria
 
