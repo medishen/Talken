@@ -2284,6 +2284,78 @@
       ],
       "open_items": "Board test pads, fuses and service roles OPEN.",
       "status": "ARCHITECTURE_ONLY"
+    },
+    {
+      "id": "ASURF-CONTENT-001",
+      "name": "Document/file/archive import parser",
+      "ingress": "Owner-selected files, removable media, archives and document metadata",
+      "receiver": "Document & Storage Broker and consuming media/document service",
+      "trust": "user-selected but still untrusted content",
+      "data": [
+        "filenames",
+        "paths",
+        "symlinks",
+        "archive members",
+        "document payload"
+      ],
+      "boundaries": [
+        "TB-05",
+        "TB-07",
+        "TB-11",
+        "TB-12"
+      ],
+      "related_threats": [
+        "THR-APP-001",
+        "THR-DATA-001",
+        "THR-PHYS-001"
+      ],
+      "required_controls": [
+        "path traversal and symlink checks",
+        "archive expansion/resource limits",
+        "content type validation",
+        "no auto-execution",
+        "scoped file handles"
+      ],
+      "planned_tests": [
+        "TC-FLOW-RT-019"
+      ],
+      "open_items": "File types, filesystem support and import sandbox are not selected.",
+      "status": "ARCHITECTURE_ONLY"
+    },
+    {
+      "id": "ASURF-CLIP-001",
+      "name": "Clipboard data and MIME handoff",
+      "ingress": "Source application writes, format metadata and destination read request",
+      "receiver": "Compositor or Clipboard Broker if implemented",
+      "trust": "cross-app shared state; payload may be secret",
+      "data": [
+        "text",
+        "MIME types",
+        "images/files",
+        "credential-like values",
+        "lifetime metadata"
+      ],
+      "boundaries": [
+        "TB-05",
+        "TB-06",
+        "TB-07"
+      ],
+      "related_threats": [
+        "THR-APP-001",
+        "THR-PRIV-001"
+      ],
+      "required_controls": [
+        "separate write from read authorization",
+        "focus/foreground policy",
+        "format and size bounds",
+        "expiry for sensitive entries where supported",
+        "exclude from logs/history"
+      ],
+      "planned_tests": [
+        "TC-FLOW-RT-019"
+      ],
+      "open_items": "Clipboard protocol, sensitive-paste UX and lifecycle semantics remain OPEN.",
+      "status": "ARCHITECTURE_ONLY"
     }
   ],
   "assurance_policy": {
