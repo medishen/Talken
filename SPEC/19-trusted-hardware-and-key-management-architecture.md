@@ -158,3 +158,14 @@ Before implementation selection: document at least one candidate SoC boot trust 
 - [OP-TEE Secure Storage](https://optee.readthedocs.io/en/latest/architecture/secure_storage.html)
 - [OP-TEE Trusted Applications](https://optee.readthedocs.io/en/latest/architecture/trusted_applications.html)
 - [GlobalPlatform TEE specifications](https://globalplatform.org/specs-library/)
+
+
+## 18. Device lifecycle integration (Stage 24)
+
+Manufacturing provisioning, owner enrollment, reset, transfer, service and retirement MUST use the key classes and authorization policy defined here. Per-device identity credentials, boot/update trust anchors, manufacturing credentials and owner-data keys remain purpose-separated.
+
+Owner-data reset or transfer invalidates owner-specific key access and grants; it MUST NOT erase immutable production trust anchors or silently enroll a new boot authority. Recovery must preserve BFU/AFU and cannot act as a generic decryption or key-export path. A board or secure-storage replacement may change device identity and may make previous owner data unrecoverable; the service workflow must state that outcome rather than promise unsupported continuity.
+
+The Key Broker remains the authority for key operations. The Device Setup & Lifecycle coordinator defined in [24 — Device Setup, Provisioning and Lifecycle](24-device-setup-provisioning-and-lifecycle.md) orchestrates state transitions but MUST NOT own or export raw keys.
+
+Manufacturing station design, key injection, key revocation infrastructure, selected hardware protection and cryptographic erase proof remain OPEN. See ADR-0021 (PROPOSED), Issue #30 and Issue #120.
