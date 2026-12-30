@@ -57,7 +57,7 @@ The proposed authority model is described in [SPEC/34 §14](34-prototype-readine
 
 At minimum, before P0 is considered staffed, the canonical issues must have accountable owners for:
 - [#166](https://github.com/medishen/Talken/issues/166): P0 parent delivery and coordination.
-- [#139–#142](https://github.com/medishen/Talken/issues/139): build/release inputs, reproducibility, SBOM/provenance and signing separation.
+- [#139](https://github.com/medishen/Talken/issues/139), [#140](https://github.com/medishen/Talken/issues/140), [#141](https://github.com/medishen/Talken/issues/141) and [#142](https://github.com/medishen/Talken/issues/142): build/release inputs, reproducibility, SBOM/provenance and signing separation.
 - [#34](https://github.com/medishen/Talken/issues/34), [#143](https://github.com/medishen/Talken/issues/143) and [#144](https://github.com/medishen/Talken/issues/144): verification strategy, harness and evidence handling.
 - [#41](https://github.com/medishen/Talken/issues/41), [#49](https://github.com/medishen/Talken/issues/49), [#54](https://github.com/medishen/Talken/issues/54) and [#147](https://github.com/medishen/Talken/issues/147): service, identity/profile, readiness and diagnostic integration relevant to the approved first slice.
 
