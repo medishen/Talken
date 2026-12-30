@@ -522,7 +522,7 @@ Relevant obligations and transitions include:
 - Commission Delegated Regulation (EU) 2026/339 repeals Regulation (EU) 2022/30 with effect from 11 December 2027, when the main obligations of the Cyber Resilience Act (Regulation (EU) 2024/2847) begin to apply.
 - The launch date, transitional provisions, product classification, substantial modifications, and applicable CRA obligations MUST be assessed for the actual TALKEN product release.
 
-This means an EU release before 11 December 2027 and an EU release on/after that date have different cybersecurity compliance paths. The project MUST maintain a date-aware compliance matrix; it MUST NOT simply remove cybersecurity engineering because one delegated regulation is repealed. The CRA's product-security and vulnerability-handling obligations are relevant to the product's design, maintenance, and support lifecycle.
+This means an EU release before 11 December 2027 and an EU release on/after that date have different cybersecurity compliance paths. The project MUST maintain a date-aware compliance matrix; it MUST NOT simply remove cybersecurity engineering because one delegated regulation is repealed. The CRA's Article 14 reporting obligations apply from 11 September 2026, while its main product obligations apply from 11 December 2027. The compliance matrix MUST account for both dates and for the applicable transitional rules. CRA product-security and vulnerability-handling obligations are relevant to TALKEN's design, maintenance, and support lifecycle.
 
 ### 16.2 Operator and industry approval
 
@@ -679,5 +679,6 @@ Connectivity and RF architecture is ready to enter component trade studies when:
 - Commission Delegated Regulation (EU) 2019/320 — caller location for emergency communications: https://eur-lex.europa.eu/eli/reg/2019/320/oj/eng
 - Commission Delegated Regulation (EU) 2026/339 — repeal of RED cybersecurity Delegated Regulation from 11 December 2027: https://eur-lex.europa.eu/eli/reg_del/2026/339/oj
 - Cyber Resilience Act (EU) 2024/2847: https://eur-lex.europa.eu/eli/reg/2024/2847/oj
+- European Commission — CRA summary and applicability dates: https://digital-strategy.ec.europa.eu/en/policies/cra-summary
 
 These references describe upstream interfaces, industry specifications, and regulatory frameworks. They do not prove that a future TALKEN hardware configuration is supported, certified, interoperable, or compliant.
