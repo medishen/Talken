@@ -17,6 +17,6 @@ A test case may map to multiple requirements by using multiple rows with the sam
 
 ## Baseline status
 
-The CSV currently contains only its header. This is intentional: no product test cases are being invented before P0 implementation establishes runnable test assets. The validator reports the number of requirement IDs that have no test-case mapping. A green structural CI result does not mean that test coverage exists.
+The registry now includes a small number of implemented static inspection cases for the initial Identity & Profile D-Bus contract. These rows verify the declared XML shape and written API invariants only. They do not prove a running service, runtime authorization, SELinux enforcement or durable storage. The validator continues to report unmapped requirement IDs; a green structural CI result does not mean broad product test coverage exists.
 
-Populate rows as test cases are implemented and retain execution evidence. The test strategy remains defined in [SPEC/26](../SPEC/26-testing-strategy-quality-assurance-and-verification-engineering.md).
+Add mappings only when a real test case exists, classify its level honestly, and retain execution evidence before using executed/passed/failed/waived states. The test strategy remains defined in [SPEC/26](../SPEC/26-testing-strategy-quality-assurance-and-verification-engineering.md).
