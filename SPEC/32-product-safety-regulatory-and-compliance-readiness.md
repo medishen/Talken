@@ -10,6 +10,8 @@
 
 This document establishes the safety-engineering and regulatory-readiness process for TALKEN. It identifies hazard classes, compliance domains, technical evidence and release gates that must be resolved before product design freeze and market placement.
 
+A preliminary, documentation-only hazard review of the current hardware H1 safety-lane requirements is maintained in [Product Safety Hazard Review and Assurance Plan](product-safety-hazard-review-and-assurance-plan.md), with a requirement crosswalk in [tests/product-safety-hazard-register.csv](../tests/product-safety-hazard-register.csv) and a compact machine-readable catalogue in [product-safety-hazard-register.json](product-safety-hazard-register.json). It is tracked by [Issue #160](https://github.com/medishen/Talken/issues/160). This initial slice is not a complete hazard analysis, approved risk assessment or safety case.
+
 It is not a legal opinion, certification, conformity assessment or declaration that TALKEN complies with any law or standard. The target launch market, manufacturer/legal entity, sales model, product configuration, radio SKUs and supply chain have not been selected. Applicability must be assessed for each market and product configuration by qualified regulatory/safety specialists using the laws and harmonised standards in force at the relevant date.
 
 ## 2. Safety principles and governance
