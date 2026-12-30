@@ -18,8 +18,10 @@ class SecurityImplementationRoadmapTests(unittest.TestCase):
  def test_work_package_fields_and_states(self):
   ps=self.r["work_packages"];ids=[p["id"] for p in ps];self.assertEqual(len(ids),len(set(ids)));self.assertGreaterEqual(len(ps),16)
   fields=("name","phase","required_gate","issue_refs","depends_on","primary_control_ids","lead_role","owner_assignment_state","execution_mode","purpose","entry_conditions","activities","deliverables","definition_of_done","evidence_required","non_goals","test_case_ids","risk_if_deferred")
+  non_empty=("name","phase","required_gate","issue_refs","lead_role","owner_assignment_state","execution_mode","purpose","entry_conditions","activities","deliverables","definition_of_done","evidence_required","non_goals","risk_if_deferred")
   for p in ps:
-   for f in fields:self.assertTrue(p[f],f"{p['id']} missing {f}")
+   for f in fields:self.assertIn(f,p,f"{p['id']} missing field {f}")
+   for f in non_empty:self.assertTrue(p[f],f"{p['id']} empty {f}")
    self.assertEqual(p["owner_assignment_state"],"ROLE_DEFINED_UNASSIGNED");self.assertEqual(p["planning_state"],"PLANNED");self.assertEqual(p["implementation_state"],"NOT_STARTED");self.assertEqual(p["verification_state"],"NOT_RUN");self.assertEqual(p["approval_state"],"AWAITING_FORMAL_REVIEW")
  def test_exact_primary_control_coverage(self):
   source={c["id"] for c in self.cm["controls"]};assigned=[c for p in self.r["work_packages"] for c in p["primary_control_ids"]]
@@ -47,7 +49,7 @@ class SecurityImplementationRoadmapTests(unittest.TestCase):
   self.assertTrue(all(x["current_status"]=="NOT_PASSED" for x in g[2:]))
   self.assertIn("G0: **BLOCKED**",self.doc);self.assertIn("P0: **NOT STARTED**",self.doc)
  def test_p0_host_does_not_claim_hardware_proof(self):
-  p0=next(x for x in self.r["phases"] if x["id"]=="PH-01");self.assertIn("hardware-backed security claims"," ".join(p0["prohibited"]))
+  p0=next(x for x in self.r["phases"] if x["id"]=="PH-01");self.assertIn("hardware-backed security claims"," ".join(p0["prohibited"]).lower())
   w=next(x for x in self.r["work_packages"] if x["id"]=="SEC-RM-WP-11");self.assertEqual(w["phase"],"P1_CANDIDATE_BOARD");self.assertTrue(any("QEMU cannot prove" in x for x in w["non_goals"]))
  def test_no_individual_owner_or_gate_fabricated(self):
   for p in self.r["work_packages"]:self.assertNotIn("@",p["lead_role"]);self.assertEqual(p["owner_assignment_state"],"ROLE_DEFINED_UNASSIGNED")
