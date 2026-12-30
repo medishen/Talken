@@ -160,7 +160,7 @@ SIM and subscriber secrets remain in the modem/SIM trust domain. Applications MU
 | Logical service | Owns / controls | Primary integration |
 |---|---|---|
 | Audio Policy Service | Product audio modes, call/media/notification routing decisions, audio focus | PipeWire and WirePlumber |
-| Camera Service | Camera enumeration, capture sessions, authorization, privacy state | libcamera where supported; kernel media/V4L2 |
+| Camera Service | Camera enumeration, capture-session arbitration, authorization, active-use/privacy state, and lifecycle | libcamera where supported; kernel media/V4L2 |
 | Location Service | Location requests, permission, accuracy/availability policy | GNSS/modem/provider adapters; candidate Linux providers |
 | Sensor Service | Sensor discovery, sampling policy, buffering, privacy/access mediation | Linux IIO and device-specific drivers |
 | Document & Storage Broker | User-selected document access and scoped file handles | Filesystems, portals, owner-data storage |
@@ -348,7 +348,7 @@ Production diagnostics MUST be exportable through an owner-authorized and privac
 - **SRV-029:** TALKEN Audio Policy Service MUST be the sole product-level authority for audio focus, interruption, route policy, and microphone privacy state.
 - **SRV-030:** Telephony Service MUST own modem call state while Audio Policy Service owns host audio routing policy; the two MUST coordinate through a versioned API.
 - **SRV-031:** PipeWire MUST provide the userspace media graph and WirePlumber MUST manage device/session policy under TALKEN-specific access rules.
-- **SRV-032:** Ordinary applications MUST access audio capture/playback through approved APIs and permission controls; unrestricted raw ALSA and privileged graph/device control MUST NOT be exposed.
+- **SRV-032:** Ordinary applications MUST access audio capture/playback through approved APIs and permission controls; unrestricted raw ALSA and privileged graph/device control MUST NOT be exposed.\n- **SRV-033:** Camera Service MUST be the authoritative logical owner of camera enumeration, capture-session lifecycle, arbitration, and active-use state.\n- **SRV-034:** Applications MUST access camera capture through a versioned, permission-mediated portal/API and MUST NOT access raw camera, media-controller, ISP, or vendor device interfaces.\n- **SRV-035:** Camera Service MUST validate authenticated application identity, owner grants, and device/lock state before creating or continuing capture sessions.\n- **SRV-036:** Loss or revocation of camera authorization MUST stop the affected capture session and revoke client access to active streams/buffers.\n- **SRV-037:** The system MUST expose active camera use through a system-owned indicator that applications cannot forge or suppress.\n- **SRV-038:** Camera Service MUST release capture resources and power references after sessions and isolate camera-provider failures from unrelated critical services.
 
 ## 13. Open decisions and required validation
 
