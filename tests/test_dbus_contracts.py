@@ -311,7 +311,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         self.assertEqual(boundary["level"], "design-and-static-contract-only")
         self.assertEqual(boundary["runtime_scenarios"], "TC-AUTH-001..TC-AUTH-012")
         self.assertEqual(boundary["runtime_scenarios_status"], "planned-not-executed")
-        self.assertIn("not executed", self.authorization.lower())
+        self.assertIn("test plans, not reported executions", self.authorization.lower())
 
 
 if __name__ == "__main__":
