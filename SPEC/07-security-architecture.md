@@ -484,3 +484,10 @@ This is a documentation and static-consistency artifact only. The 24 controls re
 The H1 triage input boundary was corrected to exclude domain labels and to separate safety, security, data, connectivity and power/performance signals. The rebuilt [H1 Security Requirement Review and Control Crosswalk](h1-security-review-and-gap-review.md) now covers 414 H1 rows: 268 have explicit requirement references in the control matrix and 146 do not. The crosswalk is a planning reference, not a security coverage rate.
 
 The [Hardware-Domain H1 Gap Review and Assurance Routing](hardware-h1-subsystem-review-and-assurance-routing.md) identifies 48 hardware-domain H1 rows without an explicit SCA reference and routes them to 15 security-control candidate reviews, 23 safety/regulatory/physical reviews, 8 functional/platform integration reviews and 2 power/performance reviews. Candidate SCA references are not applied automatically. All control and gate evidence boundaries remain unchanged; G0 BLOCKED, ADR-0031 PROPOSED and P0 NOT STARTED.
+
+
+## 30. Corrected H1 crosswalk and hardware-domain assurance routing
+
+The H1 triage input boundary was corrected to exclude domain labels and to separate safety, security, data, connectivity and power/performance signals. The rebuilt [H1 Security Requirement Review and Control Crosswalk](h1-security-review-and-gap-review.md) now covers 414 H1 rows: 268 have explicit requirement references in the control matrix and 146 do not. The crosswalk is a planning reference, not a security coverage rate.
+
+The [Hardware-Domain H1 Gap Review and Assurance Routing](hardware-h1-subsystem-review-and-assurance-routing.md), tracked in [#171](https://github.com/medishen/Talken/issues/171), identifies 48 hardware-domain H1 rows without an explicit SCA reference and routes them to 15 security-control candidate reviews, 23 safety/regulatory/physical reviews, 8 functional/platform integration reviews and 2 power/performance reviews. Candidate SCA references are not applied automatically. All control and gate evidence boundaries remain unchanged; G0 BLOCKED, ADR-0031 PROPOSED and P0 NOT STARTED.
