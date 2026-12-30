@@ -189,7 +189,7 @@ def build_outputs() -> tuple[list[dict[str, str]], dict[str, object]]:
         },
         "mapping_policy": [
             "Only explicit exact requirement IDs or same-namespace ranges declared in a control requirements field are used.",
-            "Keyword similarity is never used to fabricate a threat or control mapping.",
+            "Keyword similarity is not used to fabricate a threat or control mapping.",
             "An unmapped row means no explicit matrix requirement reference exists; it does not prove no relevant control or threat exists.",
             "An explicit mapping is logical allocation only, not implementation, enforcement, verification, approval or risk acceptance.",
         ],
