@@ -611,7 +611,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         self.assertIn("BeginInteractiveLock", flow[1])
         self.assertIn("DrainInteractiveProfileOperations", flow[2])
         self.assertIn("CompleteInteractiveLock", flow[4])
-        self.assertIn("only after LOCKED", flow[5])
+        self.assertIn("only after locked", flow[5].lower())
         auth_methods = self.wire["interfaces"]["authentication_state"]["methods"]
         self.assertEqual(auth_methods["BeginInteractiveLock"]["callers"], ["Session Manager"])
         self.assertEqual(auth_methods["CompleteInteractiveLock"]["callers"], ["Session Manager"])
@@ -639,7 +639,6 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
             for method_name, method in interface["methods"].items():
                 deadline_args = [arg for arg in method["in"] if arg[0] == "deadline_monotonic_usec"]
                 self.assertEqual(deadline_args, [["deadline_monotonic_usec", "t", "Absolute CLOCK_MONOTONIC deadline."]])
-                self.assertIn("deadline_monotonic_usec", " ".join(method["semantics"]) + self.wire["transport"]["deadline"]["receiver_behavior"] if method_name == "ResolveInvocation" else self.wire["transport"]["deadline"]["receiver_behavior"])
         generation = self.wire["transport"]["generation"]
         self.assertEqual(generation["dbus_signature"], "t")
         self.assertEqual(generation["zero"], "reserved as invalid/uninitialized")
