@@ -378,3 +378,10 @@ The detailed host firewall, app network access, DNS, VPN, Wi-Fi trust, hotspot, 
 Stage 21 defines the owner-facing privacy layer over the existing security architecture. The Privacy Dashboard and shell are presentation/control clients, not enforcement authorities. Permission / Portal Broker remains authoritative for application grants; domain services remain authoritative for actual resource use. Privacy access history, security events, diagnostics and analytics MUST remain separated and metadata-minimized.
 
 BFU/AFU behavior and the DE/CE boundary are unchanged. See [21 — Privacy Controls, Permissions and Security Transparency](21-privacy-controls-permissions-and-security-transparency.md), ADR-0018 (PROPOSED), and requirements PRV-001..PRV-012, PER-001..PER-007, IND-001..IND-005, CLIP-001..CLIP-004 and SEV-001..SEV-005.
+
+
+## 20. Privacy controls and security transparency
+
+Stage 21 defines the owner-facing privacy layer over the existing security architecture. The Privacy Dashboard and shell are presentation/control clients, not enforcement authorities. Permission / Portal Broker remains authoritative for application grants; domain services remain authoritative for actual resource use. Privacy access history, security events, diagnostics and analytics MUST remain separated and metadata-minimized.
+
+BFU/AFU behavior and the DE/CE boundary are unchanged. See [21 — Privacy Controls, Permissions and Security Transparency](21-privacy-controls-permissions-and-security-transparency.md), ADR-0018 (PROPOSED), and requirements PRV-001..PRV-012, PER-001..PER-007, IND-001..IND-005, CLIP-001..CLIP-004 and SEV-001..SEV-005.
