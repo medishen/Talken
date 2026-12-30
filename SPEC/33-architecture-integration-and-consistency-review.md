@@ -191,6 +191,38 @@ The RF specification's earlier RED/CRA timing was corrected in the Stage 32 inte
 
 No physical TALKEN board, production image, modem/operator qualification, battery safety report, SAR/EMC report, certification or production manufacturing evidence is asserted by this review. A complete document set is not equivalent to a working phone.
 
+### 9.5 G0 audit execution record (2026-12-30)
+
+This record captures an internal, maintainer-directed, tool-assisted consistency review of the repository state on `main`. It is not an independent external audit, source-code review, security assessment, implementation test, hardware qualification, legal opinion, or certification.
+
+#### Checks completed
+
+- **Specification inventory:** all numbered specifications SPEC/00–34 and both primary indexes were read from the repository. The specification index lists the numbered documents and the decision index lists ADR-0001–ADR-0031.
+- **Relative Markdown links:** relative links in SPEC/00–34, `SPEC/README.md`, and `SPEC/decisions/README.md` were resolved against the recursive repository tree. No broken relative links were found in this checked set. This check is structural; it does not validate remote links, anchors, legal correctness, or semantic ownership.
+- **ADR register:** ADR-0001–ADR-0031 files exist and their recorded statuses match the decision index: ADR-0001–0007 and ADR-0013–0015 are ACCEPTED; ADR-0008–0012 and ADR-0016–0031 are PROPOSED. No ADR was promoted during this review.
+- **Requirement ownership:** the review found that PWR-018..PWR-032 were normatively defined in both SPEC/06 and SPEC/14. This duplicate has been corrected: SPEC/06 remains the sole canonical PWR definition; SPEC/14 now references the canonical requirements and retains its battery-specific hardware requirements HW-113..HW-121.
+- **Regulatory timing:** the RED Delegated Regulation / CRA transition and the cited EU smartphone ecodesign, energy-labelling, and battery dates were checked against the dated legal references in SPEC/15 and SPEC/32. The dates recorded there are consistent with the cited instruments as of this review date. Reassessment remains mandatory for the actual market and placing-on-market date.
+- **Cross-domain boundaries:** review confirmed that radio, battery, privacy, camera, audio, storage, lifecycle and system-service documents generally distinguish domain ownership from integration. The remaining platform-dependent details are explicitly open rather than falsely fixed.
+- **Repository implementation state:** the inspected repository tree contains specifications, ADRs and repository templates, but no TALKEN Yocto product layer, pinned build manifest, P0 build scripts, or CI workflow. P0 implementation and boot evidence therefore do not yet exist in this repository snapshot.
+
+#### Findings register
+
+| Finding | Severity / status | Affected area | Disposition / required next action |
+|---|---|---|---|
+| G0-001 | Resolved — requirement ownership defect | PWR-018..PWR-032; SPEC/06 and SPEC/14 | Removed duplicate normative definitions from SPEC/14; SPEC/06 is canonical. Preserve one definition per requirement ID. |
+| G0-002 | Pass — structural check | SPEC/00–34 and primary indexes | No broken relative Markdown links found in the checked set. Repeat after material document changes and automate under #163. |
+| G0-003 | Pass — registry check | ADR-0001–0031 | All ADR files are indexed and their status labels match the decision index. Proposed statuses remain proposed. |
+| G0-004 | Blocker — approval outstanding | ADR-0031; SPEC/34; #164 | Prototype tiers and G0–G5 criteria remain PROPOSED. Obtain explicit project approval and update the ADR/issue before declaring G0 passed. |
+| G0-005 | Blocker — accountability incomplete | SPEC/34 OPN-001..OPN-018; #165 | The register names accountable roles, not actual assigned maintainers. Assign real issue owners or explicitly record unstaffed risks and acceptance authority. |
+| G0-006 | Follow-up — automation absent | #163 | Manual structural checks were run for this review, but no deterministic repository validator or CI integration was found. Implement the validator; manual review is not a permanent substitute. |
+| G0-007 | Not started — implementation evidence absent | P0; #166 | No pinned Yocto input set, product build, bootable QEMU image, or core-service vertical slice was found. Begin only under the approved P0 charter and retain hardware NOT VERIFIED boundaries. |
+
+#### G0 disposition
+
+**G0 is NOT PASSED (BLOCKED).** The document inventory, checked relative links, ADR index, and the identified PWR duplication have been reviewed/corrected. However, Gate G0 itself also requires accepted prototype boundaries and accountable disposition of product-critical open decisions. ADR-0031 is still PROPOSED and #164 remains open; #165 has no assigned maintainers, and the current OPN register explicitly contains role-level rather than person-level ownership. These are approval and governance blockers, not reasons to invent hardware choices.
+
+Issue #162 records execution of this architecture review and can be closed as the review task once this report is committed. Issue #163 remains open for automated validation; #164 and #165 remain open as G0 blockers/follow-up work. Issue #166 remains open and P0 has not started. P0 is independent of final handset hardware selection, but that does not make G0 approval or P0 implementation complete.
+
 ## 10. Review outcome and exit criteria
 
 This review may mark the **architecture documentation baseline** as coherent only when:
@@ -251,6 +283,6 @@ It does not authorize hardware design freeze, production release, regulatory con
 
 ## 13. Open-decision accountability
 
-The complete initial decision register, responsible role, evidence needed and target prototype gate is maintained in [34 — Prototype Readiness](34-prototype-readiness-and-architecture-baseline.md), Section 13. The architecture review shall not close a decision merely because its issue exists. In particular, P0 software work can proceed now, while market/operator assumptions, platform qualification, key hardware, battery safety and integrated RF/telephony remain evidence-gated.
+The complete initial decision register, responsible role, evidence needed and target prototype gate is maintained in [34 — Prototype Readiness](34-prototype-readiness-and-architecture-baseline.md), Section 13. The architecture review shall not close a decision merely because its issue exists. P0 is independent of final handset hardware selection and can begin without waiting for a final SoC, modem, battery, display or camera choice; however, TALKEN must first satisfy its approved G0 entry conditions. Market/operator assumptions, platform qualification, key hardware, battery safety and integrated RF/telephony remain evidence-gated.
 
-At this baseline, the consistency/index work is represented by Issues [#162](https://github.com/medishen/Talken/issues/162), [#163](https://github.com/medishen/Talken/issues/163) and [#165](https://github.com/medishen/Talken/issues/165). These remain OPEN until reviewed and accepted; this document is not a completed independent external architecture audit.
+The internal audit execution is recorded in Section 9.5. Issue [#162](https://github.com/medishen/Talken/issues/162) tracks the review execution and is complete when this record is committed. Issue [#163](https://github.com/medishen/Talken/issues/163) remains OPEN for the automated validator. Issue [#164](https://github.com/medishen/Talken/issues/164) remains OPEN for approval of the prototype tiers and G0–G5 gates. Issue [#165](https://github.com/medishen/Talken/issues/165) remains OPEN for actual owner assignment and G0 blocker disposition. This is an internal, tool-assisted review, not an independent external architecture audit.
