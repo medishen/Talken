@@ -1,0 +1,299 @@
+{
+  "schema_version": 1,
+  "decision_status": "PROPOSED",
+  "title": "TALKEN critical service lifecycle and readiness contract",
+  "evidence_boundary": {
+    "level": "architecture-design-and-static-contract-only",
+    "implementation_present": false,
+    "systemd_units_present": false,
+    "runtime_tests": "planned-not-executed",
+    "target_measurements": "not-available",
+    "g0": "BLOCKED",
+    "adr_0031": "PROPOSED",
+    "p0": "NOT_STARTED"
+  },
+  "scope": [
+    "identity-profile",
+    "session-manager",
+    "authentication",
+    "trusted-shell"
+  ],
+  "normative_principles": [
+    "A running process or systemd active state is not proof of service readiness.",
+    "Readiness is local to a declared service contract and must include required dependencies and owned state.",
+    "Services start independently after their foundational transport is available; avoid hard cyclic Requires/After dependencies between security authorities.",
+    "A service must not advertise READY before it can safely serve the operations implied by READY.",
+    "Dependency loss withdraws affected readiness before accepting operations that depend on it.",
+    "A timeout, peer disappearance, stale health observation or unknown state is not success; security-sensitive operations fail closed.",
+    "Readiness and health are separate: a service may be alive but not ready, or ready with explicitly degraded non-critical capabilities.",
+    "Health reporting is observational and must never be a prerequisite for completing a security operation.",
+    "Restart and shutdown must preserve transaction durability and the interactive lock drain barrier.",
+    "No numeric timeout, watchdog or restart-rate value is fixed without target measurements and platform review."
+  ],
+  "states": [
+    "STOPPED",
+    "STARTING",
+    "NOT_READY",
+    "READY",
+    "DEGRADED",
+    "QUIESCING",
+    "STOPPING",
+    "FAILED"
+  ],
+  "allowed_transitions": [
+    [
+      "STOPPED",
+      "STARTING"
+    ],
+    [
+      "STARTING",
+      "NOT_READY"
+    ],
+    [
+      "STARTING",
+      "FAILED"
+    ],
+    [
+      "NOT_READY",
+      "READY"
+    ],
+    [
+      "NOT_READY",
+      "DEGRADED"
+    ],
+    [
+      "NOT_READY",
+      "FAILED"
+    ],
+    [
+      "NOT_READY",
+      "QUIESCING"
+    ],
+    [
+      "READY",
+      "DEGRADED"
+    ],
+    [
+      "READY",
+      "NOT_READY"
+    ],
+    [
+      "READY",
+      "QUIESCING"
+    ],
+    [
+      "READY",
+      "FAILED"
+    ],
+    [
+      "DEGRADED",
+      "READY"
+    ],
+    [
+      "DEGRADED",
+      "NOT_READY"
+    ],
+    [
+      "DEGRADED",
+      "QUIESCING"
+    ],
+    [
+      "DEGRADED",
+      "FAILED"
+    ],
+    [
+      "QUIESCING",
+      "STOPPING"
+    ],
+    [
+      "QUIESCING",
+      "FAILED"
+    ],
+    [
+      "STOPPING",
+      "STOPPED"
+    ],
+    [
+      "STOPPING",
+      "FAILED"
+    ],
+    [
+      "FAILED",
+      "STARTING"
+    ]
+  ],
+  "state_semantics": {
+    "STOPPED": "No live service process and no claim of readiness.",
+    "STARTING": "Process initialization; no client operation is admitted.",
+    "NOT_READY": "Process is alive but one or more mandatory dependencies or owned-state checks are incomplete.",
+    "READY": "All mandatory dependencies are healthy and service-owned state is safe for the operations declared ready.",
+    "DEGRADED": "Mandatory safety remains intact; one or more explicitly non-critical capabilities are unavailable. Each operation independently checks its required capability.",
+    "QUIESCING": "New work admission is closed; accepted work is being drained or safely cancelled.",
+    "STOPPING": "Final shutdown after drain/durability conditions; no new work is accepted.",
+    "FAILED": "Service cannot safely serve operations; readiness is withdrawn."
+  },
+  "common_readiness_record": {
+    "status": "one of the lifecycle states",
+    "service_instance_id": "unique per process incarnation; never reused across restart",
+    "generation": "monotonic within one process incarnation; zero reserved",
+    "observed_monotonic_usec": "CLOCK_MONOTONIC observation time",
+    "dependencies": "bounded list of dependency identifiers and states",
+    "capabilities": "explicit ready/degraded/unavailable operation capabilities",
+    "reason_code": "stable non-secret machine-readable reason",
+    "stale_after": "policy-defined freshness limit; numeric value OPEN",
+    "privacy": "no owner identifiers, profile values, credentials, keys, precise location or payloads"
+  },
+  "service_profiles": [
+    {
+      "id": "identity-profile",
+      "mandatory_dependencies": [
+        "system D-Bus broker",
+        "Session Manager live sender-binding authority",
+        "Authentication Service fresh AFU/interactive-state authority",
+        "owner-profile protected store and commit path"
+      ],
+      "ready_conditions": [
+        "D-Bus name acquired and receiver-side policy active",
+        "private Session/Auth exchange available and fresh",
+        "profile store opened and integrity/read-only/full state checked",
+        "interactive admission gate initialized closed then enabled only after a fresh valid AFU+UNLOCKED+active-session decision"
+      ],
+      "degraded_examples": [
+        "non-critical diagnostics unavailable while profile storage and authorization remain sound"
+      ],
+      "not_ready_or_failed": [
+        "store unavailable/corrupt/ambiguous",
+        "Session Manager or Authentication authority stale/unavailable",
+        "bus incarnation changed without rebinding"
+      ],
+      "admission": "Each Get/Set/Reset rechecks the current authorization and store readiness; health READY is not an authorization token."
+    },
+    {
+      "id": "session-manager",
+      "mandatory_dependencies": [
+        "system D-Bus broker",
+        "Authentication Service lock-state authority"
+      ],
+      "ready_conditions": [
+        "unique bus name and service instance identity established",
+        "session registry and binding generations initialized",
+        "lock coordinator can reach Authentication and Identity drain endpoints or safely remain unavailable"
+      ],
+      "degraded_examples": [
+        "optional shell session unavailable"
+      ],
+      "not_ready_or_failed": [
+        "cannot prove current bus incarnation",
+        "authentication lock authority unavailable",
+        "session binding registry inconsistent"
+      ],
+      "admission": "No binding or lock completion based on stale process, bus or service generations."
+    },
+    {
+      "id": "authentication",
+      "mandatory_dependencies": [
+        "system D-Bus broker",
+        "credential/authenticator backend required by enabled unlock path",
+        "Key Broker/protected key-state authority for AFU transition"
+      ],
+      "ready_conditions": [
+        "credential verification backend initialized",
+        "BFU/AFU and interactive state initialized to conservative locked/unavailable state",
+        "service instance ID and state generation initialized"
+      ],
+      "degraded_examples": [
+        "one optional authenticator unavailable while an approved alternate path remains valid"
+      ],
+      "not_ready_or_failed": [
+        "cannot establish authoritative lock state",
+        "key/protected-storage prerequisite unavailable for unlock",
+        "credential backend state ambiguous"
+      ],
+      "admission": "No AFU or UNLOCKED claim until required credential and key-state transitions have completed."
+    },
+    {
+      "id": "trusted-shell",
+      "mandatory_dependencies": [
+        "display/compositor and input session",
+        "Session Manager session lifecycle for interactive binding"
+      ],
+      "ready_conditions": [
+        "UI runtime connected and interactive session established"
+      ],
+      "degraded_examples": [
+        "non-essential UI plugin unavailable"
+      ],
+      "not_ready_or_failed": [
+        "no interactive session or compositor"
+      ],
+      "admission": "Shell may render a limited/recovery UI while profile operations remain unavailable; shell never decides authorization."
+    }
+  ],
+  "dependency_policy": {
+    "graph": "Dependencies are logical readiness prerequisites, not blanket systemd Requires edges. Transport startup ordering may use After/Wants; security peers must not form hard cyclic Requires/After chains.",
+    "observation": "Every operation checks live dependency state or a fresh authority response; cached health is advisory only.",
+    "loss": "Withdraw affected capability/readiness immediately; close sensitive admission before reporting unavailable; cancel or settle in-flight operations according to the transaction contract.",
+    "recovery": "Re-establish bus owner and service incarnation, obtain fresh state, verify store, then reopen only the capabilities whose full prerequisites pass.",
+    "optional": "Optional dependency loss may yield DEGRADED only if no safety or data-integrity invariant is weakened."
+  },
+  "timeout_policy": {
+    "representation": "Absolute CLOCK_MONOTONIC deadlines for synchronous private D-Bus exchanges; async operation handles for work that legitimately exceeds a call deadline.",
+    "numeric_budgets": "OPEN pending SPEC/29 target profile and measurement; no arbitrary universal timeout is specified.",
+    "expiry": "Deadline expiry returns a typed timeout/unavailable result; it never implies success, drain completion, durable commit or lock completion.",
+    "retry": "Retry only with a fresh deadline and fresh authority/state evaluation; mutations must preserve idempotency and expected revision semantics.",
+    "cancellation": "Cancellation is cooperative and explicit; after durable commit starts, caller timeout does not imply rollback. Caller reconciles by reading authoritative state."
+  },
+  "shutdown_protocol": [
+    "Enter QUIESCING and atomically close admission for new operations.",
+    "For Identity & Profile during interactive lock, use the canonical Begin → Drain → current-owner validation → Complete lock barrier; DRAINED is scoped to the exact process incarnation and worker lifetime.",
+    "For ordinary shutdown, finish accepted operations or cancel them with a typed outcome; do not abandon an operation whose commit/disclosure worker may outlive the process boundary.",
+    "Flush and close owned persistent state only after transactions settle; preserve the storage contract and never report success before commit.",
+    "Stop accepting new D-Bus work, release owned resources, then enter STOPPED.",
+    "If the drain deadline expires, remain fail-closed/QUIESCING or transition FAILED; never synthesize a successful drain."
+  ],
+  "restart_policy": {
+    "ownership": "systemd may supervise process restart, but the service contract owns readiness and safe recovery semantics.",
+    "backoff": "bounded restart/backoff policy required; exact values OPEN pending target boot and reliability tests.",
+    "storm_control": "restart bursts must be bounded; repeated crash loops surface FAILED and a recoverable diagnostic reason, not an unbounded hot loop.",
+    "incarnation": "every restart gets a new service_instance_id; invalidate all prior bindings, drain acknowledgements, cached health and authorization snapshots.",
+    "recovery": "start conservative, verify dependencies and owned state, then publish readiness; no automatic restoration of stale interactive authorization."
+  },
+  "watchdog_policy": {
+    "status": "PROPOSED",
+    "principle": "Watchdog observes a meaningful progress signal, not merely a heartbeat thread.",
+    "required": "A watchdog timeout must cause controlled failure/restart; it must not bypass quiescing, transaction durability or lock barrier.",
+    "forbidden": "No watchdog ping while the service event loop or critical worker is permanently wedged; no watchdog used as a substitute for dependency readiness.",
+    "numeric_interval": "OPEN pending platform and measured worst-case operation analysis."
+  },
+  "health_contract": {
+    "transport": "Use the common service-health/diagnostics architecture in SPEC/27; do not add ad-hoc readiness methods to profile preference API.",
+    "authority": "Health is observational, versioned and access-controlled; it is not an authorization grant.",
+    "freshness": "Consumers treat stale observations as UNKNOWN and re-query the authority before sensitive work.",
+    "telemetry_failure": "Logging, metrics and diagnostics failure must not block core service operations or weaken security.",
+    "disclosure": "Expose stable reason codes and minimal dependency states; never include secrets or owner/profile data."
+  },
+  "runtime_scenarios": [
+    "TC-LIFE-001: process active while mandatory dependency unavailable remains NOT_READY and rejects protected operations.",
+    "TC-LIFE-002: READY is published only after all service-specific readiness conditions pass.",
+    "TC-LIFE-003: loss of a mandatory dependency withdraws the affected capability before a new operation is admitted.",
+    "TC-LIFE-004: optional dependency loss yields DEGRADED only when mandatory safety invariants remain intact.",
+    "TC-LIFE-005: stale health observations are treated as UNKNOWN and never authorize a protected operation.",
+    "TC-LIFE-006: service startup permutations and peer restarts do not form a dependency deadlock or open profile access prematurely.",
+    "TC-LIFE-007: deadline expiry is never interpreted as successful drain, commit or lock completion.",
+    "TC-LIFE-008: Identity & Profile shutdown preserves Begin/Drain/current-owner-validation/Complete lock ordering and process-incarnation scoping.",
+    "TC-LIFE-009: ordinary shutdown settles or safely cancels all admitted work before closing owned persistent state.",
+    "TC-LIFE-010: restart creates a new service instance and invalidates all old references, generations and readiness observations.",
+    "TC-LIFE-011: restart storms are bounded and watchdog behavior detects lack of meaningful progress.",
+    "TC-LIFE-012: diagnostics/metrics backend failure does not block critical service operations.",
+    "TC-LIFE-013: Authentication never reports AFU/UNLOCKED while credential or protected-key prerequisites are unavailable.",
+    "TC-LIFE-014: system-bus restart invalidates sender identities and all in-flight authorization state."
+  ],
+  "open_items": [
+    "Numeric start/readiness/dependency/shutdown deadlines and watchdog intervals.",
+    "Exact systemd unit types, dependencies, watchdog configuration and restart limits on pinned Yocto release.",
+    "Exact health transport/API and access policy from SPEC/27.",
+    "Per-service optional capability taxonomy and user-visible degraded behavior.",
+    "Crash recovery and storage fsync semantics for each service-owned store.",
+    "Runtime test harness and target-device evidence; all TC-LIFE scenarios are planned only."
+  ]
+}
