@@ -59,6 +59,8 @@ The owner/profile session authorization and lock-race semantics are defined in [
 
 The method-by-method authorization gate and error crosswalk is also recorded in the [machine-readable authorization matrix](profile-preference-authorization-matrix.json). It is a **PROPOSED** contract input checked by the static test suite; it does not define concrete Unix identities, SELinux labels or a runtime policy file.
 
+The supporting Session Manager / Authentication Service exchange is specified in [identity-session-auth-exchange.md](identity-session-auth-exchange.md) and [identity-session-auth-exchange.json](identity-session-auth-exchange.json). These define semantic request/response state, binding and authentication generations, restart invalidation, lock/unlock ordering and contradiction handling. They do not yet define private D-Bus wire methods or claim runtime enforcement.
+
 ## Owner-data and BFU/AFU boundary
 
 Profile preferences are owner-private data and follow the owner-data protection policy. They are unavailable in BFU after boot/reboot until successful local owner authentication, and the interactive Settings methods also require an unlocked owner session. A screen lock prevents interactive Settings access even where AFU background services retain separately approved access to other owner data.
