@@ -449,3 +449,22 @@ Accessibility providers (screen reader, speech, Braille and alternative-input ad
 ## Locale-neutral service contracts (Stage 23)
 
 System-service APIs MUST remain language-neutral and MUST NOT use translated human-readable strings as machine protocol values. Authoritative services preserve typed domain values and original user content; presentation formatting belongs at the UI/client boundary using explicit locale preferences. Locale or regional hints MUST NOT silently override domain-authoritative telephony, emergency, security or regulatory policy. See Stage 23 for normative requirements.
+
+
+## 19. Device setup and lifecycle coordination (Stage 24)
+
+A logical **Device Setup & Lifecycle** responsibility coordinates manufacturing/owner-enrollment state transitions, first-run progress, migration/reset/transfer operation handles and cross-service completion. It MUST NOT become the authoritative owner of profile data, credentials, cryptographic keys, SIM/eSIM state or domain records.
+
+It coordinates with:
+- Identity & Profile Service for owner profile creation/removal and ownership metadata.
+- Authentication Service for owner authorization and BFU/AFU state.
+- Key Broker for protected key creation, use, revocation and destruction.
+- Update & Recovery Manager for signed recovery, OS restoration and update/reset serialization.
+- Connectivity Service and Telephony Service for optional network and subscriber onboarding.
+- Contacts, Messaging, Call History and other data owners for import/export/restore.
+- Diagnostics Service for bounded, secret-free lifecycle evidence.
+- Power Manager for safe long-running operations, interruption and suspend policy.
+
+The coordinator SHOULD be hosted in an existing trusted process when its trust, lifecycle and failure boundaries align; a new daemon is not mandated. APIs MUST be typed, versioned, authorized, idempotent and queryable after client/service restart.
+
+See [24 — Device Setup, Provisioning and Lifecycle](24-device-setup-provisioning-and-lifecycle.md) and ADR-0021 (PROPOSED).
