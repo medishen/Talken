@@ -33,7 +33,7 @@ The internal cross-spec review and its findings are recorded in [33 — Architec
 
 - The relative Markdown-link check across SPEC/00–34 and both primary indexes found no broken links in the checked set.
 - ADR-0001–ADR-0031 files are present and their status labels match the decision index; PROPOSED ADRs remain non-binding.
-- The duplicate definitions of PWR-018..PWR-032 in SPEC/14 were removed. SPEC/06 remains the canonical owner of the PWR namespace.
+- Duplicate normative definitions were removed: PWR-018..PWR-032 now have SPEC/06 as their sole canonical definition, and the repeated HW-001..HW-004 / HW-010..HW-013 entries in SPEC/04's summary were converted to a non-normative coverage map.
 - **G0 is NOT PASSED (BLOCKED).** ADR-0031 remains PROPOSED and Issue #164 is open, so the prototype tiers and gate charter have not received explicit approval. Issue #165 is also open: the open-decision register identifies accountable roles, but actual maintainers have not been assigned in GitHub.
 - Issue #163 remains open for a deterministic local validator and CI integration. The manual checks in the audit are evidence for this review only, not a substitute for ongoing automated checks.
 - **P0 has not started.** The inspected repository contains no pinned Yocto manifest, TALKEN product build layer/scripts, bootable QEMU image, or P0 execution evidence. Track implementation under Issue #166.
