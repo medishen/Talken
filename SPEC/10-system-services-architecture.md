@@ -421,3 +421,12 @@ The product-level network security policy is defined in [20 — Connectivity and
 - **SRV-048:** Resolver and per-link DNS policy MUST have one documented authority and coordinated VPN/split-DNS behavior.
 - **SRV-049:** Network credentials MUST be handled by authorized system services and protected credential storage.
 - **SRV-050:** Network policy MUST expose explicit degraded/failure state for firewall, DNS and VPN policy enforcement.
+
+
+## 16. Privacy state and security-event integration
+
+The Permission / Portal Broker publishes authoritative grant and revocation outcomes. Domain services publish attributable active-session state and revocation/teardown outcomes for their own capabilities. The shell consumes these contracts for indicators and dashboard presentation but is not a policy authority.
+
+A restricted security-event component may collect minimized events from services. Privacy access history, security events, diagnostics and analytics remain logically separated, bounded and access-controlled. Events must not contain media, audio, message, clipboard, precise-location or credential payloads.
+
+See [21 — Privacy Controls, Permissions and Security Transparency](21-privacy-controls-permissions-and-security-transparency.md) and ADR-0018 (PROPOSED). Exact D-Bus interfaces, event schema, retention and storage quotas remain OPEN pending implementation design.
