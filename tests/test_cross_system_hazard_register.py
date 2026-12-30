@@ -59,7 +59,7 @@ class CrossSystemHazardRegisterTests(unittest.TestCase):
     def test_requirement_references_exist_in_canonical_specs(self) -> None:
         known = set()
         for path in (ROOT / "SPEC").rglob("*.md"):
-            known.update(re.findall(r"\\b[A-Z][A-Z0-9]{0,9}-\\d{3}\\b", path.read_text(encoding="utf-8")))
+            known.update(re.findall(r"\b[A-Z][A-Z0-9]{0,9}-\d{3}\b", path.read_text(encoding="utf-8")))
         for item in builder.SCENARIOS:
             self.assertTrue(set(item["requirements"]).issubset(known), item["hazard_id"])
 
