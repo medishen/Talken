@@ -244,3 +244,8 @@ Host/QEMU tests can validate service logic and fault handling, not physical flas
 - Issues: #39, #51, #137, #138, #155 and #156.
 - Related requirements: IDN, SEC, LIFE, BLD, TST, OBS, REL and PERF.
 - Related: SPEC/08 data ownership, SPEC/19 key management, SPEC/24 lifecycle, SPEC/28 recovery.
+
+
+## Cross-service transaction and recovery contract (proposed)
+
+Local atomicity remains the responsibility of each authoritative domain service. Coordinated workflows use durable intent, idempotent participant operations and reconciliation; they do not imply a distributed ACID transaction. The proposed [cross-service recovery contract](../interfaces/dbus/cross-service-recovery-contract.md) defines operation journals, participant deduplication, outbox/inbox semantics, compensation boundaries and partial-commit handling. Storage engines, retention, durability and runtime power-loss evidence remain OPEN.
