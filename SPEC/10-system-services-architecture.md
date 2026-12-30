@@ -444,3 +444,8 @@ See [21 — Privacy Controls, Permissions and Security Transparency](21-privacy-
 ## Accessibility provider integration
 
 Accessibility providers (screen reader, speech, Braille and alternative-input adapters) are replaceable components. They do not become authoritative owners of application data, telephony, permissions or audio routing. The system shell coordinates global presentation and settings; Audio Policy Service owns audio routing/priority; Input and compositor policy own focus and dispatch; Power Manager coordinates resource policy. Provider APIs and failure behavior are specified in [22 — Accessibility, Assistive Technology and Inclusive Interaction](22-accessibility-assistive-technology-and-inclusive-interaction.md).
+
+
+## Locale-neutral service contracts (Stage 23)
+
+System-service APIs MUST remain language-neutral and MUST NOT use translated human-readable strings as machine protocol values. Authoritative services preserve typed domain values and original user content; presentation formatting belongs at the UI/client boundary using explicit locale preferences. Locale or regional hints MUST NOT silently override domain-authoritative telephony, emergency, security or regulatory policy. See Stage 23 for normative requirements.
