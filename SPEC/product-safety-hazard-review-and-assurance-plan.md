@@ -52,7 +52,7 @@ The source slice is complete against the 23 IDs in the hardware-H1 safety lane. 
 | H-EMC-COEXISTENCE-001 | Emissions, immunity, ESD or radio coexistence disrupts the handset or nearby equipment | HW-123, RAD-017 |
 | H-RADIO-REGULATORY-001 | Regional band, channel or transmit-power restrictions are not correctly enforced | HW-125, RAD-009 |
 
-The full JSON provides, per hazard, the hazardous situation, initiating conditions, foreseeable misuse, potential harm, documented architecture safeguards, candidate additional safeguards, verification evidence plan, safe state, candidate standards, owner role and required human review.
+The JSON provides a compact machine-readable catalogue of hazard IDs, domains, titles, linked requirement IDs and review/risk states. The plan below defines the cross-cutting candidate assurance and evidence work; the detailed hazard hypotheses remain preliminary until reviewed against the selected product configuration.
 
 ## 4. Risk method and open risk ratings
 
