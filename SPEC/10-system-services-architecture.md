@@ -522,3 +522,8 @@ See [27 — Observability, Diagnostics, Logging and Crash Reporting](27-observab
 ## Reliability, resource and persistence contracts
 
 Every logical service shall align its health/readiness, restart, degraded state and dependency recovery with [28 — System Reliability](28-system-reliability-fault-tolerance-and-recovery-engineering.md). Workload latency, resource allocation, backpressure and deferrable work are governed by [29 — Performance and Resource Budgets](29-performance-responsiveness-and-resource-budget-architecture.md). Authoritative state, durable commits and migration semantics are governed by [30 — Storage and Data Integrity](30-storage-persistence-and-data-integrity-architecture.md). These additions do not change the service ownership or D-Bus/portal boundaries accepted in ADR-0007.
+
+
+## 22. Critical service process isolation and lifecycle (proposed)
+
+The logical-service/process distinction in Section 3.1 remains in force. For the owner-session security path, the proposed process model requires distinct process identities for Identity & Profile Service, Session Manager and Authentication Service, with the trusted system shell outside all three privileged processes. This is a focused security boundary, not a requirement to create a daemon for every logical service. Ownership, startup/readiness, restart invalidation, resource measurement and unresolved platform identities are documented in [service-process-isolation.md](../interfaces/dbus/service-process-isolation.md) and its machine-readable companion. This design is PROPOSED only: exact Unix identities, SELinux domains, systemd activation/dependency details and target resource budgets remain OPEN. No runtime implementation or P0 authorization is implied.
