@@ -332,3 +332,12 @@ The following upstream documentation describes the kernel and service mechanisms
 - [Linux Power Supply Class](https://www.kernel.org/doc/html/latest/power/power_supply_class.html)
 - [Linux Thermal Sysfs Interface](https://www.kernel.org/doc/html/latest/driver-api/thermal/sysfs-api.html)
 - [systemd Sleep and Hibernation Configuration](https://www.freedesktop.org/software/systemd/man/latest/sleep.conf.d.html)
+
+
+## 19. Network security and power coordination
+
+Network security policy and requirements are defined in [20 — Connectivity and Network Security Architecture](20-connectivity-and-network-security-architecture.md).
+
+- **PWR-047:** Wi-Fi scans, network keepalives, VPN rekey/heartbeat and background DNS activity MUST be bounded and measured.
+- **PWR-048:** VPN and firewall policy MUST remain correct through suspend/resume and radio handover; power-saving MUST NOT silently weaken security.
+- **PWR-049:** Network policy MUST define degraded behavior under low battery and thermal constraints while preserving required emergency communication.
