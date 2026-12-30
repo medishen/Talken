@@ -25,7 +25,10 @@ An ADR records not only the selected option, but also the context, constraints, 
 - [ADR-0017 — Brokered Connectivity Policy and Default-Deny Network Security](ADR-0017-connectivity-network-security.md) — PROPOSED
 - [ADR-0018 — Privacy Controls and Permission Transparency](ADR-0018-privacy-controls-and-permission-transparency.md) — PROPOSED
 - [ADR-0019 — Accessibility and Inclusive Interaction](ADR-0019-accessibility-and-inclusive-interaction.md) — PROPOSED
-- [ADR-0020 — Internationalization and Localization Baseline](ADR-0020-internationalization-localization.md) — PROPOSED\n- [ADR-0021 — Device Setup, Provisioning and Lifecycle](ADR-0021-device-setup-provisioning-and-lifecycle.md) — PROPOSED\n- [ADR-0022 — Build System, CI/CD and Release Engineering](ADR-0022-build-and-release-engineering.md) — PROPOSED\n- [ADR-0023 — Testing Strategy, QA and Verification Engineering](ADR-0023-testing-qa-and-verification-engineering.md) — PROPOSED
+- [ADR-0020 — Internationalization and Localization Baseline](ADR-0020-internationalization-localization.md) — PROPOSED
+- [ADR-0021 — Device Setup, Provisioning and Lifecycle](ADR-0021-device-setup-provisioning-and-lifecycle.md) — PROPOSED
+- [ADR-0022 — Build System, CI/CD and Release Engineering](ADR-0022-build-and-release-engineering.md) — PROPOSED
+- [ADR-0023 — Testing Strategy, QA and Verification Engineering](ADR-0023-testing-qa-and-verification-engineering.md) — PROPOSED
 
 ## When to create an ADR
 
