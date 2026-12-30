@@ -409,3 +409,15 @@ The service architecture can be promoted to an implementation baseline when:
 - [07 — Security Architecture](07-security-architecture.md)
 - [08 — Data and Identity Architecture](08-data-and-identity-architecture.md)
 - [09 — Application Architecture](09-application-architecture.md)
+
+
+## 15. Connectivity policy service contracts
+
+The product-level network security policy is defined in [20 — Connectivity and Network Security Architecture](20-connectivity-and-network-security-architecture.md) and proposed [ADR-0017](decisions/ADR-0017-connectivity-network-security.md). NetworkManager remains the connection manager; Connectivity Service owns policy.
+
+- **SRV-045:** TALKEN Connectivity Service MUST own product-level connection trust, auto-join, metering, app network grant, VPN coordination and hotspot policy.
+- **SRV-046:** A privileged firewall policy component MUST apply a single documented host firewall ruleset with controlled atomic updates.
+- **SRV-047:** Applications MUST NOT access NetworkManager, firewall administration, route administration or resolver configuration directly.
+- **SRV-048:** Resolver and per-link DNS policy MUST have one documented authority and coordinated VPN/split-DNS behavior.
+- **SRV-049:** Network credentials MUST be handled by authorized system services and protected credential storage.
+- **SRV-050:** Network policy MUST expose explicit degraded/failure state for firewall, DNS and VPN policy enforcement.
