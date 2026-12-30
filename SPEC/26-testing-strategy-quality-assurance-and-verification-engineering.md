@@ -797,6 +797,15 @@ The first useful implementation milestone is not a vast device farm. It is a sma
 - [Issue #145 — HIL lab automation and safe test fixtures](https://github.com/medishen/Talken/issues/145)
 - [Issue #146 — End-to-end reliability and regression suite](https://github.com/medishen/Talken/issues/146)
 
+
+## 35. Machine-readable requirement-to-test registry
+
+The machine-readable registry is maintained at [tests/traceability.csv](../tests/traceability.csv), with its row contract documented in [tests/README.md](../tests/README.md). Each row links a real, stable test case to a canonical requirement, verification method/level, status, accountable owner and (when executed) retained evidence.
+
+The validator checks row structure, canonical requirement IDs, test-case ID format, verification method/level, status, duplicate mappings and evidence requirements. It also reports how many canonical requirements still have no test-case mapping.
+
+The initial registry intentionally contains only its header. No product test cases are fabricated before runnable P0 test assets exist. Current test-case mapping coverage is therefore 0%; this is an explicit open gap, not a passing verification claim. Populate the registry as real test cases are implemented and executed. See Issue #163.
+
 ## 33. External technical references
 
 - [Linux Kernel Testing Guide](https://docs.kernel.org/dev-tools/testing-overview.html)
