@@ -369,3 +369,14 @@ See [21 — Privacy Controls, Permissions and Security Transparency](21-privacy-
 Authoritative data services MUST preserve canonical semantic values independently of presentation locale. Dates/times, currency amounts, physical quantities and identifiers MUST NOT be stored solely as localized strings. Text MUST support Unicode while preserving original user-authored content; derived search indexes may use documented normalization without destructively rewriting source text. Locale-sensitive collation or case conversion MUST NOT be used for security identifiers or protocol tokens.
 
 See [23 — Internationalization, Localization and Regional Adaptation](23-internationalization-localization-and-regional-adaptation.md).
+
+
+## 18. Device setup and lifecycle integration (Stage 24)
+
+The local owner profile is created only after authenticated production provisioning and a validated unowned device state. First-run setup MUST remain offline-capable and MUST commit owner enrollment atomically after credential and protected owner-data initialization.
+
+Owner-data export, backup, import, reset, transfer and retirement are separate operations. Imported data MUST pass through its authoritative domain service and MUST be treated as untrusted input. Device identity keys, owner credentials, biometric templates, SIM/eSIM secrets and unsupported app-private data MUST NOT be silently migrated.
+
+Reset and transfer MUST invalidate prior owner-data key access and owner-scoped grants. After a reset commit point, interruption MUST NOT restore the previous owner's data access. The system MUST NOT claim physical flash sanitization or cryptographic erasure beyond the evidence available for the selected storage and key architecture.
+
+Detailed state transitions and requirements are defined in [24 — Device Setup, Provisioning and Lifecycle](24-device-setup-provisioning-and-lifecycle.md), with ADR-0021 (PROPOSED). Issue #39 remains the canonical owner-data export/reset/erasure work item; Issue #51 owns domain data schemas and migration boundaries.
