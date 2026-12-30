@@ -439,3 +439,8 @@ The Permission / Portal Broker publishes authoritative grant and revocation outc
 A restricted security-event component may collect minimized events from services. Privacy access history, security events, diagnostics and analytics remain logically separated, bounded and access-controlled. Events must not contain media, audio, message, clipboard, precise-location or credential payloads.
 
 See [21 — Privacy Controls, Permissions and Security Transparency](21-privacy-controls-permissions-and-security-transparency.md) and ADR-0018 (PROPOSED). Exact D-Bus interfaces, event schema, retention and storage quotas remain OPEN pending implementation design.
+
+
+## Accessibility provider integration
+
+Accessibility providers (screen reader, speech, Braille and alternative-input adapters) are replaceable components. They do not become authoritative owners of application data, telephony, permissions or audio routing. The system shell coordinates global presentation and settings; Audio Policy Service owns audio routing/priority; Input and compositor policy own focus and dispatch; Power Manager coordinates resource policy. Provider APIs and failure behavior are specified in [22 — Accessibility, Assistive Technology and Inclusive Interaction](22-accessibility-assistive-technology-and-inclusive-interaction.md).
