@@ -1,0 +1,39 @@
+name: Specification validation
+
+on:
+  pull_request:
+    paths:
+      - "SPEC/**"
+      - "tools/**"
+      - "tests/**"
+      - ".github/workflows/spec-validation.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "SPEC/**"
+      - "tools/**"
+      - "tests/**"
+      - ".github/workflows/spec-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  specification:
+    name: Validate specifications and ADRs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check Python version
+        run: python3 -c "import sys; assert sys.version_info >= (3, 10), sys.version"
+
+      - name: Validate specification structure
+        run: python3 tools/validate_spec.py
+
+      - name: Run validator unit tests
+        run: python3 -m unittest discover -s tests -v
