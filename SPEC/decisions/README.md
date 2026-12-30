@@ -31,6 +31,14 @@ An ADR records not only the selected option, but also the context, constraints, 
 - [ADR-0023 — Testing Strategy, QA and Verification Engineering](ADR-0023-testing-qa-and-verification-engineering.md) — PROPOSED
 - [ADR-0024 — Observability, Diagnostics, Logging and Crash Reporting](ADR-0024-observability-diagnostics-logging-and-crash-reporting.md) — PROPOSED
 
+- [ADR-0025 — System Reliability and Fault-Tolerance Policy](ADR-0025-system-reliability-and-fault-tolerance.md) — PROPOSED
+- [ADR-0026 — Workload-Based Performance and Resource-Budget Model](ADR-0026-workload-based-performance-and-resource-budgets.md) — PROPOSED
+- [ADR-0027 — Storage and Persistence Integrity Model](ADR-0027-storage-and-persistence-integrity-model.md) — PROPOSED
+- [ADR-0028 — Evidence-Based Hardware/Software Platform Qualification](ADR-0028-hardware-software-platform-qualification.md) — PROPOSED
+- [ADR-0029 — Product Safety and Regulatory Compliance Framework](ADR-0029-product-safety-and-regulatory-compliance-framework.md) — PROPOSED
+- [ADR-0030 — Integrated Architecture Baseline and Change Control](ADR-0030-integrated-architecture-baseline-and-change-control.md) — PROPOSED
+- [ADR-0031 — Prototype Entry, Evidence and Exit Gates](ADR-0031-prototype-entry-and-exit-gates.md) — PROPOSED
+
 ## When to create an ADR
 
 Create an ADR when a decision affects one or more of:
