@@ -67,7 +67,7 @@ def build_outputs() -> tuple[list[dict[str, str]], dict[str, object]]:
             "non_security_assurance_references": route["refs"],
             "review_rationale": rationale,
             "requirement_specific_routing_note": original["requirement_definition"],
-            "required_reviewer_action": action,
+            "hardware_review_action": action,
             "review_state": "UNREVIEWED_CANDIDATE_ROUTING",
         })
 
