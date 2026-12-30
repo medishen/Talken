@@ -607,11 +607,12 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
 
     def test_lock_transition_wire_order_is_begin_drain_complete(self) -> None:
         flow = self.wire["lock_flow"]
-        self.assertEqual(len(flow), 6)
+        self.assertEqual(len(flow), 7)
         self.assertIn("BeginInteractiveLock", flow[1])
         self.assertIn("DrainInteractiveProfileOperations", flow[2])
-        self.assertIn("CompleteInteractiveLock", flow[4])
-        self.assertIn("only after locked", flow[5].lower())
+        self.assertIn("GetNameOwner", flow[4])
+        self.assertIn("CompleteInteractiveLock", flow[5])
+        self.assertIn("only after locked", flow[6].lower())
         auth_methods = self.wire["interfaces"]["authentication_state"]["methods"]
         self.assertEqual(auth_methods["BeginInteractiveLock"]["callers"], ["Session Manager"])
         self.assertEqual(auth_methods["CompleteInteractiveLock"]["callers"], ["Session Manager"])
@@ -680,6 +681,19 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         self.assertEqual(self.wire["evidence_boundary"]["g0"], "BLOCKED")
         self.assertEqual(self.wire["evidence_boundary"]["adr_0031"], "PROPOSED")
         self.assertEqual(self.wire["evidence_boundary"]["p0"], "NOT_STARTED")
+
+
+    def test_lock_completion_is_bound_to_current_identity_and_auth_instances(self) -> None:
+        identity = self.wire["interfaces"]["identity_session_control"]["methods"]["DrainInteractiveProfileOperations"]
+        auth = self.wire["interfaces"]["authentication_state"]["methods"]["CompleteInteractiveLock"]
+        validation = self.wire["drain_acknowledgement_validation"]
+        self.assertIn("responding Identity & Profile Service process incarnation", " ".join(identity["semantics"]))
+        self.assertTrue(any(x[0] == "expected_authentication_service_instance_id" and x[1] == "s" for x in auth["in"]))
+        self.assertIn("own current process-incarnation ID", " ".join(auth["semantics"]))
+        self.assertIn("GetNameOwner", validation["pre_complete_check"])
+        self.assertIn("same unique owner", validation["pre_complete_check"])
+        self.assertIn("all work actors capable of commit/disclosure are terminated", validation["worker_lifetime"])
+        self.assertIn("invalidate previous acknowledgements", validation["restart_recovery"])
 
 
 if __name__ == "__main__":
