@@ -16,7 +16,9 @@
   "counts": {
     "common_cause_hypotheses": 9,
     "qualitative_fault_trees": 7,
-    "fault_tree_top_events": 7
+    "fault_tree_top_events": 7,
+    "fault_tree_nodes": 57,
+    "linked_subsystem_hazard_ids": 11
   },
   "risk_state": "UNASSESSED_NOT_ACCEPTED",
   "evidence_state": "DOCUMENTATION_ONLY_NO_VERIFICATION",
