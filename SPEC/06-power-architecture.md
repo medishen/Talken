@@ -283,6 +283,9 @@ Power regressions SHOULD be detectable in automated or repeatable hardware-in-th
 - **PWR-035:** Radio wake sources and periodic modem/network maintenance MUST be documented and measured against suspend and standby targets.
 - **PWR-036:** Power Manager MUST coordinate radio state with thermal, low-battery, airplane-mode, and emergency policies without bypassing radio safety/regulatory limits.
 - **PWR-037:** Concurrent-radio energy and peak-current workloads MUST be included in system power budgeting and battery-life validation.
+- **PWR-038:** Unused audio codec, amplifier, clock, and signal paths MUST be power-gated through supported DAPM/runtime-PM mechanisms.
+- **PWR-039:** Audio idle streams, graph wakeups, and background processing MUST be minimized and measured.
+- **PWR-040:** Active telephony and emergency-call audio MUST be preserved against noncritical media power-saving policies, subject to hardware safety and thermal protection.
 
 ## 16. Open decisions and required validation
 
