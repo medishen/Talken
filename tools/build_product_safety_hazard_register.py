@@ -357,7 +357,7 @@ def write_outputs() -> None:
         writer.writeheader()
         writer.writerows(rows)
     JSON_OUTPUT.write_text(
-        json.dumps(summary, ensure_ascii=False, indent=2) + "\n",
+        json.dumps(summary, ensure_ascii=False, separators=(",", ":")) + "\n",
         encoding="utf-8",
     )
 
