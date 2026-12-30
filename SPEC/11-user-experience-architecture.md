@@ -446,3 +446,12 @@ The shell SHOULD expose a coherent Privacy Dashboard with current active use, re
 The UI must represent unavailable or uncertain source state honestly; it must not silently clear an indicator when its authoritative source disappears. Prompts and indicators must be accessible, localizable and understandable without relying on color alone. BFU surfaces remain redacted under the data/identity policy.
 
 The detailed behavior and requirements are defined in [21 — Privacy Controls, Permissions and Security Transparency](21-privacy-controls-permissions-and-security-transparency.md). Dashboard visual design, navigation and exact interaction details remain OPEN.
+
+
+## 18. Accessibility architecture integration (Stage 22)
+
+Accessibility is a cross-platform requirement, not a visual preference layer. The system shell owns global presentation and settings; system services retain their domain authority; toolkits and applications expose semantic controls through supported Linux accessibility interfaces.
+
+The platform MUST support meaningful accessible names, roles, values, states, focus order and actions. Custom Qt Quick controls MUST expose equivalent semantics. Screen reading, speech output, visual adaptation, alternative input and multimodal feedback are specified in [22 — Accessibility, Assistive Technology and Inclusive Interaction](22-accessibility-assistive-technology-and-inclusive-interaction.md).
+
+Core workflows requiring accessibility coverage include first-run setup, authentication, lock screen, incoming/active/emergency calls, messaging, notifications, permission prompts, privacy dashboard, power warnings and recovery. Spoken content MUST preserve BFU/AFU and lock-screen redaction. Accessibility behavior is not considered verified until tested with representative assistive technology and users.
