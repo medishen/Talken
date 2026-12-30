@@ -470,3 +470,10 @@ The companion [Security Implementation Roadmap](security-implementation-roadmap.
 The roadmap is planning only. G0 remains BLOCKED pending #164/#165; ADR-0031 remains PROPOSED and P0 remains NOT STARTED. Before G0, only documentation, architecture review, dependency preparation and static consistency work are permitted. Product builds, runnable product images and P0 qualification must not start. Work-package owners remain role-level and UNASSIGNED until actual maintainers and authorities are recorded.
 
 Its static consistency test is `tests/test_security_implementation_roadmap.py`, mapped as `TC-ROADMAP-001` to SEC-022 and TST-032/TST-033/TST-035/TST-040. This verifies the planning graph and traceability; it does not implement or verify security controls.
+
+
+## 29. H1 requirement review and explicit control crosswalk
+
+The companion [H1 Security Requirement Review and Control Crosswalk](h1-security-review-and-gap-review.md) evaluates the current 570 H1 triage rows against explicit requirement IDs/ranges in the Security Control Allocation Matrix. It finds 341 rows with an explicit logical control reference and 229 without one. The row-level CSV links explicit matches to their existing threat, planned verification, data-flow and attack-surface references; it does not infer links from keyword similarity. The 229 unmatched rows require domain-owner/QA disposition, not automatic control assignment.
+
+This is a documentation and static-consistency artifact only. The 24 controls remain NOT_IMPLEMENTED, NOT_RUN and AWAITING_FORMAL_REVIEW; the linked runtime scenarios remain PLANNED_NOT_EXECUTED. H1 is a heuristic review tier, not an approved risk rating. G0 remains BLOCKED, ADR-0031 PROPOSED and P0 NOT STARTED.
