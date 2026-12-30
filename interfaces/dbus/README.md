@@ -115,6 +115,11 @@ Error messages and logs must not include preference values, owner identifiers, c
 
 tests/test_dbus_contracts.py performs static contract checks over the XML and this companion document. Passing those tests proves only that the checked interface shape and written invariants remain structurally consistent. It does not prove a running D-Bus service, runtime D-Bus policy, Unix credentials, SELinux enforcement, Session Manager integration, Authentication Service integration, durable storage, or hardware behavior. Those require implementation and separate execution evidence under Issues #35, #41, #49, #54, #143 and #166.
 
+
+## Least-privilege D-Bus and SELinux policy design
+
+The method-level caller allowlists for the profile-preference interface and the three proposed private Session Manager / Authentication interfaces are recorded in [dbus-selinux-authorization-matrix.json](dbus-selinux-authorization-matrix.json). The companion [policy design](dbus-selinux-policy-design.md) separates D-Bus routing restrictions, SELinux confinement and mandatory receiver-side authorization. It includes a non-installable D-Bus shape template and intentionally leaves service UIDs, process boundaries and SELinux types OPEN until the pinned Yocto/security profile is selected. This is a **PROPOSED** design input; it does not claim runtime enforcement or authorize P0.
+
 ## References
 
 - [SPEC/08 — Data and Identity](../../SPEC/08-data-and-identity-architecture.md)
