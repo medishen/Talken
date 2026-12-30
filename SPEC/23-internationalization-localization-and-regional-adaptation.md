@@ -274,3 +274,14 @@ Emulator tests can validate logic but cannot establish final glyph quality or in
 - [22 — Accessibility, Assistive Technology and Inclusive Interaction](22-accessibility-assistive-technology-and-inclusive-interaction.md)
 - [15 — Connectivity, Radio and RF Architecture](15-connectivity-radio-and-rf-architecture.md)
 - [ADR-0020 — Internationalization and Localization Baseline](decisions/ADR-0020-internationalization-localization.md)
+
+
+## 18. First-run setup and recovery integration (Stage 24)
+
+First-run setup, ownership transfer and trusted recovery MUST use the language, locale, Unicode, RTL, font, IME and accessibility boundaries defined in this document and Stage 22. Essential setup and recovery instructions require a usable offline fallback; a network download MUST NOT be required to complete local owner enrollment or understand a destructive reset.
+
+UI language, locale, region, time zone and input method remain separate. Region/locale selection MUST NOT be interpreted as physical location, nationality, legal residence or regulatory market, and MUST NOT silently set radio or emergency policy.
+
+Credential, reset, ownership-transfer and recovery prompts are security-critical strings. Their translations and fallback behavior require review and end-to-end testing. Secure credential entry MUST use the trusted input constraints already defined for IMEs and accessibility.
+
+See [24 — Device Setup, Provisioning and Lifecycle](24-device-setup-provisioning-and-lifecycle.md), ADR-0021 (PROPOSED), and LIFE-013..LIFE-014.
