@@ -126,6 +126,20 @@ class ValidatorTests(unittest.TestCase):
             self.assertEqual(stats["adr_entries"], 31)
             self.assertEqual(stats["requirement_definitions"], 2)
 
+    def test_spec_index_must_point_to_canonical_document(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.make_repository_fixture(root)
+            spec_dir = root / "SPEC"
+            (spec_dir / "00-renamed.md").write_text("# wrong target\n", encoding="utf-8")
+            readme = (spec_dir / "README.md").read_text(encoding="utf-8")
+            readme = readme.replace("(00-test.md)", "(00-renamed.md)", 1)
+            (spec_dir / "README.md").write_text(readme, encoding="utf-8")
+            errors, _ = validator.validate_repository(root)
+            self.assertTrue(
+                any("canonical document" in error for error in errors)
+            )
+
     def test_duplicate_requirement_is_reported(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
