@@ -14,7 +14,7 @@ This companion orders the 752 unmapped requirements for human review using broad
 
 ## Heuristic classification
 
-Risk-review tiers are independent of delivery phase:
+Risk-review tiers are independent of delivery phase. H1 means at least two signal families, a safety/regulatory/physical signal, or a MUST requirement with a security/privacy/trust signal. H2 means one or more specialist signals without the H1 rule; H3 means no listed signal was detected.
 
 - **H1_REVIEW_FIRST**: multiple signal families, any safety/regulatory/physical signal, or a MUST/MUST NOT requirement with a security/privacy/trust signal.
 - **H2_ELEVATED_REVIEW**: at least one specialist signal family, without the H1 rule.
