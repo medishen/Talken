@@ -1,6 +1,7 @@
 """Static contract tests for the canonical TALKEN D-Bus interfaces."""
 from __future__ import annotations
 
+import json
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -10,6 +11,7 @@ INTERFACE_DIR = ROOT / "interfaces" / "dbus"
 XML_PATH = INTERFACE_DIR / "org.talken.Identity1.ProfilePreferences.xml"
 DOC_PATH = INTERFACE_DIR / "README.md"
 AUTH_DOC_PATH = INTERFACE_DIR / "identity-profile-authorization.md"
+AUTH_MATRIX_PATH = INTERFACE_DIR / "profile-preference-authorization-matrix.json"
 
 
 class IdentityProfileDbusContractTests(unittest.TestCase):
@@ -18,6 +20,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         cls.root = ET.parse(XML_PATH).getroot()
         cls.documentation = DOC_PATH.read_text(encoding="utf-8")
         cls.authorization = AUTH_DOC_PATH.read_text(encoding="utf-8")
+        cls.authorization_matrix = json.loads(AUTH_MATRIX_PATH.read_text(encoding="utf-8"))
         cls.interface = cls.root.find("./interface")
 
     def test_xml_is_well_formed_and_uses_versioned_address(self) -> None:
@@ -194,6 +197,120 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         )
         for phrase in required:
             self.assertIn(phrase.lower(), self.authorization.lower())
+
+
+    def test_machine_readable_authorization_matrix_covers_exact_xml_methods(self) -> None:
+        matrix = self.authorization_matrix
+        assert self.interface is not None
+        xml_methods = {method.attrib["name"] for method in self.interface.findall("method")}
+        self.assertEqual(
+            matrix["contract"]["interface"],
+            self.interface.attrib["name"],
+        )
+        self.assertEqual(
+            matrix["contract"]["object_path"],
+            self.root.attrib["name"],
+        )
+        self.assertEqual(set(matrix["methods"]), xml_methods)
+        self.assertEqual(matrix["decision_status"], "PROPOSED")
+        for method in matrix["methods"].values():
+            self.assertEqual(
+                method["authorization_gate"],
+                matrix["authorization_gate"]["id"],
+            )
+
+    def test_every_method_uses_the_same_fail_closed_interactive_owner_gate(self) -> None:
+        gate = self.authorization_matrix["authorization_gate"]
+        self.assertEqual(gate["allowed_caller_class"], "trusted-system-shell")
+        self.assertIn("unique-dbus-sender", gate["invocation_identity"])
+        self.assertEqual(
+            set(gate["required_static_controls"]),
+            {"D-Bus policy", "SELinux"},
+        )
+        self.assertEqual(gate["first_unlock_state"], "AFU")
+        self.assertEqual(gate["interactive_session_state"], "UNLOCKED")
+        self.assertEqual(gate["identity_profile_service_state"], "READY")
+        self.assertEqual(gate["protected_owner_storage_state"], "READY")
+        self.assertTrue(gate["deny_by_default"])
+        self.assertFalse(gate["caller_supplied_identity_is_authoritative"])
+        self.assertEqual(gate["application_access"], "portal-mediated-only")
+        self.assertTrue(self.authorization_matrix["evidence_boundary"]["runtime_enforcement_claimed"] is False)
+
+    def test_authorization_precedes_all_schema_and_profile_disclosure(self) -> None:
+        gate = self.authorization_matrix["authorization_gate"]
+        self.assertEqual(
+            set(gate["authorization_precedes"]),
+            {
+                "preference-key-validation",
+                "value-signature-and-domain-validation",
+                "profile-dependent-state-disclosure",
+            },
+        )
+        for method in self.authorization_matrix["methods"].values():
+            self.assertEqual(method["key_validation"], "after-authorization")
+
+    def test_method_matrix_preserves_read_write_and_compare_and_set_semantics(self) -> None:
+        methods = self.authorization_matrix["methods"]
+        self.assertEqual(methods["GetPreference"]["operation"], "read")
+        self.assertEqual(
+            methods["GetPreference"]["revision_behavior"],
+            "return-current-per-key-revision",
+        )
+        for name in ("SetPreference", "ResetPreference"):
+            self.assertIn("compare-and-set", methods[name]["operation"])
+            self.assertIn("expected_revision", methods[name]["revision_behavior"])
+            self.assertIn("reply-only-after-local-commit", methods[name]["success_condition"])
+
+    def test_matrix_lock_barrier_and_invalidation_match_the_documented_protocol(self) -> None:
+        gate = self.authorization_matrix["authorization_gate"]
+        barrier = gate["lock_barrier"]
+        self.assertTrue(barrier["required"])
+        self.assertIn("stop-admitting", barrier["on_lock_start"])
+        self.assertIn("drain-to-settled-outcome", barrier["before_locked_acknowledgement"])
+        self.assertIn("no-interactive-preference-commit-or-result-disclosure", barrier["after_locked_acknowledgement"])
+        required_invalidations = {
+            "lock-start",
+            "session-end",
+            "D-Bus-disconnect",
+            "sender-disappearance",
+            "Session-Manager-restart",
+            "Authentication-Service-restart",
+            "Identity-and-Profile-Service-restart",
+            "protected-storage-readiness-loss",
+        }
+        self.assertEqual(set(gate["invalidate_cached_authorization_on"]), required_invalidations)
+
+    def test_matrix_errors_are_declared_by_the_companion_contract(self) -> None:
+        expected = {
+            "NotAuthorized",
+            "OwnerUnavailable",
+            "OwnerLocked",
+            "ServiceNotReady",
+            "UnknownPreference",
+            "InvalidValue",
+            "RevisionConflict",
+            "StorageUnavailable",
+            "CommitFailed",
+        }
+        matrix = self.authorization_matrix
+        discovered = set()
+        for value in matrix["authorization_gate"]["error_mapping"].values():
+            for candidate in expected:
+                if candidate in value:
+                    discovered.add(candidate)
+        for method in matrix["methods"].values():
+            for error in method["method_errors"].values():
+                discovered.add(error)
+        self.assertTrue(expected.issubset(discovered))
+        for error in expected:
+            self.assertIn(f"org.talken.Identity1.Error.{error}", self.documentation)
+
+    def test_matrix_labels_runtime_scenarios_as_planned_not_executed(self) -> None:
+        boundary = self.authorization_matrix["evidence_boundary"]
+        self.assertEqual(boundary["level"], "design-and-static-contract-only")
+        self.assertEqual(boundary["runtime_scenarios"], "TC-AUTH-001..TC-AUTH-012")
+        self.assertEqual(boundary["runtime_scenarios_status"], "planned-not-executed")
+        self.assertIn("not executed", self.authorization.lower())
 
 
 if __name__ == "__main__":
