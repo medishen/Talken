@@ -95,11 +95,11 @@ class SafetyControlAllocationTraceabilityTests(unittest.TestCase):
             self.assertEqual(allocation["linked_test_case_ids"], [])
 
     def test_requirement_references_exist_in_spec_markdown(self) -> None:
-        spec_text = "\\n".join(
+        spec_text = "\n".join(
             path.read_text(encoding="utf-8")
             for path in (ROOT / "SPEC").glob("*.md")
         )
-        known_ids = set(re.findall(r"\\b[A-Z][A-Z0-9]{1,7}-\\d{3}\\b", spec_text))
+        known_ids = set(re.findall(r"\b[A-Z][A-Z0-9]{1,7}-\d{3}\b", spec_text))
         referenced = {
             reference
             for allocation in self.allocations
