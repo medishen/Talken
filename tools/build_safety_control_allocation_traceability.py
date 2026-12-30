@@ -178,7 +178,7 @@ def validate_register(
 
 def render_csv(register: dict[str, Any]) -> str:
     stream = StringIO(newline="")
-    writer = csv.DictWriter(stream, fieldnames=FIELDNAMES, lineterminator="\\n")
+    writer = csv.DictWriter(stream, fieldnames=FIELDNAMES, lineterminator="\n")
     writer.writeheader()
     for allocation in register["allocations"]:
         writer.writerow({field: cell(allocation.get(field, "")) for field in FIELDNAMES})
