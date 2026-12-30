@@ -398,3 +398,14 @@ Owner-data reset, factory reset, OS recovery, bootloader unlock, ownership trans
 Secure erase claims MUST be bounded by evidence for the chosen storage, filesystem, encryption and key-provider design. Software MUST NOT claim that file/partition overwrites sanitize every physical flash cell without supporting device-specific evidence. Service mode MUST NOT grant technicians implicit access to owner data.
 
 See [24 — Device Setup, Provisioning and Lifecycle](24-device-setup-provisioning-and-lifecycle.md), [19 — Trusted Hardware and Key Management](19-trusted-hardware-and-key-management-architecture.md), ADR-0021 (PROPOSED), and Issues #30, #31, #34 and #39.
+
+
+## 22. Build and release supply-chain security (Stage 25)
+
+The build/release pipeline is part of TALKEN's trusted computing and software supply chain. It MUST pin and record source/layer/toolchain inputs, validate external source checksums, isolate untrusted builds, generate SBOM/license/vulnerability evidence, and preserve verifiable build provenance.
+
+Untrusted pull-request code and ordinary CI workers MUST NOT access production signing keys, factory credentials, device identity provisioning or production release environments. Workflow permissions must be least-privilege; third-party Actions/workflows and build environments must be immutably pinned or locked. Build workers and caches must be isolated across trust domains.
+
+Production signing MUST be separated from compilation and testing. Device update bundles must be signed under the production trust policy and independently verified before publication. SBOM, provenance attestation, reproducibility comparison and RAUC signature are different controls and MUST NOT be treated as interchangeable.
+
+See [25 — Build System, CI/CD, Reproducible Builds and Release Engineering](25-build-system-ci-cd-reproducible-builds-and-release-engineering.md), ADR-0022 (PROPOSED), and Issues #32, #34, #139..#142.
