@@ -31,9 +31,9 @@ The documentation baseline is therefore a **candidate architecture baseline for 
 
 The internal cross-spec review and its findings are recorded in [33 — Architecture Integration and Consistency Review](33-architecture-integration-and-consistency-review.md), Section 9.5.
 
-- The relative Markdown-link check across SPEC/00–34 and both primary indexes found no broken links in the checked set.
+- The relative Markdown-link check across SPEC/00–34, ADR-0001–0031 and both primary indexes found no broken links in the checked set.
 - ADR-0001–ADR-0031 files are present and their status labels match the decision index; PROPOSED ADRs remain non-binding.
-- Duplicate normative definitions were removed: PWR-018..PWR-032 now have SPEC/06 as their sole canonical definition, and the repeated HW-001..HW-004 / HW-010..HW-013 entries in SPEC/04's summary were converted to a non-normative coverage map.
+- Duplicate normative definitions were removed: PWR-018..PWR-032 now have SPEC/06 as their sole canonical definition, and the repeated HW-001..HW-004 / HW-010..HW-013 entries in SPEC/04's summary were converted to a non-normative coverage map. A machine-assisted scan of normative bullet/table requirement definitions across SPEC/00–34 found no remaining repeated identifier.
 - **G0 is NOT PASSED (BLOCKED).** ADR-0031 remains PROPOSED and Issue #164 is open, so the prototype tiers and gate charter have not received explicit approval. Issue #165 is also open: the open-decision register identifies accountable roles, but actual maintainers have not been assigned in GitHub.
 - Issue #163 remains open for a deterministic local validator and CI integration. The manual checks in the audit are evidence for this review only, not a substitute for ongoing automated checks.
 - **P0 has not started.** The inspected repository contains no pinned Yocto manifest, TALKEN product build layer/scripts, bootable QEMU image, or P0 execution evidence. Track implementation under Issue #166.
