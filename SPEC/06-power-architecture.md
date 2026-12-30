@@ -285,7 +285,7 @@ Power regressions SHOULD be detectable in automated or repeatable hardware-in-th
 - **PWR-037:** Concurrent-radio energy and peak-current workloads MUST be included in system power budgeting and battery-life validation.
 - **PWR-038:** Unused audio codec, amplifier, clock, and signal paths MUST be power-gated through supported DAPM/runtime-PM mechanisms.
 - **PWR-039:** Audio idle streams, graph wakeups, and background processing MUST be minimized and measured.
-- **PWR-040:** Active telephony and emergency-call audio MUST be preserved against noncritical media power-saving policies, subject to hardware safety and thermal protection.
+- **PWR-040:** Active telephony and emergency-call audio MUST be preserved against noncritical media power-saving policies, subject to hardware safety and thermal protection.\n- **PWR-041:** Camera sensors, receiver, ISP, actuators, flash, and encoders MUST use supported runtime power-management mechanisms and MUST be inactive when no authorized session requires them.\n- **PWR-042:** Camera capture MUST acquire and release performance/power constraints according to active workload; continuous idle camera/ISP operation MUST NOT be used without a documented requirement.\n- **PWR-043:** Sustained camera workloads MUST be included in thermal and energy validation, and thermal safety MUST override image-quality and frame-rate preferences.
 
 ## 16. Open decisions and required validation
 
