@@ -280,8 +280,8 @@ def build_outputs() -> tuple[list[dict[str, str]], dict[str, object]]:
         "counts": {
             "cross_system_scenarios": len(rows),
             "linked_parent_hazard_ids": len({p for h in SCENARIOS for p in h["parents"]}),
-            "requirements_with_unassessed_severity": len(rows),
-            "requirements_with_unassessed_likelihood": len(rows),
+            "scenarios_with_unassessed_severity": len(rows),
+            "scenarios_with_unassessed_likelihood": len(rows),
         },
         "phase_counts": phase_counts,
         "hazards": hazards,
