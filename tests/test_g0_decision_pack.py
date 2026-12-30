@@ -100,7 +100,7 @@ class G0DecisionPackTests(unittest.TestCase):
         record = self.pack["approval_record"]
         for value in record.values():
             self.assertIsNone(value)
-        self.assertIn("does not approve ADR-0031", self.doc)
+        self.assertIn("this pack is not an approval", self.doc.lower())
         self.assertIn("G0 is still **BLOCKED**", self.doc)
         self.assertIn("#164", self.doc)
         self.assertIn("#165", self.doc)
