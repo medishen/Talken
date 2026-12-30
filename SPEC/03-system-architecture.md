@@ -149,3 +149,10 @@ The architecture can be promoted to an implementation baseline when:
 - Power and memory budgets are allocated.
 - Security, update, and recovery architecture are demonstrated on hardware.
 - Prototype and validation plans cover critical assumptions.
+
+
+## Architecture completion and prototype integration
+
+The cross-domain architecture ownership map, invariants, dependency sequence and review checklist are maintained in [33 — Architecture Integration and Consistency Review](33-architecture-integration-and-consistency-review.md), ADR-0030 (PROPOSED). System reliability and degraded recovery are defined in [28 — System Reliability](28-system-reliability-fault-tolerance-and-recovery-engineering.md); workload-based resource planning in [29 — Performance and Resource Budgets](29-performance-responsiveness-and-resource-budget-architecture.md); persistence and transaction guarantees in [30 — Storage and Data Integrity](30-storage-persistence-and-data-integrity-architecture.md).
+
+Hardware selection must follow [31 — Hardware/Software Platform Integration Readiness](31-hardware-software-platform-integration-readiness.md) and its evidence gates. Safety and market applicability are governed by [32 — Product Safety and Regulatory Readiness](32-product-safety-regulatory-and-compliance-readiness.md). The path from documentation to prototype is defined in [34 — Prototype Readiness](34-prototype-readiness-and-architecture-baseline.md). These documents do not select hardware or assert physical validation.
