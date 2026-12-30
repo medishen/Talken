@@ -133,7 +133,7 @@ The system MUST record wake reasons where the platform exposes them. Wakeup lock
 
 ## 7. Modem and connectivity power boundary
 
-The cellular modem is treated as an independently managed power domain whenever the selected hardware supports that partition.
+The cellular modem is treated as an independently managed power domain whenever the selected hardware supports that partition. Radio power states, concurrent-radio energy, scan policy, and radio wake sources are specified in [15 — Connectivity, Radio and RF Architecture](15-connectivity-radio-and-rf-architecture.md).
 
 The design must support the required cellular registration and incoming-event behavior while the application processor is asleep. The modem must signal the host for calls, messages, network events, and other explicitly supported functions.
 
