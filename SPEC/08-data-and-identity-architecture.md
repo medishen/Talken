@@ -344,3 +344,12 @@ The detailed key classes, hardware trust boundaries, Key Broker, provider abstra
 - **IDN-028:** Applications MUST NOT receive raw owner-data keys or unrestricted cryptographic key handles.
 - **IDN-029:** Credential reset without proof of access to existing data keys MUST NOT silently preserve or decrypt prior owner data.
 - **IDN-030:** Ownership transfer and factory reset MUST invalidate owner-specific key material and grants while preserving immutable device trust anchors.
+
+
+## 16. Privacy access history and event data
+
+The Privacy Dashboard and security-event architecture MUST preserve the existing DE/CE boundary. BFU-visible records are limited to a documented DE allowlist and must not expose personal app names, message/contact details, precise locations or sensitive resource history by default. AFU access history may be available to the owner under authenticated policy.
+
+Privacy access history, security events, diagnostics and analytics are distinct data classes with separate access controls, retention and deletion behavior. Event records MUST exclude resource payloads, clipboard contents, media/audio, message content, credentials and precise location samples. Storage MUST be bounded and protected from ordinary applications.
+
+See [21 — Privacy Controls, Permissions and Security Transparency](21-privacy-controls-permissions-and-security-transparency.md). Event schema, retention duration, quotas and narrowly scoped deletion exceptions remain OPEN.
