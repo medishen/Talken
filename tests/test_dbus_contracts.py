@@ -864,7 +864,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         )
         self.assertIn("new service_instance_id", model["restart_policy"]["incarnation"])
         self.assertIn("meaningful progress", model["watchdog_policy"]["principle"])
-        self.assertIn("not an authorization token", model["health_contract"]["authority"])
+        self.assertIn("not an authorization grant", model["health_contract"]["authority"])
         self.assertEqual(len(model["runtime_scenarios"]), 14)
         self.assertTrue(all(item.startswith(f"TC-LIFE-{index:03d}:") for index, item in enumerate(model["runtime_scenarios"], 1)))
         doc = (INTERFACE_DIR / "service-lifecycle-readiness-contract.md").read_text(encoding="utf-8")
