@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<!-- PROPOSED private interface; see internal-session-auth-wire-contract.md -->
+<node name="/org/talken/Session1/InternalBinding">
+  <interface name="org.talken.Session1.InternalBinding">
+    <!-- Only Identity &amp; Profile Service may call this method. The sender is copied from the original incoming message header. -->
+    <method name="ResolveInvocation">
+      <arg name="sender_unique_name" type="s" direction="in"/>
+      <arg name="bus_instance_id" type="s" direction="in"/>
+      <arg name="deadline_monotonic_usec" type="t" direction="in"/>
+      <arg name="binding_result" type="s" direction="out"/>
+      <arg name="principal_class" type="s" direction="out"/>
+      <arg name="session_lifecycle" type="s" direction="out"/>
+      <arg name="session_reference" type="s" direction="out"/>
+      <arg name="binding_generation" type="t" direction="out"/>
+      <arg name="session_manager_instance_id" type="s" direction="out"/>
+      <arg name="observed_bus_instance_id" type="s" direction="out"/>
+    </method>
+    <!-- Only Authentication Service may call this method. -->
+    <method name="ValidateBinding">
+      <arg name="session_reference" type="s" direction="in"/>
+      <arg name="sender_unique_name" type="s" direction="in"/>
+      <arg name="expected_bus_instance_id" type="s" direction="in"/>
+      <arg name="expected_session_manager_instance_id" type="s" direction="in"/>
+      <arg name="expected_binding_generation" type="t" direction="in"/>
+      <arg name="deadline_monotonic_usec" type="t" direction="in"/>
+      <arg name="validation_result" type="s" direction="out"/>
+      <arg name="principal_class" type="s" direction="out"/>
+      <arg name="session_lifecycle" type="s" direction="out"/>
+      <arg name="current_bus_instance_id" type="s" direction="out"/>
+      <arg name="current_session_manager_instance_id" type="s" direction="out"/>
+      <arg name="current_binding_generation" type="t" direction="out"/>
+    </method>
+  </interface>
+</node>
