@@ -188,13 +188,14 @@ def build_outputs() -> tuple[list[dict[str, str]], dict[str, object]]:
             "no_implementation_or_runtime_verification_claimed": True,
         },
         "mapping_policy": [
-            "Only explicit exact requirement IDs or same-namespace ranges in a control requirements field are used.",
+            "Only explicit exact requirement IDs or same-namespace ranges declared in a control requirements field are used.",
             "Keyword similarity is never used to fabricate a threat or control mapping.",
-            "No explicit matrix reference does not prove absence of a relevant control or threat.",
+            "An unmapped row means no explicit matrix requirement reference exists; it does not prove no relevant control or threat exists.",
             "An explicit mapping is logical allocation only, not implementation, enforcement, verification, approval or risk acceptance.",
         ],
         "review_limits": [
-            "H1_REVIEW_FIRST is keyword-based triage, not an approved safety/security risk classification.",
+            "H1_REVIEW_FIRST is heuristic triage based on requirement ID/text/source section, not an approved safety/security risk classification.",
+            "The classifier excludes domain labels and separates safety, security, data, connectivity and power/performance signal groups.",
             "Domain-owner and QA review remain outstanding for every row.",
             "G0 remains BLOCKED, ADR-0031 remains PROPOSED and P0 remains NOT_STARTED.",
             "No product build, runtime execution, hardware test or qualification is authorized by this artifact.",
