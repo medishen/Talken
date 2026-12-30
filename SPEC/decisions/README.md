@@ -28,7 +28,7 @@ An ADR records not only the selected option, but also the context, constraints, 
 - [ADR-0020 — Internationalization and Localization Baseline](ADR-0020-internationalization-localization.md) — PROPOSED
 - [ADR-0021 — Device Setup, Provisioning and Lifecycle](ADR-0021-device-setup-provisioning-and-lifecycle.md) — PROPOSED
 - [ADR-0022 — Build System, CI/CD and Release Engineering](ADR-0022-build-and-release-engineering.md) — PROPOSED
-- [ADR-0023 — Testing Strategy, QA and Verification Engineering](ADR-0023-testing-qa-and-verification-engineering.md) — PROPOSED
+- [ADR-0023 — Testing Strategy, QA and Verification Engineering](ADR-0023-testing-qa-and-verification-engineering.md) — PROPOSED\n- [ADR-0024 — Observability, Diagnostics, Logging and Crash Reporting](ADR-0024-observability-diagnostics-logging-and-crash-reporting.md) — PROPOSED
 
 ## When to create an ADR
 
