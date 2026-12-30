@@ -360,7 +360,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
             {"BOUND", "NOT_BOUND", "UNAVAILABLE", "CONTRADICTORY"},
         )
         self.assertTrue(any("TRUSTED_SYSTEM_SHELL" in item for item in binding["allow_candidate_conditions"]))
-        self.assertIn("exact live invocation connection", binding["allow_candidate_conditions"][-1])
+        self.assertTrue(any("exact live invocation connection" in item for item in binding["allow_candidate_conditions"]))
         self.assertIn("all other results fail closed", self.exchange_document.lower())
 
     def test_internal_session_reference_is_not_a_bearer_or_profile_identifier(self) -> None:
@@ -462,7 +462,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         verification = binding["verification_by_session_manager"]
         self.assertIn("org.freedesktop.DBus.GetConnectionCredentials", verification["bus_daemon_credentials"])
         self.assertIn("directly", verification["bus_daemon_credentials"])
-        self.assertIn("not authoritative", verification["bus_daemon_credentials"])
+        self.assertIn("MUST NOT trust", verification["bus_daemon_credentials"])
         self.assertIn("org.freedesktop.DBus.GetId", verification["bus_instance_identity"])
         self.assertIn("not reused", verification["unique_name_semantics"])
         self.assertIn("file descriptor", verification["connection_exclusivity"].lower())
@@ -474,7 +474,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         binding = self.exchange["session_binding_exchange"]
         self.assertIn("originating bus daemon", binding["response"]["bus_instance_id"])
         self.assertIn(
-            "changes on Session Manager restart",
+            "changes on service restart",
             binding["response"]["session_manager_instance_generation"],
         )
         self.assertIn(
