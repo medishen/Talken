@@ -374,6 +374,7 @@ A package signature is a statement about package origin/integrity under a config
 - **APP-022:** Each published application SHOULD include manifest, dependency, and vulnerability evidence.
 - **APP-023:** Application microphone capture MUST be permission-mediated, attributable to the requesting application, revocable, and accompanied by a system-owned capture indicator.
 - **APP-024:** Applications MUST access camera capture through the authenticated TALKEN camera portal/API; direct raw camera, media-controller, ISP, and vendor device access MUST NOT be granted.
+- **APP-025:** Applications MUST access location and sensor capabilities through authenticated TALKEN portal APIs with explicit precision, sampling-rate, duration, foreground/background, and revocation policy; raw kernel/provider interfaces MUST NOT be granted.
 
 ## 13. Open decisions and required validation
 
