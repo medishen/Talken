@@ -161,6 +161,7 @@ Lock completion and in-flight owner-data operations MUST have a defined serializ
 Identity & Profile Service MUST NOT verify credentials or release keys. Authentication Service owns credential and lock-state decisions; Key Broker controls key activation; Session Manager owns interactive session lifecycle. Screen lock may leave separately approved AFU background access intact, but it MUST block interactive Settings methods.
 
 The detailed caller-binding, failure, restart and lock-barrier contract is maintained in [interfaces/dbus/identity-profile-authorization.md](../interfaces/dbus/identity-profile-authorization.md). Its runtime enforcement and implementation remain open under Issues #35, #41, #49 and #54.
+The cross-service state-exchange semantics are maintained in [interfaces/dbus/identity-session-auth-exchange.md](../interfaces/dbus/identity-session-auth-exchange.md) and its machine-readable companion. Session Manager remains authoritative for live shell-session binding/lifecycle; Authentication Service remains authoritative for credential and BFU/AFU/interactive authorization state; Identity & Profile Service makes the final access decision. The private wire protocol and lock-barrier coordinator remain OPEN and are not implemented.
 
 ### 5.6 Recovery
 
