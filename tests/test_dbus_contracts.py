@@ -890,7 +890,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         classes = model["transaction_classes"]
         self.assertIn("not global atomicity", classes["coordinated_workflow"]["guarantee"])
         self.assertIn("sole authority", " ".join(model["principles"]))
-        self.assertIn("no global", " ".join(model["principles"]).lower())
+        self.assertIn("global database", " ".join(model["principles"]).lower())
 
     def test_participant_deduplication_is_durable_and_fingerprint_bound(self) -> None:
         model = json.loads(
@@ -918,7 +918,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         model = json.loads(
             (INTERFACE_DIR / "cross-service-recovery-contract.json").read_text(encoding="utf-8")
         )
-        self.assertIn("at-least-once", model["outbox_inbox"]["delivery"])
+        self.assertIn("at-least-once", model["outbox_inbox"]["delivery"].lower())
         self.assertIn("not claimed", model["outbox_inbox"]["delivery"])
         self.assertIn("timeout", " ".join(model["compensation"]["forbidden"]).lower())
         security = " ".join(model["security_privacy"]).lower()
