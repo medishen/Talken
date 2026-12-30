@@ -435,27 +435,23 @@ The prototype hardware SHOULD expose sufficient test access to diagnose:
 
 Production hardware MUST define how debug access is secured, restricted, or disabled. Test pads and factory interfaces must not create an avoidable security vulnerability.
 
-## 17. Hardware requirements summary
+## 17. Hardware requirements coverage summary
 
-| ID | Requirement | Verification direction |
+The normative requirement definitions are located in the subsystem sections above or in the linked domain specifications. This table is a non-normative coverage map only; it intentionally does not redefine or repeat individual requirement identifiers.
+
+| Coverage area | Requirement summary | Verification direction |
 |---|---|---|
-| HW-001 | Memory capacity derived from software workload | Resource analysis and workload tests |
-| HW-002 | Storage supports update/recovery and integrity strategy | Fault injection and recovery tests |
-| HW-003 | Memory supports required low-power states | Datasheet review and current measurement |
-| HW-004 | Storage corruption/failure considered | Fault injection |
-| HW-010 | Display and touch have distinct interfaces | Architecture/interface review |
-| HW-011 | Display supports controlled low-power operation | Rail and state measurement |
-| HW-012 | Touch supports interrupt-based wake where feasible | Wakeup test |
-| HW-013 | Display power measured at representative workloads | Power characterization |
-| HW-020–025 | Cellular, RF, SIM, modem power and recovery constraints defined | Modem integration and RF validation |
-| HW-030–033 | Audio use cases, acoustics, routing and power defined | Audio measurements and user tests |
-| HW-040–042 | Sensors have use cases and privacy/power treatment | Requirements and power tests |
-| HW-050–056 | Core power rails, battery/charging safety and measurement defined | Power integrity and safety tests |
-| HW-113–121 | Battery pack, protection, power-path, gauge, thermal sensing, wired input and traceability | Supplier, hardware, safety, interoperability and service validation |
-| HW-122–131 | Cellular modem, RF front-end, antenna, Wi-Fi, Bluetooth, GNSS, NFC, SIM/eSIM and coexistence hardware where selected | Regional/operator, driver, RF, OTA, coexistence and certification validation |
-| HW-060–063 | Initial mechanical, RF, thermal and repair constraints | Mechanical, RF, thermal validation |
-| HW-087–112 | Detailed packaging, battery, RF, thermal, enclosure, serviceability and manufacturing requirements | CAD, prototype, regulatory, repair, environmental, and production validation |
-| HW-070–086 | Display presentation, touch, input routing, physical controls, haptics, and failure behavior defined | Driver/compositor integration, physical usability, power, and fault-injection tests |
+| Memory and persistent storage | Capacity, integrity, recovery compatibility, and low-power behavior derived from software workloads | Resource analysis, workload tests, fault injection, and recovery tests |
+| Display and touch | Independent functional interfaces, controllable low-power behavior, interrupt-based wake where feasible, and measured display energy | Architecture/interface review, rail/state measurement, wakeup test, and power characterization |
+| Cellular modem and RF (HW-020–025) | Cellular, RF, SIM, modem power and recovery constraints | Modem integration and RF validation |
+| Audio (HW-030–033) | Audio use cases, acoustics, routing and power | Audio measurements and user tests |
+| Sensors (HW-040–042) | Sensor use cases, privacy and power treatment | Requirements and power tests |
+| Power (HW-050–056) | Core power rails, battery/charging safety and measurement | Power integrity and safety tests |
+| Battery and charging (HW-113–121) | Battery pack, protection, power-path, gauge, thermal sensing, wired input and traceability | Supplier, hardware, safety, interoperability and service validation |
+| Radio and RF (HW-122–131) | Cellular modem, RF front-end, antenna, Wi-Fi, Bluetooth, GNSS, NFC, SIM/eSIM and coexistence hardware where selected | Regional/operator, driver, RF, OTA, coexistence and certification validation |
+| Mechanical (HW-060–063) | Initial mechanical, RF, thermal and repair constraints | Mechanical, RF, thermal validation |
+| Mechanical and industrial design (HW-087–112) | Detailed packaging, battery, RF, thermal, enclosure, serviceability and manufacturing requirements | CAD, prototype, regulatory, repair, environmental, and production validation |
+| Display and input (HW-070–086) | Display presentation, touch, input routing, physical controls, haptics, and failure behavior | Driver/compositor integration, physical usability, power, and fault-injection tests |
 
 ## 18. Open hardware decisions
 
