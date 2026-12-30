@@ -1,0 +1,227 @@
+{
+  "schema_version": 1,
+  "decision_status": "PROPOSED",
+  "title": "TALKEN critical service process isolation and lifecycle model",
+  "evidence_boundary": {
+    "level": "architecture-design-and-static-contract-only",
+    "implementation_present": false,
+    "systemd_units_present": false,
+    "selinux_policy_present": false,
+    "runtime_tests": "planned-not-executed",
+    "g0": "BLOCKED",
+    "adr_0031": "PROPOSED",
+    "p0": "NOT_STARTED"
+  },
+  "principles": [
+    "Logical service boundaries do not automatically imply one process per feature.",
+    "A process boundary is required when it materially separates trust, privilege, sensitive data ownership, failure or restart lifecycle.",
+    "Identity & Profile, Session Manager and Authentication are separate process and security principals in the proposed baseline because their mutual caller restrictions and independent authority would be undermined by process co-location.",
+    "The trusted system shell is a separate unprivileged interactive process from the three privileged system services.",
+    "Other low-risk logical services may share a process only after an explicit trust, lifecycle, failure and resource review.",
+    "No process receives direct access to another service's authoritative database or private persistent state."
+  ],
+  "processes": [
+    {
+      "id": "identity-profile",
+      "logical_services": [
+        "Identity & Profile Service"
+      ],
+      "process_boundary": "DEDICATED_PROCESS_REQUIRED",
+      "trust": "privileged owner-profile data authority",
+      "unix_user": "OPEN",
+      "unix_group": "OPEN",
+      "selinux_domain": "OPEN",
+      "systemd_unit": "talken-identity-profile.service (proposed name only)",
+      "owns": [
+        "owner-profile metadata",
+        "profile-scoped preference records",
+        "Identity1.ProfilePreferences API",
+        "Identity1.InternalSessionControl API"
+      ],
+      "may_call": [
+        "Session1.InternalBinding.ResolveInvocation",
+        "Authentication1.InternalOwnerSession.EvaluateInteractiveState"
+      ],
+      "must_not": [
+        "verify credentials",
+        "release encryption keys",
+        "own interactive session lifecycle",
+        "share profile database with another process"
+      ],
+      "restart_effect": "invalidate profile operation admission and all process-incarnation-scoped drain acknowledgements; fail closed until service and storage readiness recover"
+    },
+    {
+      "id": "session-manager",
+      "logical_services": [
+        "Session Manager"
+      ],
+      "process_boundary": "DEDICATED_PROCESS_REQUIRED",
+      "trust": "privileged interactive-session authority",
+      "unix_user": "OPEN",
+      "unix_group": "OPEN",
+      "selinux_domain": "OPEN",
+      "systemd_unit": "talken-session-manager.service (proposed name only)",
+      "owns": [
+        "interactive session lifecycle",
+        "live D-Bus sender to shell-session binding",
+        "Session1.InternalBinding API"
+      ],
+      "may_call": [
+        "Authentication1.InternalOwnerSession.BeginInteractiveLock",
+        "Authentication1.InternalOwnerSession.CompleteInteractiveLock",
+        "Identity1.InternalSessionControl.DrainInteractiveProfileOperations"
+      ],
+      "must_not": [
+        "read or mutate profile preference storage",
+        "verify credentials",
+        "release encryption keys",
+        "accept caller-provided identity claims"
+      ],
+      "restart_effect": "invalidate all session bindings and references; profile access remains denied until new live bindings are established"
+    },
+    {
+      "id": "authentication",
+      "logical_services": [
+        "Authentication Service"
+      ],
+      "process_boundary": "DEDICATED_PROCESS_REQUIRED",
+      "trust": "privileged credential and interactive authorization authority",
+      "unix_user": "OPEN",
+      "unix_group": "OPEN",
+      "selinux_domain": "OPEN",
+      "systemd_unit": "talken-authentication.service (proposed name only)",
+      "owns": [
+        "credential verification outcomes",
+        "BFU/AFU state",
+        "interactive LOCKING/LOCKED/UNLOCKED state",
+        "Authentication1.InternalOwnerSession API"
+      ],
+      "may_call": [
+        "Session1.InternalBinding.ValidateBinding"
+      ],
+      "must_not": [
+        "own profile preferences",
+        "own session lifecycle",
+        "release keys directly when Key Broker is authority",
+        "accept unverified session references"
+      ],
+      "restart_effect": "invalidate prior authentication instance IDs and state snapshots; profile methods fail closed until a fresh state is obtained"
+    },
+    {
+      "id": "trusted-shell",
+      "logical_services": [
+        "System Shell interactive client"
+      ],
+      "process_boundary": "SEPARATE_FROM_PRIVILEGED_SERVICES",
+      "trust": "trusted interactive UI client; not a policy authority",
+      "unix_user": "OPEN",
+      "unix_group": "OPEN",
+      "selinux_domain": "OPEN",
+      "systemd_unit": "talken-shell.service (proposed name only; session lifecycle may use a user unit)",
+      "owns": [
+        "interactive UI presentation",
+        "settings client state only"
+      ],
+      "may_call": [
+        "Identity1.ProfilePreferences.GetPreference",
+        "Identity1.ProfilePreferences.SetPreference",
+        "Identity1.ProfilePreferences.ResetPreference"
+      ],
+      "must_not": [
+        "access owner-profile storage directly",
+        "call private Session/Auth interfaces",
+        "decide owner authentication or lock state",
+        "hold service credentials or keys"
+      ],
+      "restart_effect": "client reconnects and re-reads authoritative state; service-side session authorization is re-evaluated"
+    }
+  ],
+  "startup_and_dependencies": {
+    "baseline": "All four processes depend on the selected system D-Bus broker being available; exact unit ordering and activation are platform decisions.",
+    "peer_dependencies": "Do not create hard systemd Requires/After cycles among Identity, Session Manager and Authentication. They start independently after the bus and expose explicit readiness; each operation checks peer readiness and fails closed.",
+    "readiness": "Process existence or systemd active state is not readiness. Each service must expose or internally enforce readiness for its required dependencies and storage.",
+    "shell": "The shell may start only when the session/compositor environment is available; profile APIs remain denied until Session Manager and Authentication report a valid active unlocked owner session.",
+    "activation": "Whether services are eagerly started or D-Bus/systemd activated remains OPEN; lock-critical and security authority availability must be proven before choosing lazy activation."
+  },
+  "restart_and_failure": [
+    {
+      "event": "Identity & Profile Service restart",
+      "required_behavior": "close admission; terminate or prove termination of all commit/disclosure workers; invalidate old DRAINED acknowledgements; Session Manager rechecks current bus owner and drains the new process incarnation before lock completion."
+    },
+    {
+      "event": "Session Manager restart",
+      "required_behavior": "invalidate all old session references and binding generations; no old reference is accepted after the new instance starts."
+    },
+    {
+      "event": "Authentication Service restart",
+      "required_behavior": "invalidate old authentication service instance ID and state generations; profile access denied until a fresh state is evaluated."
+    },
+    {
+      "event": "Trusted shell restart",
+      "required_behavior": "old D-Bus sender disappears; new process must establish a new session binding; no inherited authorization cache."
+    },
+    {
+      "event": "System bus restart",
+      "required_behavior": "all sender identities, unique names and in-flight authorization state are invalid; services reconnect and rebuild state; deny while recovering."
+    },
+    {
+      "event": "Peer timeout or unavailable dependency",
+      "required_behavior": "bounded timeout, typed unavailable error, no optimistic fallback or stale authorization; caller may retry only with a fresh decision."
+    }
+  ],
+  "systemd_hardening_baseline": {
+    "status": "PROPOSED_REVIEW_CHECKLIST_NOT_UNIT_FILES",
+    "required_review": [
+      "dedicated non-login service account per privileged process",
+      "NoNewPrivileges=yes unless a documented capability transition is required",
+      "CapabilityBoundingSet empty by default; add only reviewed capabilities",
+      "ProtectSystem=strict with narrowly declared writable paths",
+      "ProtectHome=yes where compatible",
+      "PrivateTmp=yes where compatible",
+      "RestrictSUIDSGID=yes",
+      "LockPersonality=yes where compatible",
+      "explicit ReadWritePaths for only service-owned state",
+      "explicit device access only for services that own hardware integration"
+    ],
+    "conditional_review": [
+      "MemoryDenyWriteExecute only after runtime/library compatibility review",
+      "SystemCallFilter only after tracing and integration tests",
+      "RestrictAddressFamilies only after verifying D-Bus, storage and required IPC paths",
+      "PrivateDevices only where hardware access is not required",
+      "DynamicUser only if persistent data ownership, SELinux labeling, update and recovery semantics are proven"
+    ],
+    "prohibited_shortcuts": [
+      "shared privileged Unix account for unrelated authorities",
+      "shared SELinux domain for services whose mutual caller identity is security-relevant",
+      "broad supplementary group as an IPC authorization substitute",
+      "direct cross-service database access",
+      "unbounded restart loops or readiness inferred from process existence"
+    ]
+  },
+  "resource_policy": {
+    "principle": "Do not create daemons for every feature; use process separation only for meaningful trust/lifecycle boundaries.",
+    "budgets": "Per-service memory, CPU, startup and idle-wakeup budgets remain OPEN until target image and representative workloads exist.",
+    "measurement": "Measure idle RSS/PSS, startup latency, wakeups, IPC rate, peak memory and restart recovery on the pinned target profile; do not infer budgets from desktop-host measurements."
+  },
+  "open_decisions": [
+    "Final service process map beyond the four security-critical principals.",
+    "Exact Unix accounts, UID/GID allocation and ownership of persistent directories.",
+    "Exact SELinux domains, object types, D-Bus name labels and reference-policy macros.",
+    "System-bus implementation, service activation model and exact systemd unit dependencies.",
+    "Whether trusted shell is one process or a small UI process group, and how its caller identity is authenticated.",
+    "Crash-dump, core-file, log redaction and secret-memory handling policy.",
+    "Per-service numeric CPU, memory, startup and idle power budgets."
+  ],
+  "runtime_scenarios": [
+    "TC-PROC-001: each privileged logical service runs under a distinct process identity and SELinux domain.",
+    "TC-PROC-002: one privileged service cannot read another service's persistent store.",
+    "TC-PROC-003: shell process cannot call private Session Manager or Authentication methods.",
+    "TC-PROC-004: restart of each authority invalidates old references, generations and authorization snapshots.",
+    "TC-PROC-005: system bus restart invalidates old unique sender names and all cached authorization.",
+    "TC-PROC-006: peer startup order permutations never open profile access before all required authorities are ready.",
+    "TC-PROC-007: peer crash during lock drain cannot allow lock completion using stale acknowledgement.",
+    "TC-PROC-008: hardening profile preserves required D-Bus and storage behavior while denying undeclared filesystem/device access.",
+    "TC-PROC-009: idle and active resource measurements are retained for the four process boundaries.",
+    "TC-PROC-010: restart storms are bounded and do not create stale or duplicate sessions."
+  ]
+}
