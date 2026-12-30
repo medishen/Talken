@@ -27,7 +27,7 @@ No single service can establish all three facts. The final authorization decisio
 | Key Broker / protected-storage boundary | Controlled key lifecycle and protected owner-data availability | Proof that a caller belongs to the shell session |
 | Identity & Profile Service | Final authorization enforcement for profile APIs, profile data, schema and transaction | Credential verification, session lifecycle, key release |
 
-The Session Manager's session state and the Authentication Service's authorization state are deliberately separate. For example, an active session paired with an Authentication Service state of LOCKED is denied; neither authority may override the other.
+The Session Manager's session state and the Authentication Service's authorization state are deliberately separate. **ACTIVE means that the shell session exists; it does not mean the interactive UI is unlocked.** An ACTIVE session may validly coexist with Authentication Service LOCKED after first unlock. That is a normal active-but-locked state: interactive profile methods are denied, while separately approved AFU background APIs apply their own policies. Neither authority may override the other.
 
 ## 3. Request and state-exchange sequence
 
@@ -104,7 +104,7 @@ Examples of contradictions and required results:
 
 | Observed state | Required result |
 |---|---|
-| Session Manager ACTIVE; Authentication Service LOCKED | Deny; contradictory interactive state |
+| Session Manager ACTIVE; Authentication Service LOCKED | Deny interactive profile methods; this is a valid active-but-locked state, not a contradiction |
 | Session Manager LOCKING; Authentication Service UNLOCKED | Deny; treat lock as pending and stop admission |
 | Session Manager ENDING; Authentication Service UNLOCKED | Deny; session lifecycle takes the interactive client out of service |
 | Authentication Service reports another binding generation | Discard snapshot and resolve again; fail closed if mismatch persists |
