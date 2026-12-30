@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - "SPEC/**"
+      - "interfaces/**"
+      - "interfaces/**"
       - "tools/**"
       - "tests/**"
       - ".github/workflows/spec-validation.yml"
