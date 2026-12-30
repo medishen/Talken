@@ -149,7 +149,7 @@ def build_outputs() -> tuple[list[dict[str, str]], dict[str, object]]:
         "schema_version": 1,
         "status": "PROPOSED_H1_REVIEW_CROSSWALK_NOT_VERIFICATION_EVIDENCE",
         "prepared_on": "2026-12-31",
-        "scope": "All H1_REVIEW_FIRST rows in the current priority queue. Mappings are generated only from explicit requirement references in the security control allocation matrix.",
+        "scope": "All H1_REVIEW_FIRST rows in the corrected requirement review priority queue. Mapping uses exact explicit requirement references in the security control allocation matrix only.",
         "source_files": [
             "tests/requirement-review-priority-queue.csv",
             "SPEC/security-control-allocation-and-verification-matrix.json",
