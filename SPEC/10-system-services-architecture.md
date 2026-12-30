@@ -468,3 +468,12 @@ It coordinates with:
 The coordinator SHOULD be hosted in an existing trusted process when its trust, lifecycle and failure boundaries align; a new daemon is not mandated. APIs MUST be typed, versioned, authorized, idempotent and queryable after client/service restart.
 
 See [24 — Device Setup, Provisioning and Lifecycle](24-device-setup-provisioning-and-lifecycle.md) and ADR-0021 (PROPOSED).
+
+
+## 20. Service contract, resilience and fault-injection testing (Stage 26)
+
+Every critical logical service contract must be validated for authorization, typed errors, bounds, timeout/cancellation, idempotency, duplicate requests, process restart, dependency loss and client resynchronization. Readiness must be tested as a service contract, not inferred from process existence.
+
+Fault-injection tests must confirm isolation: failure of an optional camera, media or sensor provider must not cascade into authentication, core telephony, recovery or unrelated services. Clients must not mistake stale cached properties for live authoritative state. Progress/operation handles must survive client disconnect and reconnect according to the API contract.
+
+Test procedures, execution metadata and release evidence follow [26 — Testing Strategy, Quality Assurance and Verification Engineering](26-testing-strategy-quality-assurance-and-verification-engineering.md). Issue #54 remains the canonical service readiness/restart/fault work item; ADR-0023 is PROPOSED.
