@@ -100,6 +100,7 @@ An incompatible API change MUST increment the major interface/service version. C
 D-Bus introspection XML is the canonical machine-readable API contract and MUST be stored with the service source and installed for development/runtime introspection.
 
 The initial Identity & Profile Service profile-preference interface is recorded in [`interfaces/dbus/org.talken.Identity1.ProfilePreferences.xml`](../interfaces/dbus/org.talken.Identity1.ProfilePreferences.xml), with its authorization, error, revision and persistence contract in [`interfaces/dbus/README.md`](../interfaces/dbus/README.md). These files define the first narrow profile-preference API slice only; they do not complete owner lifecycle, Authentication Service or Key Broker APIs tracked by Issue #35.
+Caller binding, Authentication Service/Session Manager coordination, fail-closed behavior and the screen-lock race/lock barrier are specified in [`identity-profile-authorization.md`](../interfaces/dbus/identity-profile-authorization.md). The contract defines behavior without prematurely selecting its internal IPC or process-coordination mechanism.
 
 ### 4.4 API design rules
 
