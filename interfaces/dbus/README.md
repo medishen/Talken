@@ -131,3 +131,7 @@ The proposed process boundary, ownership, readiness and restart model for Identi
 - [SPEC/30 — Storage and Persistence](../../SPEC/30-storage-persistence-and-data-integrity-architecture.md)
 - [SPEC/34 — Prototype Readiness](../../SPEC/34-prototype-readiness-and-architecture-baseline.md)
 - Issues: [#35](https://github.com/medishen/Talken/issues/35), [#41](https://github.com/medishen/Talken/issues/41), [#49](https://github.com/medishen/Talken/issues/49), [#54](https://github.com/medishen/Talken/issues/54), [#143](https://github.com/medishen/Talken/issues/143), [#166](https://github.com/medishen/Talken/issues/166)
+
+## Critical service lifecycle and readiness contract
+
+The proposed lifecycle contract in [service-lifecycle-readiness-contract.json](service-lifecycle-readiness-contract.json) and [service-lifecycle-readiness-contract.md](service-lifecycle-readiness-contract.md) defines readiness states, per-service prerequisites, dependency-loss behavior, monotonic deadlines, graceful shutdown, restart/backoff and watchdog principles. Numeric budgets and platform-specific unit settings remain OPEN pending target measurements. It preserves the private Session/Auth lock drain barrier. Static tests validate written consistency only; runtime scenarios TC-LIFE-001..014 are planned and not executed.
