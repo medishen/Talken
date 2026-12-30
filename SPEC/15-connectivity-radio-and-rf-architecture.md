@@ -316,6 +316,8 @@ The project MUST validate microphone uplink, speaker downlink, codec negotiation
 
 ## 10. GNSS and location provider architecture
 
+This section defines the radio/provider boundary. Product-level sensor inventory, normalized location/sensor APIs, sampling arbitration, privacy, fusion, and calibration are specified in [18 — Location and Sensor Architecture](18-location-and-sensor-architecture.md).
+
 ### 10.1 Provider boundary
 
 GNSS may be integrated into the cellular modem, combined Wi-Fi/Bluetooth/GNSS chip, or a dedicated receiver. The provider and transport remain OPEN.
