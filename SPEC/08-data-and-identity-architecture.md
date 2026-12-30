@@ -162,7 +162,7 @@ Identity & Profile Service MUST NOT verify credentials or release keys. Authenti
 
 The detailed caller-binding, failure, restart and lock-barrier contract is maintained in [interfaces/dbus/identity-profile-authorization.md](../interfaces/dbus/identity-profile-authorization.md). Its runtime enforcement and implementation remain open under Issues #35, #41, #49 and #54.
 
-### 5.5 Recovery
+### 5.6 Recovery
 
 There MUST NOT be a universal vendor or factory credential that bypasses owner authentication.
 
