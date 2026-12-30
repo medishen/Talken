@@ -696,5 +696,63 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         self.assertIn("invalidate previous acknowledgements", validation["restart_recovery"])
 
 
+    def test_least_privilege_policy_matrix_matches_all_canonical_methods(self) -> None:
+        matrix = json.loads(
+            (INTERFACE_DIR / "dbus-selinux-authorization-matrix.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(matrix["decision_status"], "PROPOSED")
+        self.assertFalse(matrix["evidence_boundary"]["runtime_enforcement_claimed"])
+        self.assertEqual(matrix["evidence_boundary"]["g0"], "BLOCKED")
+        self.assertEqual(matrix["evidence_boundary"]["adr_0031"], "PROPOSED")
+        self.assertEqual(matrix["evidence_boundary"]["p0"], "NOT_STARTED")
+        expected = {
+            "profile_preferences": {method.attrib["name"] for method in self.interface.findall("method")},
+            "session_binding": set(self.wire["interfaces"]["session_binding"]["methods"]),
+            "authentication_state": set(self.wire["interfaces"]["authentication_state"]["methods"]),
+            "identity_session_control": set(self.wire["interfaces"]["identity_session_control"]["methods"]),
+        }
+        for interface_id, methods in expected.items():
+            self.assertEqual(set(matrix["interfaces"][interface_id]["methods"]), methods)
+
+    def test_least_privilege_matrix_has_exact_method_caller_allowlists(self) -> None:
+        matrix = json.loads(
+            (INTERFACE_DIR / "dbus-selinux-authorization-matrix.json").read_text(encoding="utf-8")
+        )
+        expected = {
+            ("profile_preferences", "GetPreference"): ["trusted-shell"],
+            ("profile_preferences", "SetPreference"): ["trusted-shell"],
+            ("profile_preferences", "ResetPreference"): ["trusted-shell"],
+            ("session_binding", "ResolveInvocation"): ["identity-profile"],
+            ("session_binding", "ValidateBinding"): ["authentication"],
+            ("authentication_state", "EvaluateInteractiveState"): ["identity-profile"],
+            ("authentication_state", "BeginInteractiveLock"): ["session-manager"],
+            ("authentication_state", "CompleteInteractiveLock"): ["session-manager"],
+            ("identity_session_control", "DrainInteractiveProfileOperations"): ["session-manager"],
+        }
+        for (interface_id, method_name), callers in expected.items():
+            method = matrix["interfaces"][interface_id]["methods"][method_name]
+            self.assertEqual(method["allowed_callers"], callers)
+            self.assertTrue(method["dbus_rule"])
+            self.assertTrue(method["selinux_rule"])
+            self.assertTrue(method["service_check"])
+
+    def test_policy_design_keeps_platform_identities_open_and_runtime_unclaimed(self) -> None:
+        matrix = json.loads(
+            (INTERFACE_DIR / "dbus-selinux-authorization-matrix.json").read_text(encoding="utf-8")
+        )
+        for principal in matrix["principals"]:
+            self.assertEqual(principal["selinux_domain"], "OPEN")
+            self.assertEqual(principal["unix_identity"], "OPEN")
+        design = (INTERFACE_DIR / "dbus-selinux-policy-design.md").read_text(encoding="utf-8")
+        for phrase in (
+            "not an accepted ADR or installable policy",
+            "not a replacement for SELinux",
+            "NON-INSTALLABLE TEMPLATE",
+            "No concrete",
+            "Static XML/JSON tests only verify written consistency",
+        ):
+            self.assertIn(phrase.lower(), design.lower())
+
+
 if __name__ == "__main__":
     unittest.main()
