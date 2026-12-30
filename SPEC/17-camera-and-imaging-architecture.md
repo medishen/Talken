@@ -313,3 +313,10 @@ The architecture can progress to platform implementation when:
 - [TALKEN Audio and Acoustic Architecture](16-audio-and-acoustic-architecture.md)
 - [TALKEN Application Architecture](09-application-architecture.md)
 - [TALKEN System Services Architecture](10-system-services-architecture.md)
+
+
+## 18. Privacy Dashboard and indicator integration
+
+Camera Service remains authoritative for actual camera session state. It MUST expose attributable start/stop and failure/revocation state to the trusted system indicator/dashboard path. The indicator represents active capture, not a standing permission or merely an open camera handle. Service restart, app crash, stream teardown and revocation require reconciliation so the shell does not display stale inactive state.
+
+See [21 — Privacy Controls, Permissions and Security Transparency](21-privacy-controls-permissions-and-security-transparency.md), especially the source-of-truth and indicator semantics. This integration does not imply a hardware shutter or guarantee against a compromised kernel/firmware.
