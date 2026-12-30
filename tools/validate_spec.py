@@ -37,7 +37,7 @@ ADR_STATUS_RE = re.compile(
     re.MULTILINE | re.IGNORECASE,
 )
 GITHUB_ISSUE_URL_RE = re.compile(
-    r"https://github\\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)/issues/(\\d+)(?=$|[\\s/?#),.;])"
+    r"https://github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)/issues/(\d+)(?=$|[\s/?#),.;])"
 )
 LOCAL_LABEL_PREFIXES = {"G0", "OPN"}
 EXPECTED_SPEC_NUMBERS = tuple(range(35))
