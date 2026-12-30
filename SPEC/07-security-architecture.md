@@ -385,3 +385,16 @@ BFU/AFU behavior and the DE/CE boundary are unchanged. See [21 — Privacy Contr
 Stage 21 defines the owner-facing privacy layer over the existing security architecture. The Privacy Dashboard and shell are presentation/control clients, not enforcement authorities. Permission / Portal Broker remains authoritative for application grants; domain services remain authoritative for actual resource use. Privacy access history, security events, diagnostics and analytics MUST remain separated and metadata-minimized.
 
 BFU/AFU behavior and the DE/CE boundary are unchanged. See [21 — Privacy Controls, Permissions and Security Transparency](21-privacy-controls-permissions-and-security-transparency.md), ADR-0018 (PROPOSED), and requirements PRV-001..PRV-012, PER-001..PER-007, IND-001..IND-005, CLIP-001..CLIP-004 and SEV-001..SEV-005.
+
+
+## 21. Device setup, reset and ownership lifecycle (Stage 24)
+
+Device manufacturing provisioning and human owner enrollment MUST remain separate trust ceremonies. Production provisioning establishes unique device identity and authenticated trust state; it MUST NOT place release-signing secrets or universal factory credentials on target devices.
+
+First-run owner setup MUST verify boot integrity and provisioning state, remain usable offline, initialize the protected owner-data path through Authentication Service and Key Broker, and commit owner enrollment atomically. Interrupted setup and reset operations require idempotent, fail-safe recovery.
+
+Owner-data reset, factory reset, OS recovery, bootloader unlock, ownership transfer and retirement MUST be distinct operations with explicit authorization and data/key consequences. Following a committed reset, loss of power or process failure MUST NOT restore access to prior owner data. Recovery MUST authenticate installed artifacts and MUST NOT bypass BFU/AFU or provide a universal owner-data unlock path.
+
+Secure erase claims MUST be bounded by evidence for the chosen storage, filesystem, encryption and key-provider design. Software MUST NOT claim that file/partition overwrites sanitize every physical flash cell without supporting device-specific evidence. Service mode MUST NOT grant technicians implicit access to owner data.
+
+See [24 — Device Setup, Provisioning and Lifecycle](24-device-setup-provisioning-and-lifecycle.md), [19 — Trusted Hardware and Key Management](19-trusted-hardware-and-key-management-architecture.md), ADR-0021 (PROPOSED), and Issues #30, #31, #34 and #39.
