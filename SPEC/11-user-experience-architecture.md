@@ -437,3 +437,12 @@ The shell SHOULD expose a coherent Privacy Dashboard with current active use, re
 The UI must represent unavailable or uncertain source state honestly; it must not silently clear an indicator when its authoritative source disappears. Prompts and indicators must be accessible, localizable and understandable without relying on color alone. BFU surfaces remain redacted under the data/identity policy.
 
 The detailed behavior and requirements are defined in [21 — Privacy Controls, Permissions and Security Transparency](21-privacy-controls-permissions-and-security-transparency.md). Dashboard visual design, navigation and exact interaction details remain OPEN.
+
+
+## 17. Privacy Dashboard and system-owned indicators
+
+The shell SHOULD expose a coherent Privacy Dashboard with current active use, recent sensitive access, app/service attribution and direct permission review/revocation. It MUST distinguish an authorization grant from an active resource session. Camera and microphone indicators MUST be driven by authoritative service state and MUST remain system-owned above application surfaces. Location indicators SHOULD represent actual active provider/subscription state rather than a standing permission.
+
+The UI must represent unavailable or uncertain source state honestly; it must not silently clear an indicator when its authoritative source disappears. Prompts and indicators must be accessible, localizable and understandable without relying on color alone. BFU surfaces remain redacted under the data/identity policy.
+
+The detailed behavior and requirements are defined in [21 — Privacy Controls, Permissions and Security Transparency](21-privacy-controls-permissions-and-security-transparency.md). Dashboard visual design, navigation and exact interaction details remain OPEN.
