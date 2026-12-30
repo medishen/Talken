@@ -1,0 +1,1922 @@
+{
+  "schema_version": 1,
+  "decision_status": "PROPOSED",
+  "title": "TALKEN staged security implementation roadmap and dependency breakdown",
+  "parent_issue": 169,
+  "evidence_boundary": {
+    "planning_only": true,
+    "implementation_started": false,
+    "product_build_authorized": false,
+    "p0_started": false,
+    "g0": "BLOCKED",
+    "adr_0031": "PROPOSED",
+    "p0": "NOT_STARTED",
+    "formal_owners_assigned": false,
+    "security_control_execution_claimed": false,
+    "runtime_verification_claimed": false,
+    "target_hardware_validation_claimed": false
+  },
+  "execution_rules": [
+    "Before G0 passes, only documentation, architecture review, static consistency, issue preparation and dependency planning are permitted. Product Yocto builds, runnable images and P0 qualification must not start.",
+    "G0 requires explicit Product Owner approval/revision of ADR-0031 and the P0–P3/G0–G5 charter in #164, approved decision authority and named maintainer staffing or accepted UNSTAFFED dispositions in #165, and a recorded G0 decision.",
+    "P0 is host/emulator software evidence; it does not prove boot ROM/fuses, hardware keys, modem/RF, physical display/touch, audio acoustics, camera ISP, battery/PMIC safety, physical suspend or flash power-loss behavior.",
+    "P1 is candidate development-platform evidence tied to exact board/SoC/BSP/firmware; an experiment is not final production platform selection.",
+    "P2 is integrated engineering handset evidence; P3 is production-intent security and release qualification.",
+    "Primary control IDs allocate one package per control. Dependencies do not transfer control ownership.",
+    "Implementation, verification and approval states change only after retained evidence and formal review at the appropriate assurance level.",
+    "No individual owner is inferred; role labels remain unassigned until actual maintainers and authorities are recorded."
+  ],
+  "gate_model": [
+    {
+      "id": "G0",
+      "name": "Documentation baseline and charter approval",
+      "current_status": "BLOCKED",
+      "required": [
+        "ADR-0031/#164 approved or revised",
+        "Named decision authorities and maintainer disposition in #165",
+        "Formal G0 decision"
+      ],
+      "blocks": [
+        "Product build",
+        "P0 image execution",
+        "P0 qualification"
+      ]
+    },
+    {
+      "id": "P0",
+      "name": "Host/emulated software integration",
+      "current_status": "NOT_STARTED",
+      "required": [
+        "G0 passed",
+        "Locked development build",
+        "Host/QEMU harness",
+        "First service/shell/Settings workflow"
+      ],
+      "blocks": [
+        "Hardware security qualification claims"
+      ]
+    },
+    {
+      "id": "G1",
+      "name": "Experiment market/platform assumptions",
+      "current_status": "NOT_PASSED",
+      "required": [
+        "Declared experiment/market assumptions",
+        "Candidate platform evidence and experiment ADR",
+        "Safe fixture boundary"
+      ],
+      "blocks": [
+        "Candidate-board implementation"
+      ]
+    },
+    {
+      "id": "G2",
+      "name": "Reproducible candidate platform bring-up",
+      "current_status": "NOT_PASSED",
+      "required": [
+        "Exact board/firmware identity",
+        "Repeatable image build/boot",
+        "SBOM/provenance/recovery evidence"
+      ],
+      "blocks": [
+        "Target-board boot/key/debug/storage claims"
+      ]
+    },
+    {
+      "id": "G3",
+      "name": "Core phone software vertical slice",
+      "current_status": "NOT_PASSED",
+      "required": [
+        "Owner auth/session",
+        "Service/portal evidence",
+        "App sandbox",
+        "Persistent transaction/recovery evidence"
+      ],
+      "blocks": [
+        "Production-relevant owner/app/permission claims"
+      ]
+    },
+    {
+      "id": "G4",
+      "name": "Integrated engineering handset",
+      "current_status": "NOT_PASSED",
+      "required": [
+        "Integrated handset evidence",
+        "Physical subsystem/update/recovery tests",
+        "No unresolved critical safety/security/data-integrity failures"
+      ],
+      "blocks": [
+        "Integrated physical security/safety claims"
+      ]
+    },
+    {
+      "id": "G5",
+      "name": "Production-intent qualification and release",
+      "current_status": "NOT_PASSED",
+      "required": [
+        "Manufacturing/release process",
+        "Production signing/update",
+        "Independent review",
+        "Market-specific quality/regulatory evidence",
+        "Formal release decision"
+      ],
+      "blocks": [
+        "Production release/security claims"
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "id": "PH-00",
+      "name": "G0 preparation",
+      "window": "Before G0",
+      "permitted": [
+        "Documentation",
+        "Dependency/backlog preparation",
+        "Static tests",
+        "Architecture and approval review"
+      ],
+      "prohibited": [
+        "Product build",
+        "Runnable image",
+        "P0 implementation or qualification",
+        "Production credentials/signing"
+      ]
+    },
+    {
+      "id": "PH-01",
+      "name": "P0 host/emulated foundation",
+      "window": "After G0",
+      "permitted": [
+        "Locked development build",
+        "Host/contract tests",
+        "QEMU integration",
+        "Synthetic owner/session fixture",
+        "Development-only signing/update simulation"
+      ],
+      "prohibited": [
+        "Hardware-backed security claims",
+        "Production owner enrollment/key provisioning",
+        "Board-level or integrated handset claims"
+      ]
+    },
+    {
+      "id": "PH-02",
+      "name": "P1 candidate development platform",
+      "window": "After G1",
+      "permitted": [
+        "Candidate SoC/boot/key/modem/storage/driver work",
+        "Approved HIL and board tests"
+      ],
+      "prohibited": [
+        "Final platform selection without accepted ADR",
+        "Unapproved RF/emergency/battery fault work"
+      ]
+    },
+    {
+      "id": "PH-03",
+      "name": "P2 integrated engineering handset",
+      "window": "After platform and safety entry reviews",
+      "permitted": [
+        "Integrated boot/auth/privacy/radio/audio/media/storage/update/repair testing"
+      ],
+      "prohibited": [
+        "Market release/certification claims from engineering prototype alone"
+      ]
+    },
+    {
+      "id": "PH-04",
+      "name": "P3 production-intent qualification",
+      "window": "G5",
+      "permitted": [
+        "Production signing",
+        "Manufacturing provisioning",
+        "Independent security review",
+        "Release qualification"
+      ],
+      "prohibited": [
+        "Unreviewed exceptions or claims beyond retained evidence"
+      ]
+    }
+  ],
+  "work_packages": [
+    {
+      "id": "SEC-RM-WP-00",
+      "name": "G0 governance, authority and staffing",
+      "phase": "G0_PREPARATION",
+      "required_gate": "G0",
+      "issue_refs": [
+        164,
+        165,
+        166
+      ],
+      "depends_on": [],
+      "primary_control_ids": [],
+      "lead_role": "TALKEN Product Owner and Architecture Decision Authority (proposed roles; not staffed)",
+      "owner_assignment_state": "ROLE_DEFINED_UNASSIGNED",
+      "execution_mode": "G0_PREPARATION",
+      "purpose": "Resolve charter approval, decision authority and accountable maintainer ownership before P0 implementation.",
+      "entry_conditions": [
+        "Documentation and static planning may proceed; product build and P0 qualification are prohibited."
+      ],
+      "activities": [
+        "Obtain explicit approval/revision of ADR-0031 and P0–P3/G0–G5 charter in #164.",
+        "Name Product Owner, Architecture Decision Authority, security decision authority and gate authority.",
+        "Assign named maintainers to G0/P0-critical issues or record UNSTAFFED risk, impact and escalation authority.",
+        "Record formal G0 disposition."
+      ],
+      "deliverables": [
+        "Reviewed output 1: Obtain explicit approval/revision of ADR-0031 and P0–P3/G0–G5 charter in #164.",
+        "Reviewed output 2: Name Product Owner, Architecture Decision Authority, security decision authority and gate authority.",
+        "Reviewed output 3: Assign named maintainers to G0/P0-critical issues or record UNSTAFFED risk, impact and escalation authority.",
+        "Reviewed output 4: Record formal G0 disposition."
+      ],
+      "definition_of_done": [
+        "#164 contains an explicit decision, not inferred acceptance.",
+        "#165 records actual decision authorities and staffing/UNSTAFFED dispositions.",
+        "G0 is formally re-evaluated and decision recorded."
+      ],
+      "evidence_required": [
+        "ADR-0031 approval/revision record.",
+        "Named GitHub assignees or accepted UNSTAFFED risk records.",
+        "G0 checklist with reviewer and residual blockers."
+      ],
+      "non_goals": [
+        "No product build, runnable image or P0 execution before G0.",
+        "No hardware selection or individual appointment is implied."
+      ],
+      "risk_if_deferred": "All implementation remains blocked; unapproved authority would create uncontrolled risk acceptance.",
+      "test_case_ids": [],
+      "planning_state": "PLANNED",
+      "implementation_state": "NOT_STARTED",
+      "verification_state": "NOT_RUN",
+      "approval_state": "AWAITING_FORMAL_REVIEW"
+    },
+    {
+      "id": "SEC-RM-WP-01",
+      "name": "Locked build inputs, worker trust tiers and release provenance",
+      "phase": "P0_HOST_EMULATED_TO_P3_PRODUCTION",
+      "required_gate": "G0 then P0; production signing at G5",
+      "issue_refs": [
+        139,
+        140,
+        141,
+        142
+      ],
+      "depends_on": [
+        "SEC-RM-WP-00"
+      ],
+      "primary_control_ids": [
+        "SCA-SUPPLY-001"
+      ],
+      "lead_role": "Build/release engineering owner",
+      "owner_assignment_state": "ROLE_DEFINED_UNASSIGNED",
+      "execution_mode": "P0_HOST_EMULATED_TO_P3_PRODUCTION",
+      "purpose": "Create a repeatable, traceable build foundation while isolating untrusted CI, trusted builds and production signing.",
+      "entry_conditions": [
+        "G0 passed; development-only credentials and build roles assigned."
+      ],
+      "activities": [
+        "Pin Yocto/layers/recipes/toolchain/patches/external inputs to immutable revisions and digests.",
+        "Create minimal TALKEN development layer/image without selecting final SoC/BSP.",
+        "Separate PR, trusted build, artifact and signer trust domains.",
+        "Generate manifest, SBOM, license inventory, provenance and artifact digests.",
+        "Compare independent clean builds for defined outputs.",
+        "Design production signer/HSM/PKCS#11 authorization, rotation/revocation and immutable RAUC promotion."
+      ],
+      "deliverables": [
+        "Reviewed output 1: Pin Yocto/layers/recipes/toolchain/patches/external inputs to immutable revisions and digests.",
+        "Reviewed output 2: Create minimal TALKEN development layer/image without selecting final SoC/BSP.",
+        "Reviewed output 3: Separate PR, trusted build, artifact and signer trust domains.",
+        "Reviewed output 4: Generate manifest, SBOM, license inventory, provenance and artifact digests.",
+        "Reviewed output 5: Compare independent clean builds for defined outputs.",
+        "Reviewed output 6: Design production signer/HSM/PKCS#11 authorization, rotation/revocation and immutable RAUC promotion."
+      ],
+      "definition_of_done": [
+        "Clean environment builds declared development target from pinned inputs.",
+        "Untrusted PR worker cannot access production secrets, trusted caches or signer endpoints.",
+        "Artifact digests/provenance survive immutable promotion.",
+        "Reproducibility scope and exceptions are explicit.",
+        "Production private signing keys are absent from source control, ordinary CI/build workers and device images."
+      ],
+      "evidence_required": [
+        "Input manifest/digests and clean build logs.",
+        "Independent-build comparison and SBOM/license/vulnerability output.",
+        "CI permissions, isolation and secret-access test.",
+        "Production signer ceremony and independent RAUC verification at P3."
+      ],
+      "non_goals": [
+        "Does not authorize builds before G0.",
+        "P0 uses development-only keys.",
+        "No hardware boot-chain or production-signing claim from host CI."
+      ],
+      "risk_if_deferred": "Build provenance cannot be trusted and compromised build infrastructure may contaminate releases.",
+      "test_case_ids": [
+        "TC-THREAT-RT-012",
+        "TC-THREAT-RT-013",
+        "TC-FLOW-RT-012",
+        "TC-FLOW-RT-013"
+      ],
+      "planning_state": "PLANNED",
+      "implementation_state": "NOT_STARTED",
+      "verification_state": "NOT_RUN",
+      "approval_state": "AWAITING_FORMAL_REVIEW"
+    },
+    {
+      "id": "SEC-RM-WP-02",
+      "name": "Security verification harness and evidence traceability",
+      "phase": "P0_HOST_EMULATED_THROUGH_P3",
+      "required_gate": "G0 for implementation; progressive G2–G5 evidence",
+      "issue_refs": [
+        34,
+        143,
+        144
+      ],
+      "depends_on": [
+        "SEC-RM-WP-00",
+        "SEC-RM-WP-01"
+      ],
+      "primary_control_ids": [],
+      "lead_role": "QA/verification owner",
+      "owner_assignment_state": "ROLE_DEFINED_UNASSIGNED",
+      "execution_mode": "P0_HOST_EMULATED_THROUGH_P3",
+      "purpose": "Turn planned security scenarios into executable tests with correct evidence levels and retained results.",
+      "entry_conditions": [
+        "G0 passed for image-based test harness implementation."
+      ],
+      "activities": [
+        "Extend host/contract harness with security fixtures and structured results.",
+        "Add host/unit, service integration, QEMU, candidate-board, HIL and qualification layers progressively.",
+        "Register tests only when procedure and expected result exist.",
+        "Keep planned/implemented/executed/passed/failed/blocked/skipped/inconclusive/waived distinct.",
+        "Add negative, malformed, stale, replay, restart, lock-race and resource-exhaustion cases.",
+        "Retain minimized logs, artifacts, build digest, hardware/firmware and environment identity."
+      ],
+      "deliverables": [
+        "Reviewed output 1: Extend host/contract harness with security fixtures and structured results.",
+        "Reviewed output 2: Add host/unit, service integration, QEMU, candidate-board, HIL and qualification layers progressively.",
+        "Reviewed output 3: Register tests only when procedure and expected result exist.",
+        "Reviewed output 4: Keep planned/implemented/executed/passed/failed/blocked/skipped/inconclusive/waived distinct.",
+        "Reviewed output 5: Add negative, malformed, stale, replay, restart, lock-race and resource-exhaustion cases.",
+        "Reviewed output 6: Retain minimized logs, artifacts, build digest, hardware/firmware and environment identity."
+      ],
+      "definition_of_done": [
+        "Every executed test has stable ID, preconditions, procedure, expected result, cleanup and evidence location.",
+        "Host/QEMU/HIL/board/qualification evidence levels are distinct.",
+        "Blocked/skipped/inconclusive tests cannot be reported as passed.",
+        "Failed tests fail their designated gate.",
+        "Test data/logs contain no production secrets or personal content."
+      ],
+      "evidence_required": [
+        "Versioned test schema and harness source.",
+        "Structured sample results tied to exact image.",
+        "Negative fail/blocked behavior tests.",
+        "Traceability and retained evidence report."
+      ],
+      "non_goals": [
+        "Static checks are not security proof.",
+        "Not all 41 planned scenarios are immediately executable.",
+        "No unsafe battery/RF/emergency-call fault injection."
+      ],
+      "risk_if_deferred": "Security claims cannot be traced to reproducible test execution and release evidence.",
+      "test_case_ids": [
+        "TC-THREAT-RT-001",
+        "TC-THREAT-RT-005",
+        "TC-FLOW-RT-001",
+        "TC-FLOW-RT-005",
+        "TC-FLOW-RT-017"
+      ],
+      "planning_state": "PLANNED",
+      "implementation_state": "NOT_STARTED",
+      "verification_state": "NOT_RUN",
+      "approval_state": "AWAITING_FORMAL_REVIEW"
+    },
+    {
+      "id": "SEC-RM-WP-03",
+      "name": "Privileged service boundary, D-Bus and readiness enforcement",
+      "phase": "P0_HOST_EMULATED_TO_P1_BOARD",
+      "required_gate": "G0 then P0; implementation review at G3",
+      "issue_refs": [
+        41,
+        49,
+        54,
+        147
+      ],
+      "depends_on": [
+        "SEC-RM-WP-00",
+        "SEC-RM-WP-01",
+        "SEC-RM-WP-02"
+      ],
+      "primary_control_ids": [
+        "SCA-SERVICE-001",
+        "SCA-IPC-001"
+      ],
+      "lead_role": "System-services architecture and platform security owners",
+      "owner_assignment_state": "ROLE_DEFINED_UNASSIGNED",
+      "execution_mode": "P0_HOST_EMULATED_TO_P1_BOARD",
+      "purpose": "Implement receiver-side authorization, canonical IPC contracts, process isolation and service lifecycle boundaries.",
+      "entry_conditions": [
+        "G0 passed; first D-Bus service slice selected."
+      ],
+      "activities": [
+        "Inventory every D-Bus interface/method, caller class, data classification and authorization rule.",
+        "Validate canonical introspection XML and client bindings.",
+        "Implement D-Bus policy, Unix credential checks and receiver authorization for first service slice.",
+        "Define service UID/domain and systemd sandbox profile.",
+        "Implement readiness, dependency, restart, cancellation, stale-state and resynchronization semantics.",
+        "Implement health/event schema and source-side field minimization."
+      ],
+      "deliverables": [
+        "Reviewed output 1: Inventory every D-Bus interface/method, caller class, data classification and authorization rule.",
+        "Reviewed output 2: Validate canonical introspection XML and client bindings.",
+        "Reviewed output 3: Implement D-Bus policy, Unix credential checks and receiver authorization for first service slice.",
+        "Reviewed output 4: Define service UID/domain and systemd sandbox profile.",
+        "Reviewed output 5: Implement readiness, dependency, restart, cancellation, stale-state and resynchronization semantics.",
+        "Reviewed output 6: Implement health/event schema and source-side field minimization."
+      ],
+      "definition_of_done": [
+        "Every protected method has receiver-side authorization and typed denial behavior.",
+        "Unauthorized caller/spoofed identity/stale name/disallowed method are denied in the exact test image.",
+        "Process/UID/SELinux mapping is explicit for the exact image.",
+        "Readiness is not inferred from process existence.",
+        "No service broadcasts credentials, keys or unrelated owner data."
+      ],
+      "evidence_required": [
+        "Canonical XML and API diff.",
+        "Effective D-Bus policy, Unix identity, SELinux mode/policy hash and systemd unit files.",
+        "Allow/deny IPC and restart/resync tests.",
+        "Sensitive-data logging test."
+      ],
+      "non_goals": [
+        "Host tests do not prove target SELinux enforcement.",
+        "No one-process-per-feature requirement.",
+        "No universal broker or duplicate domain store."
+      ],
+      "risk_if_deferred": "Unauthorized IPC or restart may cross boundaries or preserve stale access.",
+      "test_case_ids": [
+        "TC-THREAT-RT-005",
+        "TC-THREAT-RT-007",
+        "TC-FLOW-RT-005",
+        "TC-FLOW-RT-007"
+      ],
+      "planning_state": "PLANNED",
+      "implementation_state": "NOT_STARTED",
+      "verification_state": "NOT_RUN",
+      "approval_state": "AWAITING_FORMAL_REVIEW"
+    },
+    {
+      "id": "SEC-RM-WP-04",
+      "name": "Owner authentication, session binding and lock barrier",
+      "phase": "P0_SYNTHETIC_THEN_G3_PRODUCTION_RELEVANT",
+      "required_gate": "G0 then P0; full G3 evidence",
+      "issue_refs": [
+        35,
+        36,
+        38,
+        41,
+        49
+      ],
+      "depends_on": [
+        "SEC-RM-WP-03"
+      ],
+      "primary_control_ids": [
+        "SCA-SESSION-001"
+      ],
+      "lead_role": "Identity, Authentication and Session Manager owners",
+      "owner_assignment_state": "ROLE_DEFINED_UNASSIGNED",
+      "execution_mode": "P0_SYNTHETIC_THEN_G3_PRODUCTION_RELEVANT",
+      "purpose": "Bind protected requests to current caller/session/auth state and prevent operations crossing lock completion.",
+      "entry_conditions": [
+        "G0 passed; private Session/Auth contract reviewed; synthetic secrets isolated."
+      ],
+      "activities": [
+        "Implement a test-only synthetic P0 owner/session adapter.",
+        "Bind live D-Bus sender via Session Manager and current Authentication snapshot.",
+        "Invalidate cached authorization on lock, disconnect, restart and authority-generation change.",
+        "Implement LOCKING/Drain/Complete barrier, deadlines and cancellation.",
+        "Define BFU/AFU credential retry and DE allowlist after relevant decisions are approved.",
+        "Define lock-screen redaction for approved service data."
+      ],
+      "deliverables": [
+        "Reviewed output 1: Implement a test-only synthetic P0 owner/session adapter.",
+        "Reviewed output 2: Bind live D-Bus sender via Session Manager and current Authentication snapshot.",
+        "Reviewed output 3: Invalidate cached authorization on lock, disconnect, restart and authority-generation change.",
+        "Reviewed output 4: Implement LOCKING/Drain/Complete barrier, deadlines and cancellation.",
+        "Reviewed output 5: Define BFU/AFU credential retry and DE allowlist after relevant decisions are approved.",
+        "Reviewed output 6: Define lock-screen redaction for approved service data."
+      ],
+      "definition_of_done": [
+        "P0 fixture cannot be mistaken for production authentication/enrollment.",
+        "Actual sender/session/auth state, not caller claims, drives authorization.",
+        "Protected operations are denied during LOCKING and settle/cancel before LOCKED completion.",
+        "No commit/disclosure occurs after LOCKED completion in tested slice.",
+        "Reconnect/restart requires fresh binding and state."
+      ],
+      "evidence_required": [
+        "Synthetic fixture source/config and secret-separation proof.",
+        "Host/QEMU race/restart logs.",
+        "Lock transitions and commit assertions.",
+        "Production trusted-input/key-release gaps."
+      ],
+      "non_goals": [
+        "P0 does not prove production PIN/biometric security or hardware key release.",
+        "Screen visibility is not authentication.",
+        "Caller-chosen owner/session IDs never grant authority."
+      ],
+      "risk_if_deferred": "Lock races or stale bindings may disclose or modify owner data after lock.",
+      "test_case_ids": [
+        "TC-THREAT-RT-005",
+        "TC-THREAT-RT-006",
+        "TC-FLOW-RT-005",
+        "TC-FLOW-RT-006",
+        "TC-FLOW-RT-021"
+      ],
+      "planning_state": "PLANNED",
+      "implementation_state": "NOT_STARTED",
+      "verification_state": "NOT_RUN",
+      "approval_state": "AWAITING_FORMAL_REVIEW"
+    },
+    {
+      "id": "SEC-RM-WP-05",
+      "name": "Key custody, owner-data encryption and crash-consistent storage",
+      "phase": "P0_CONTRACTS_TO_P1_HARDWARE",
+      "required_gate": "G0 then P0 contracts; G1/G2 hardware; G3 data evidence",
+      "issue_refs": [
+        30,
+        35,
+        36,
+        38,
+        39,
+        116,
+        117,
+        119,
+        155,
+        156
+      ],
+      "depends_on": [
+        "SEC-RM-WP-03",
+        "SEC-RM-WP-04"
+      ],
+      "primary_control_ids": [
+        "SCA-KEY-001",
+        "SCA-STORAGE-001"
+      ],
+      "lead_role": "Key Broker, storage/platform and domain data owners",
+      "owner_assignment_state": "ROLE_DEFINED_UNASSIGNED",
+      "execution_mode": "P0_CONTRACTS_TO_P1_HARDWARE",
+      "purpose": "Protect purpose-separated keys and define authoritative data ownership, durability, recovery, DE/CE and erasure semantics.",
+      "entry_conditions": [
+        "G0 passed for P0; data-owner/DE-CE inventory reviewed; provider selected for board claims."
+      ],
+      "activities": [
+        "Complete key inventory and Key Broker API/error semantics.",
+        "Prototype mock/non-production key provider for host/emulator tests.",
+        "Define per-domain stores, commit points, journals, schema, idempotency and migration.",
+        "Evaluate fscrypt/block encryption and TEE/SE/RPMB on selected SoC/media.",
+        "Test key-provider unavailable, locked state, full/read-only media, crash before/after commit and restore interruption.",
+        "Define reset/transfer and cryptographic-erasure evidence limits."
+      ],
+      "deliverables": [
+        "Reviewed output 1: Complete key inventory and Key Broker API/error semantics.",
+        "Reviewed output 2: Prototype mock/non-production key provider for host/emulator tests.",
+        "Reviewed output 3: Define per-domain stores, commit points, journals, schema, idempotency and migration.",
+        "Reviewed output 4: Evaluate fscrypt/block encryption and TEE/SE/RPMB on selected SoC/media.",
+        "Reviewed output 5: Test key-provider unavailable, locked state, full/read-only media, crash before/after commit and restore interruption.",
+        "Reviewed output 6: Define reset/transfer and cryptographic-erasure evidence limits."
+      ],
+      "definition_of_done": [
+        "No raw key/credential exposed to ordinary apps or broad APIs.",
+        "Hardware/software protection are distinguishable; no silent downgrade.",
+        "Each dataset has one owner and commit/durability promise.",
+        "Key unavailability never formats/recreates owner data.",
+        "Power-loss/flash/erasure claims match tested hardware evidence."
+      ],
+      "evidence_required": [
+        "Key class/owner/purpose/protection inventory.",
+        "Host crash-consistency/idempotency results.",
+        "Candidate key isolation/rollback/power-cut tests.",
+        "CE/DE, backup exclusion, reset/restore/erase evidence."
+      ],
+      "non_goals": [
+        "Mock provider is not hardware-backed security.",
+        "QEMU does not prove flash durability.",
+        "No universal DB/filesystem without evidence.",
+        "Trim/discard/logical deletion do not prove erasure."
+      ],
+      "risk_if_deferred": "Owner data may be exposed, corrupted, replayed or silently lost.",
+      "test_case_ids": [
+        "TC-THREAT-RT-008",
+        "TC-THREAT-RT-016",
+        "TC-THREAT-RT-017",
+        "TC-FLOW-RT-008",
+        "TC-FLOW-RT-017",
+        "TC-FLOW-RT-023"
+      ],
+      "planning_state": "PLANNED",
+      "implementation_state": "NOT_STARTED",
+      "verification_state": "NOT_RUN",
+      "approval_state": "AWAITING_FORMAL_REVIEW"
+    },
+    {
+      "id": "SEC-RM-WP-06",
+      "name": "Application sandbox, portals and imported-content containment",
+      "phase": "P0_EXPERIMENTS_TO_G3_ENFORCEMENT",
+      "required_gate": "G0 then P0 experiments; G3 app/portal evidence",
+      "issue_refs": [
+        37,
+        42,
+        43,
+        44,
+        45
+      ],
+      "depends_on": [
+        "SEC-RM-WP-01",
+        "SEC-RM-WP-02",
+        "SEC-RM-WP-03",
+        "SEC-RM-WP-04",
+        "SEC-RM-WP-05"
+      ],
+      "primary_control_ids": [
+        "SCA-APP-001",
+        "SCA-PORTAL-001",
+        "SCA-IMPORT-001"
+      ],
+      "lead_role": "Application platform and Permission/Portal Broker owners",
+      "owner_assignment_state": "ROLE_DEFINED_UNASSIGNED",
+      "execution_mode": "P0_EXPERIMENTS_TO_G3_ENFORCEMENT",
+      "purpose": "Constrain installable apps and route owner/device capabilities through identity-bound default-deny brokers.",
+      "entry_conditions": [
+        "G0 passed; Flatpak/Yocto path and app identity mapping reviewed."
+      ],
+      "activities": [
+        "Evaluate Flatpak/OSTree/bubblewrap integration and maintenance.",
+        "Bind package ID/publisher identity to Unix UID and SELinux domain.",
+        "Implement restrictive sandbox defaults, no direct system bus, namespace/seccomp/device/filesystem controls.",
+        "Implement portal caller binding, grant scope, permission-store and domain-owner reauthorization.",
+        "Implement scoped file/document import and path/archive/content validation.",
+        "Keep clipboard/notification mediation conditional on implementation."
+      ],
+      "deliverables": [
+        "Reviewed output 1: Evaluate Flatpak/OSTree/bubblewrap integration and maintenance.",
+        "Reviewed output 2: Bind package ID/publisher identity to Unix UID and SELinux domain.",
+        "Reviewed output 3: Implement restrictive sandbox defaults, no direct system bus, namespace/seccomp/device/filesystem controls.",
+        "Reviewed output 4: Implement portal caller binding, grant scope, permission-store and domain-owner reauthorization.",
+        "Reviewed output 5: Implement scoped file/document import and path/archive/content validation.",
+        "Reviewed output 6: Keep clipboard/notification mediation conditional on implementation."
+      ],
+      "definition_of_done": [
+        "Signed sample app runs in declared prototype runtime.",
+        "App cannot access peer stores, privileged raw devices, system bus or owner DB directly.",
+        "Portal binds app identity and domain owner rechecks sensitive access.",
+        "Revocation removes future access and follows documented teardown.",
+        "Imported content cannot traverse paths, expand without bounds or auto-execute."
+      ],
+      "evidence_required": [
+        "Pinned runtime manifest and SBOM/license.",
+        "Effective sandbox/SELinux config.",
+        "Cross-app/system negative tests.",
+        "Portal spoofing/default-deny/revocation tests.",
+        "Archive/path traversal tests."
+      ],
+      "non_goals": [
+        "Package signature does not prove an app benign.",
+        "QEMU does not qualify production distribution.",
+        "No broad filesystem/raw service handles."
+      ],
+      "risk_if_deferred": "Malicious apps may escape isolation or become confused deputies.",
+      "test_case_ids": [
+        "TC-THREAT-RT-004",
+        "TC-THREAT-RT-005",
+        "TC-THREAT-RT-006",
+        "TC-FLOW-RT-004",
+        "TC-FLOW-RT-019",
+        "TC-FLOW-RT-021"
+      ],
+      "planning_state": "PLANNED",
+      "implementation_state": "NOT_STARTED",
+      "verification_state": "NOT_RUN",
+      "approval_state": "AWAITING_FORMAL_REVIEW"
+    },
+    {
+      "id": "SEC-RM-WP-07",
+      "name": "Host network exposure, resolver, VPN and app-network policy",
+      "phase": "P0_HOST_POLICY_TO_P1_RADIO",
+      "required_gate": "G0 then P0 host tests; G1/G2 network stack; G3 app scope",
+      "issue_refs": [
+        55,
+        121,
+        122,
+        123,
+        124
+      ],
+      "depends_on": [
+        "SEC-RM-WP-01",
+        "SEC-RM-WP-02",
+        "SEC-RM-WP-03"
+      ],
+      "primary_control_ids": [
+        "SCA-NET-001",
+        "SCA-NETPOL-001"
+      ],
+      "lead_role": "Connectivity Service and network security owners",
+      "owner_assignment_state": "ROLE_DEFINED_UNASSIGNED",
+      "execution_mode": "P0_HOST_POLICY_TO_P1_RADIO",
+      "purpose": "Ensure deny-by-default host exposure and accurately scoped DNS/VPN/app network grants.",
+      "entry_conditions": [
+        "G0 passed for image tests; candidate interface selected before hardware tests."
+      ],
+      "activities": [
+        "Define listener inventory and IPv4/IPv6 deny-by-default policy.",
+        "Evaluate nftables and interface lifecycle policy.",
+        "Define authoritative resolver, DNSSEC/encrypted DNS and failure behavior.",
+        "Evaluate VPN kill-switch across boot, suspend, reconnect and handover.",
+        "Validate app network grants/revocation against actual sandbox.",
+        "Document coarse Flatpak sharing separately from finer-grained policy."
+      ],
+      "deliverables": [
+        "Reviewed output 1: Define listener inventory and IPv4/IPv6 deny-by-default policy.",
+        "Reviewed output 2: Evaluate nftables and interface lifecycle policy.",
+        "Reviewed output 3: Define authoritative resolver, DNSSEC/encrypted DNS and failure behavior.",
+        "Reviewed output 4: Evaluate VPN kill-switch across boot, suspend, reconnect and handover.",
+        "Reviewed output 5: Validate app network grants/revocation against actual sandbox.",
+        "Reviewed output 6: Document coarse Flatpak sharing separately from finer-grained policy."
+      ],
+      "definition_of_done": [
+        "Unsolicited inbound is denied on tested IPv4/IPv6 interfaces except allowlist.",
+        "Host control planes are not exposed to apps/hotspot clients.",
+        "DNS/VPN failure cannot silently bypass strict policy.",
+        "App network claims match actual enforcement granularity.",
+        "Policy survives link change, modem reset, resume and firewall restart."
+      ],
+      "evidence_required": [
+        "Exact-image firewall/listener snapshot.",
+        "Packet-level IPv4/IPv6 results.",
+        "DNS downgrade/VPN leak results.",
+        "App grant/revoke tests.",
+        "Overhead and unsupported-path record."
+      ],
+      "non_goals": [
+        "No per-app/per-destination guarantee from coarse Flatpak permission.",
+        "No chipset/regulatory profile inferred.",
+        "No packet payload/full URL/DNS query logs by default."
+      ],
+      "risk_if_deferred": "Network peers may reach host services or apps may bypass policy.",
+      "test_case_ids": [
+        "TC-THREAT-RT-010",
+        "TC-THREAT-RT-011",
+        "TC-FLOW-RT-010",
+        "TC-FLOW-RT-011",
+        "TC-FLOW-RT-020"
+      ],
+      "planning_state": "PLANNED",
+      "implementation_state": "NOT_STARTED",
+      "verification_state": "NOT_RUN",
+      "approval_state": "AWAITING_FORMAL_REVIEW"
+    },
+    {
+      "id": "SEC-RM-WP-08",
+      "name": "Modem/baseband and external parser isolation",
+      "phase": "P1_CANDIDATE_BOARD_TO_P2_INTEGRATION",
+      "required_gate": "G1 market/platform then G2 board",
+      "issue_refs": [
+        33,
+        55,
+        157,
+        158
+      ],
+      "depends_on": [
+        "SEC-RM-WP-01",
+        "SEC-RM-WP-02",
+        "SEC-RM-WP-03",
+        "SEC-RM-WP-07"
+      ],
+      "primary_control_ids": [
+        "SCA-MODEM-001",
+        "SCA-PARSER-001"
+      ],
+      "lead_role": "Connectivity/RF and modem/BSP integration owners",
+      "owner_assignment_state": "ROLE_DEFINED_UNASSIGNED",
+      "execution_mode": "P1_CANDIDATE_BOARD_TO_P2_INTEGRATION",
+      "purpose": "Constrain vendor baseband and selected external parsers behind narrow host interfaces.",
+      "entry_conditions": [
+        "G1 market/operator assumptions and candidate modem/transport documented."
+      ],
+      "activities": [
+        "Inventory modem control/data channels, firmware path, reset and DMA/shared-memory access.",
+        "Keep vendor protocol access within trusted adapters.",
+        "Define typed Telephony/Connectivity contracts.",
+        "Bound payloads/rates/timeouts and validate protocol state.",
+        "Fuzz malformed, truncated, oversized, replayed and out-of-state messages.",
+        "Inventory other parsers only for selected features."
+      ],
+      "deliverables": [
+        "Reviewed output 1: Inventory modem control/data channels, firmware path, reset and DMA/shared-memory access.",
+        "Reviewed output 2: Keep vendor protocol access within trusted adapters.",
+        "Reviewed output 3: Define typed Telephony/Connectivity contracts.",
+        "Reviewed output 4: Bound payloads/rates/timeouts and validate protocol state.",
+        "Reviewed output 5: Fuzz malformed, truncated, oversized, replayed and out-of-state messages.",
+        "Reviewed output 6: Inventory other parsers only for selected features."
+      ],
+      "definition_of_done": [
+        "Apps cannot access modem ports or raw subscriber identifiers.",
+        "Every modem channel has parser, owner, access rule and negative test.",
+        "Malformed input cannot escape tested host boundary.",
+        "DMA/IOMMU and firmware lifecycle risks are documented."
+      ],
+      "evidence_required": [
+        "Modem/module/firmware/transport identity.",
+        "Fuzz logs and corpus.",
+        "Privilege/device-node policy.",
+        "Reset/hang/reconnect and firewall results.",
+        "Vendor support/licensing assessment."
+      ],
+      "non_goals": [
+        "No claim of baseband source audit or complete modem trust.",
+        "No emergency-call tests outside approved operator/lab process.",
+        "Unselected radios are not qualified."
+      ],
+      "risk_if_deferred": "Malformed or compromised vendor input may compromise host services or exhaust resources.",
+      "test_case_ids": [
+        "TC-THREAT-RT-009",
+        "TC-FLOW-RT-009",
+        "TC-FLOW-RT-010"
+      ],
+      "planning_state": "PLANNED",
+      "implementation_state": "NOT_STARTED",
+      "verification_state": "NOT_RUN",
+      "approval_state": "AWAITING_FORMAL_REVIEW"
+    },
+    {
+      "id": "SEC-RM-WP-09",
+      "name": "Capture, location, sensor and privacy active-use enforcement",
+      "phase": "P1_CANDIDATE_BOARD_TO_P2_INTEGRATION",
+      "required_gate": "G1/G2 providers; G3 permissions; G4 handset",
+      "issue_refs": [
+        47,
+        52,
+        96,
+        97,
+        108,
+        109,
+        126,
+        128
+      ],
+      "depends_on": [
+        "SEC-RM-WP-03",
+        "SEC-RM-WP-04",
+        "SEC-RM-WP-06"
+      ],
+      "primary_control_ids": [
+        "SCA-CAPTURE-001",
+        "SCA-PRIVACY-001"
+      ],
+      "lead_role": "Permission Broker and Camera/Audio/Location/Sensor owners",
+      "owner_assignment_state": "ROLE_DEFINED_UNASSIGNED",
+      "execution_mode": "P1_CANDIDATE_BOARD_TO_P2_INTEGRATION",
+      "purpose": "Ensure grants, actual capture, revocation, lock and owner-facing privacy state derive from authoritative providers.",
+      "entry_conditions": [
+        "G0 passed for API work; selected provider/hardware needed before hardware claims."
+      ],
+      "activities": [
+        "Implement scoped grants bound to app identity.",
+        "Implement actual-use state and stream/subscription lifecycle per selected capability.",
+        "Propagate lock/revoke to stream teardown and handle invalidation.",
+        "Implement privacy-event provenance and separate it from operational logs.",
+        "Validate BFU/AFU redaction and unavailable/unverified states.",
+        "Test buffer/FD/DMA lifetime across cancellation, crash and restart."
+      ],
+      "deliverables": [
+        "Reviewed output 1: Implement scoped grants bound to app identity.",
+        "Reviewed output 2: Implement actual-use state and stream/subscription lifecycle per selected capability.",
+        "Reviewed output 3: Propagate lock/revoke to stream teardown and handle invalidation.",
+        "Reviewed output 4: Implement privacy-event provenance and separate it from operational logs.",
+        "Reviewed output 5: Validate BFU/AFU redaction and unavailable/unverified states.",
+        "Reviewed output 6: Test buffer/FD/DMA lifetime across cancellation, crash and restart."
+      ],
+      "definition_of_done": [
+        "Grant is not confused with active use.",
+        "Only authoritative services assert active-use events.",
+        "Revocation/lock stops or invalidates protected operation.",
+        "Unknown state is unavailable/unverified, not falsely inactive.",
+        "Raw capture/location/sensor payload absent from default logs/history."
+      ],
+      "evidence_required": [
+        "Per-feature grant/deny/revoke and lock tests.",
+        "Provider/indicator comparison during restart/unavailable state.",
+        "Buffer/descriptor lifetime tests.",
+        "BFU redaction review.",
+        "Exact provider/firmware/hardware identity."
+      ],
+      "non_goals": [
+        "Optional hardware is not presumed selected.",
+        "No physical indicator guarantee without hardware/driver evidence.",
+        "No quality/accuracy claims from mock UI."
+      ],
+      "risk_if_deferred": "Apps may retain sensitive streams after revocation or owners may be misled about active capture.",
+      "test_case_ids": [
+        "TC-THREAT-RT-006",
+        "TC-THREAT-RT-015",
+        "TC-FLOW-RT-006",
+        "TC-FLOW-RT-015",
+        "TC-FLOW-RT-021",
+        "TC-FLOW-RT-022"
+      ],
+      "planning_state": "PLANNED",
+      "implementation_state": "NOT_STARTED",
+      "verification_state": "NOT_RUN",
+      "approval_state": "AWAITING_FORMAL_REVIEW"
+    },
+    {
+      "id": "SEC-RM-WP-10",
+      "name": "Privacy-safe diagnostics, crash handling and export",
+      "phase": "P0_HOST_SCHEMA_TO_P1_IMAGE",
+      "required_gate": "G0 then P0 schema; image inspection before production",
+      "issue_refs": [
+        147,
+        148,
+        149,
+        150
+      ],
+      "depends_on": [
+        "SEC-RM-WP-02",
+        "SEC-RM-WP-03",
+        "SEC-RM-WP-05"
+      ],
+      "primary_control_ids": [
+        "SCA-DIAG-001"
+      ],
+      "lead_role": "Diagnostics Service and signal-producing service owners",
+      "owner_assignment_state": "ROLE_DEFINED_UNASSIGNED",
+      "execution_mode": "P0_HOST_SCHEMA_TO_P1_IMAGE",
+      "purpose": "Prevent credentials, keys and owner content leaking through logs, traces, crash records or export.",
+      "entry_conditions": [
+        "G0 passed for image implementation; event schema and storage policy reviewed."
+      ],
+      "activities": [
+        "Implement versioned event codes and producer-side field redaction.",
+        "Separate logs, security events, privacy history, metrics, traces and crashes.",
+        "Bound journal rate/size/retention and restrict access.",
+        "Disable raw production core dumps by default and protect symbol archives.",
+        "Implement owner preview/consent/minimization and protected export.",
+        "Test storage exhaustion and non-interference."
+      ],
+      "deliverables": [
+        "Reviewed output 1: Implement versioned event codes and producer-side field redaction.",
+        "Reviewed output 2: Separate logs, security events, privacy history, metrics, traces and crashes.",
+        "Reviewed output 3: Bound journal rate/size/retention and restrict access.",
+        "Reviewed output 4: Disable raw production core dumps by default and protect symbol archives.",
+        "Reviewed output 5: Implement owner preview/consent/minimization and protected export.",
+        "Reviewed output 6: Test storage exhaustion and non-interference."
+      ],
+      "definition_of_done": [
+        "Synthetic secrets/personal payloads do not enter default diagnostics.",
+        "Ordinary apps cannot read privileged logs/bundles.",
+        "Rate/storage exhaustion is bounded and does not block essentials.",
+        "Export is owner-initiated, previewed and authorized.",
+        "Remote telemetry remains disabled by default unless separately approved."
+      ],
+      "evidence_required": [
+        "Secret injection/source-redaction tests.",
+        "Exact-image journal/crash config.",
+        "Access denial/flood/retention/full-store results.",
+        "Owner export/cancel/cleanup tests.",
+        "Symbol archive policy."
+      ],
+      "non_goals": [
+        "Static schema does not prove redaction.",
+        "Diagnostics cannot become general data export.",
+        "No remote telemetry backend assumed."
+      ],
+      "risk_if_deferred": "Secrets and personal content may leak through logs, dumps or support bundles.",
+      "test_case_ids": [
+        "TC-THREAT-RT-008",
+        "TC-THREAT-RT-015",
+        "TC-FLOW-RT-008",
+        "TC-FLOW-RT-015"
+      ],
+      "planning_state": "PLANNED",
+      "implementation_state": "NOT_STARTED",
+      "verification_state": "NOT_RUN",
+      "approval_state": "AWAITING_FORMAL_REVIEW"
+    },
+    {
+      "id": "SEC-RM-WP-11",
+      "name": "Verified boot, rollback, kernel and driver attack-surface reduction",
+      "phase": "P1_CANDIDATE_BOARD",
+      "required_gate": "G1 platform experiment and G2 board evidence",
+      "issue_refs": [
+        19,
+        115,
+        117,
+        120,
+        157,
+        158
+      ],
+      "depends_on": [
+        "SEC-RM-WP-01",
+        "SEC-RM-WP-02"
+      ],
+      "primary_control_ids": [
+        "SCA-BOOT-001",
+        "SCA-ROLLBACK-001",
+        "SCA-KERNEL-001"
+      ],
+      "lead_role": "Platform/BSP and security architecture owners",
+      "owner_assignment_state": "ROLE_DEFINED_UNASSIGNED",
+      "execution_mode": "P1_CANDIDATE_BOARD",
+      "purpose": "Prove actual boot trust, rollback resistance, kernel hardening and driver/DMA boundaries on selected hardware.",
+      "entry_conditions": [
+        "G1 platform experiment accepted; exact board and firmware identities recorded."
+      ],
+      "activities": [
+        "Trace ROM-to-bootloader-to-kernel-to-root chain and trust-anchor ownership.",
+        "Evaluate hardware rollback protection and authenticated recovery exceptions.",
+        "Review kernel config, patch baseline, modules and debug policy.",
+        "Review driver/device-node exposure and DMA/IOMMU reachability.",
+        "Test trust-anchor separation and tampered-stage rejection.",
+        "Record residual TCB and unsupported features."
+      ],
+      "deliverables": [
+        "Reviewed output 1: Trace ROM-to-bootloader-to-kernel-to-root chain and trust-anchor ownership.",
+        "Reviewed output 2: Evaluate hardware rollback protection and authenticated recovery exceptions.",
+        "Reviewed output 3: Review kernel config, patch baseline, modules and debug policy.",
+        "Reviewed output 4: Review driver/device-node exposure and DMA/IOMMU reachability.",
+        "Reviewed output 5: Test trust-anchor separation and tampered-stage rejection.",
+        "Reviewed output 6: Record residual TCB and unsupported features."
+      ],
+      "definition_of_done": [
+        "Every boot transition and authenticated root reference identified.",
+        "Tampered artifacts are rejected on candidate hardware.",
+        "Rollback replay resistance tested where applicable.",
+        "Production/debug policy and driver surface inspected on exact image.",
+        "No hardware feature claimed without evidence."
+      ],
+      "evidence_required": [
+        "Board/SoC/bootloader/kernel/BSP/firmware/fuse identity.",
+        "Boot/tampered artifact outputs.",
+        "Rollback tests.",
+        "Kernel config and SELinux/device-node snapshots.",
+        "DMA/IOMMU review."
+      ],
+      "non_goals": [
+        "No SoC selected by roadmap.",
+        "QEMU cannot prove ROM/fuse/TEE/eFuse/RPMB/physical debug.",
+        "No absolute protection after full kernel compromise."
+      ],
+      "risk_if_deferred": "Root of trust may be bypassed or old vulnerable code accepted as current.",
+      "test_case_ids": [
+        "TC-THREAT-RT-001",
+        "TC-THREAT-RT-002",
+        "TC-THREAT-RT-007",
+        "TC-FLOW-RT-001",
+        "TC-FLOW-RT-002",
+        "TC-FLOW-RT-007"
+      ],
+      "planning_state": "PLANNED",
+      "implementation_state": "NOT_STARTED",
+      "verification_state": "NOT_RUN",
+      "approval_state": "AWAITING_FORMAL_REVIEW"
+    },
+    {
+      "id": "SEC-RM-WP-12",
+      "name": "Signed update, authenticated recovery and immutable release promotion",
+      "phase": "P0_DEVELOPMENT_KEYS_TO_P1_BOARD_AND_P3_RELEASE",
+      "required_gate": "G0 then P0 simulation; G1/G2 board; G5 production",
+      "issue_refs": [
+        31,
+        141,
+        142,
+        146,
+        152
+      ],
+      "depends_on": [
+        "SEC-RM-WP-01",
+        "SEC-RM-WP-02",
+        "SEC-RM-WP-05",
+        "SEC-RM-WP-11"
+      ],
+      "primary_control_ids": [
+        "SCA-UPDATE-001",
+        "SCA-RECOVERY-001"
+      ],
+      "lead_role": "Update & Recovery Manager, boot-chain and release-signing owners",
+      "owner_assignment_state": "ROLE_DEFINED_UNASSIGNED",
+      "execution_mode": "P0_DEVELOPMENT_KEYS_TO_P1_BOARD_AND_P3_RELEASE",
+      "purpose": "Ensure updates/recovery preserve boot authenticity, version freshness, owner-data boundaries and crash-safe A/B behavior.",
+      "entry_conditions": [
+        "G0 passed for P0 workflows; RAUC/bootloader path evaluated."
+      ],
+      "activities": [
+        "Define bundle manifest, compatibility and parser bounds.",
+        "Test development-only signing and independent verification with non-production keys.",
+        "Integrate RAUC inactive-slot write/verify, boot selection and post-boot health on board.",
+        "Authenticate recovery artifacts and define service-role authorization.",
+        "Test interruption, slot failure, mutable-data compatibility and recovery.",
+        "Implement production signer/HSM approval/rotation/revocation only at production-intent stage."
+      ],
+      "deliverables": [
+        "Reviewed output 1: Define bundle manifest, compatibility and parser bounds.",
+        "Reviewed output 2: Test development-only signing and independent verification with non-production keys.",
+        "Reviewed output 3: Integrate RAUC inactive-slot write/verify, boot selection and post-boot health on board.",
+        "Reviewed output 4: Authenticate recovery artifacts and define service-role authorization.",
+        "Reviewed output 5: Test interruption, slot failure, mutable-data compatibility and recovery.",
+        "Reviewed output 6: Implement production signer/HSM approval/rotation/revocation only at production-intent stage."
+      ],
+      "definition_of_done": [
+        "Unsigned/modified/wrong-device/rollback-ineligible bundles are rejected.",
+        "Trusted slot or authenticated recovery remains after interruption.",
+        "Post-boot health precedes mark-good.",
+        "Recovery cannot export CE data/keys without authorization.",
+        "Production signer input is immutable, approved and independently verified."
+      ],
+      "evidence_required": [
+        "Bundle manifest/signature/digest and key class.",
+        "Candidate board RAUC/bootloader/power-cut results.",
+        "Recovery role denial tests.",
+        "Signer audit and production key custody/rotation."
+      ],
+      "non_goals": [
+        "P0 dev keys are not production trust anchors.",
+        "Ordinary CI/workstations do not sign release bundles.",
+        "Hardware rollback not claimed before WP-11."
+      ],
+      "risk_if_deferred": "Malicious/stale artifacts may install or interruption may expose data or make device unbootable.",
+      "test_case_ids": [
+        "TC-THREAT-RT-003",
+        "TC-THREAT-RT-016",
+        "TC-FLOW-RT-003",
+        "TC-FLOW-RT-016",
+        "TC-FLOW-RT-017"
+      ],
+      "planning_state": "PLANNED",
+      "implementation_state": "NOT_STARTED",
+      "verification_state": "NOT_RUN",
+      "approval_state": "AWAITING_FORMAL_REVIEW"
+    },
+    {
+      "id": "SEC-RM-WP-13",
+      "name": "Device identity provisioning and production physical/debug controls",
+      "phase": "P1_CANDIDATE_BOARD_TO_P3_MANUFACTURING",
+      "required_gate": "G1/G2 hardware; G5 manufacturing readiness",
+      "issue_refs": [
+        30,
+        31,
+        115,
+        120
+      ],
+      "depends_on": [
+        "SEC-RM-WP-11",
+        "SEC-RM-WP-12"
+      ],
+      "primary_control_ids": [
+        "SCA-PROVISION-001",
+        "SCA-PHYSICAL-001"
+      ],
+      "lead_role": "Manufacturing/provisioning and platform security owners",
+      "owner_assignment_state": "ROLE_DEFINED_UNASSIGNED",
+      "execution_mode": "P1_CANDIDATE_BOARD_TO_P3_MANUFACTURING",
+      "purpose": "Protect per-device identity and prevent factory, repair, USB, UART/JTAG and service paths bypassing production trust.",
+      "entry_conditions": [
+        "Candidate board/provisioning interface selected; roles and fixtures approved."
+      ],
+      "activities": [
+        "Define unique per-device identity injection/read-back/quarantine flow.",
+        "Separate device identity, boot/update, factory and owner-data key classes.",
+        "Define authenticated, auditable, least-privilege repair/RMA operations.",
+        "Inventory JTAG/UART/test pads/USB bootloader/service ports and production fuse/lock settings.",
+        "Test unauthorized debug/factory-role access.",
+        "Define post-repair revalidation and identity replacement."
+      ],
+      "deliverables": [
+        "Reviewed output 1: Define unique per-device identity injection/read-back/quarantine flow.",
+        "Reviewed output 2: Separate device identity, boot/update, factory and owner-data key classes.",
+        "Reviewed output 3: Define authenticated, auditable, least-privilege repair/RMA operations.",
+        "Reviewed output 4: Inventory JTAG/UART/test pads/USB bootloader/service ports and production fuse/lock settings.",
+        "Reviewed output 5: Test unauthorized debug/factory-role access.",
+        "Reviewed output 6: Define post-repair revalidation and identity replacement."
+      ],
+      "definition_of_done": [
+        "No fleet-wide private key or universal factory credential.",
+        "Partial provisioning is quarantined from owner enrollment.",
+        "Production debug is disabled or authenticated, scoped and audited.",
+        "Reset/repair does not erase immutable trust anchors or restore old owner access.",
+        "Board/fuse state identified for hardware claims."
+      ],
+      "evidence_required": [
+        "Provisioning role/audit records.",
+        "Per-device uniqueness/key custody results.",
+        "Board debug/USB/bootloader denial tests.",
+        "Repair/RMA/ownership-transfer outputs."
+      ],
+      "non_goals": [
+        "No manufacturing partner or board assumed.",
+        "No production key injection before approved design.",
+        "Software policy cannot prove physical debug lockdown."
+      ],
+      "risk_if_deferred": "Factory compromise or retained debug paths may clone identity or bypass root of trust.",
+      "test_case_ids": [
+        "TC-THREAT-RT-013",
+        "TC-THREAT-RT-014",
+        "TC-FLOW-RT-013",
+        "TC-FLOW-RT-014",
+        "TC-FLOW-RT-016"
+      ],
+      "planning_state": "PLANNED",
+      "implementation_state": "NOT_STARTED",
+      "verification_state": "NOT_RUN",
+      "approval_state": "AWAITING_FORMAL_REVIEW"
+    },
+    {
+      "id": "SEC-RM-WP-14",
+      "name": "Independent power, battery and thermal safety boundary",
+      "phase": "P1_CANDIDATE_BOARD_TO_P2_INTEGRATION",
+      "required_gate": "G1 candidate board; G4 integrated handset",
+      "issue_refs": [
+        78,
+        80,
+        145,
+        161
+      ],
+      "depends_on": [
+        "SEC-RM-WP-01",
+        "SEC-RM-WP-02",
+        "SEC-RM-WP-11"
+      ],
+      "primary_control_ids": [
+        "SCA-POWER-001"
+      ],
+      "lead_role": "Power/battery/mechanical owners and qualified safety reviewers",
+      "owner_assignment_state": "ROLE_DEFINED_UNASSIGNED",
+      "execution_mode": "P1_CANDIDATE_BOARD_TO_P2_INTEGRATION",
+      "purpose": "Keep electrical/thermal protection independent of userspace while validating telemetry and fault behavior.",
+      "entry_conditions": [
+        "Candidate board and supplier limits identified; qualified safety review approves test scope."
+      ],
+      "activities": [
+        "Map independent cell/pack/charger protection against Power Manager policy.",
+        "Review PMIC/gauge/thermal input validity and freshness.",
+        "Test faulty telemetry using approved safe fixtures.",
+        "Measure power/thermal under representative workloads.",
+        "Validate powered-off/suspend/recovery/OS-unavailable protection.",
+        "Document service/replacement effects on calibration."
+      ],
+      "deliverables": [
+        "Reviewed output 1: Map independent cell/pack/charger protection against Power Manager policy.",
+        "Reviewed output 2: Review PMIC/gauge/thermal input validity and freshness.",
+        "Reviewed output 3: Test faulty telemetry using approved safe fixtures.",
+        "Reviewed output 4: Measure power/thermal under representative workloads.",
+        "Reviewed output 5: Validate powered-off/suspend/recovery/OS-unavailable protection.",
+        "Reviewed output 6: Document service/replacement effects on calibration."
+      ],
+      "definition_of_done": [
+        "Critical protection does not depend only on userspace/network.",
+        "Power Manager cannot bypass hardware protection.",
+        "Faulty/stale telemetry invokes conservative behavior.",
+        "Physical fault tests use approved fixtures and supplier/lab limits.",
+        "Numeric thresholds are evidence-derived and approved."
+      ],
+      "evidence_required": [
+        "Schematic and supplier data.",
+        "Approved fixture/instrument/calibration identity.",
+        "Hardware fault/powered-off results.",
+        "Workload-correlated power/thermal reports."
+      ],
+      "non_goals": [
+        "No live battery fault test without safe fixture.",
+        "No component selection implied.",
+        "No safety claim from simulation."
+      ],
+      "risk_if_deferred": "Userspace or telemetry failure could obscure unsafe power states.",
+      "test_case_ids": [
+        "TC-THREAT-RT-018",
+        "TC-FLOW-RT-018",
+        "TC-FLOW-RT-022"
+      ],
+      "planning_state": "PLANNED",
+      "implementation_state": "NOT_STARTED",
+      "verification_state": "NOT_RUN",
+      "approval_state": "AWAITING_FORMAL_REVIEW"
+    },
+    {
+      "id": "SEC-RM-WP-15",
+      "name": "Progressive security verification, fault injection and evidence campaign",
+      "phase": "P0_THROUGH_P3_PROGRESSIVE",
+      "required_gate": "P0/G2/G3/G4/G5 according to evidence level",
+      "issue_refs": [
+        34,
+        120,
+        145,
+        146,
+        157,
+        158,
+        160,
+        161
+      ],
+      "depends_on": [
+        "SEC-RM-WP-02",
+        "SEC-RM-WP-03",
+        "SEC-RM-WP-04",
+        "SEC-RM-WP-05",
+        "SEC-RM-WP-06",
+        "SEC-RM-WP-07",
+        "SEC-RM-WP-08",
+        "SEC-RM-WP-09",
+        "SEC-RM-WP-10",
+        "SEC-RM-WP-11",
+        "SEC-RM-WP-12",
+        "SEC-RM-WP-13",
+        "SEC-RM-WP-14"
+      ],
+      "primary_control_ids": [],
+      "lead_role": "QA/verification owner with relevant domain owners",
+      "owner_assignment_state": "ROLE_DEFINED_UNASSIGNED",
+      "execution_mode": "P0_THROUGH_P3_PROGRESSIVE",
+      "purpose": "Execute linked security scenarios progressively at the correct evidence level and retain exact candidate evidence.",
+      "entry_conditions": [
+        "Test harness/procedure and exact build/board identity exist for the target level."
+      ],
+      "activities": [
+        "Run host/QEMU tests for software contracts and state machines.",
+        "Run candidate-board boot/key/debug/modem/storage/power tests when available.",
+        "Run integrated privacy/radio/update/recovery cases at P2.",
+        "Run production signing/vulnerability/repair evidence at P3.",
+        "Triage failures and maintain residual-risk/NOT VERIFIED registers.",
+        "Repeat regressions after image/firmware/driver/contract/board changes."
+      ],
+      "deliverables": [
+        "Reviewed output 1: Run host/QEMU tests for software contracts and state machines.",
+        "Reviewed output 2: Run candidate-board boot/key/debug/modem/storage/power tests when available.",
+        "Reviewed output 3: Run integrated privacy/radio/update/recovery cases at P2.",
+        "Reviewed output 4: Run production signing/vulnerability/repair evidence at P3.",
+        "Reviewed output 5: Triage failures and maintain residual-risk/NOT VERIFIED registers.",
+        "Reviewed output 6: Repeat regressions after image/firmware/driver/contract/board changes."
+      ],
+      "definition_of_done": [
+        "Every execution ties to exact commit/build/artifact/board/firmware and harness.",
+        "Planned/blocked/skipped/inconclusive/passed remain distinct.",
+        "Host/QEMU is never promoted to physical proof.",
+        "Critical failures block gate progression absent formal exception.",
+        "Applicable tests run and residual gaps are acknowledged."
+      ],
+      "evidence_required": [
+        "Structured result bundle and minimized logs.",
+        "Fixture/instrument identity and calibration.",
+        "Failure reproduction/remediation/retest.",
+        "Coverage and residual-risk report."
+      ],
+      "non_goals": [
+        "Not all scenarios are immediately executable.",
+        "Unavailable features are not passed/N/A without scope evidence.",
+        "No hazardous tests outside approved process."
+      ],
+      "risk_if_deferred": "Controls may appear covered on paper while critical paths remain untested.",
+      "test_case_ids": [
+        "TC-FLOW-RT-001",
+        "TC-FLOW-RT-002",
+        "TC-FLOW-RT-003",
+        "TC-FLOW-RT-004",
+        "TC-FLOW-RT-005",
+        "TC-FLOW-RT-006",
+        "TC-FLOW-RT-007",
+        "TC-FLOW-RT-008",
+        "TC-FLOW-RT-009",
+        "TC-FLOW-RT-010",
+        "TC-FLOW-RT-011",
+        "TC-FLOW-RT-012",
+        "TC-FLOW-RT-013",
+        "TC-FLOW-RT-014",
+        "TC-FLOW-RT-015",
+        "TC-FLOW-RT-016",
+        "TC-FLOW-RT-017",
+        "TC-FLOW-RT-018",
+        "TC-FLOW-RT-019",
+        "TC-FLOW-RT-020",
+        "TC-FLOW-RT-021",
+        "TC-FLOW-RT-022",
+        "TC-FLOW-RT-023",
+        "TC-THREAT-RT-001",
+        "TC-THREAT-RT-002",
+        "TC-THREAT-RT-003",
+        "TC-THREAT-RT-004",
+        "TC-THREAT-RT-005",
+        "TC-THREAT-RT-006",
+        "TC-THREAT-RT-007",
+        "TC-THREAT-RT-008",
+        "TC-THREAT-RT-009",
+        "TC-THREAT-RT-010",
+        "TC-THREAT-RT-011",
+        "TC-THREAT-RT-012",
+        "TC-THREAT-RT-013",
+        "TC-THREAT-RT-014",
+        "TC-THREAT-RT-015",
+        "TC-THREAT-RT-016",
+        "TC-THREAT-RT-017",
+        "TC-THREAT-RT-018"
+      ],
+      "planning_state": "PLANNED",
+      "implementation_state": "NOT_STARTED",
+      "verification_state": "NOT_RUN",
+      "approval_state": "AWAITING_FORMAL_REVIEW"
+    },
+    {
+      "id": "SEC-RM-WP-16",
+      "name": "Independent security review and production acceptance",
+      "phase": "P3_PRODUCTION_INTENT",
+      "required_gate": "G5",
+      "issue_refs": [
+        34,
+        142,
+        150,
+        159,
+        160,
+        161,
+        169
+      ],
+      "depends_on": [
+        "SEC-RM-WP-15"
+      ],
+      "primary_control_ids": [],
+      "lead_role": "Formally appointed independent reviewer and product/gate authority",
+      "owner_assignment_state": "ROLE_DEFINED_UNASSIGNED",
+      "execution_mode": "P3_PRODUCTION_INTENT",
+      "purpose": "Assess production-intent design, implementation, supply chain and evidence before release claims.",
+      "entry_conditions": [
+        "Production-intent config and independent reviewer formally appointed."
+      ],
+      "activities": [
+        "Review residual TCB, hardware root, modem/baseband, app sandbox, service policy, key custody and recovery.",
+        "Review signing, SBOM, provenance, vulnerability response and security maintenance.",
+        "Review manufacturing, debug, RMA, repair, transfer, diagnostics and erasure.",
+        "Review each waiver for rationale, owner, mitigation, expiry, release scope and retest trigger.",
+        "Record formal accept/reject/conditional decision."
+      ],
+      "deliverables": [
+        "Reviewed output 1: Review residual TCB, hardware root, modem/baseband, app sandbox, service policy, key custody and recovery.",
+        "Reviewed output 2: Review signing, SBOM, provenance, vulnerability response and security maintenance.",
+        "Reviewed output 3: Review manufacturing, debug, RMA, repair, transfer, diagnostics and erasure.",
+        "Reviewed output 4: Review each waiver for rationale, owner, mitigation, expiry, release scope and retest trigger.",
+        "Reviewed output 5: Record formal accept/reject/conditional decision."
+      ],
+      "definition_of_done": [
+        "Independent reviewer has exact production artifacts/evidence.",
+        "No unreviewed critical finding remains for declared scope.",
+        "Waivers have authorized owner, mitigation, expiry and release scope.",
+        "Production signer/update promotion independently verified.",
+        "Release claims match tested SKU/configuration/market."
+      ],
+      "evidence_required": [
+        "Exact product image/firmware/board/manufacturing revision.",
+        "Independent findings/remediation/retest.",
+        "SBOM/provenance/signing/vulnerability response.",
+        "Hardware security/privacy/recovery/diagnostics/safety evidence."
+      ],
+      "non_goals": [
+        "Documentation CI does not satisfy independent review.",
+        "Host/QEMU cannot qualify production handset.",
+        "No certification/conformity approval inferred."
+      ],
+      "risk_if_deferred": "Production security claims may be made without independent assessment.",
+      "test_case_ids": [
+        "TC-THREAT-RT-018"
+      ],
+      "planning_state": "PLANNED",
+      "implementation_state": "NOT_STARTED",
+      "verification_state": "NOT_RUN",
+      "approval_state": "AWAITING_FORMAL_REVIEW"
+    }
+  ],
+  "package_dependency_order": [
+    "SEC-RM-WP-00",
+    "SEC-RM-WP-01",
+    "SEC-RM-WP-02",
+    "SEC-RM-WP-03",
+    "SEC-RM-WP-04",
+    "SEC-RM-WP-05",
+    "SEC-RM-WP-06",
+    "SEC-RM-WP-07",
+    "SEC-RM-WP-08",
+    "SEC-RM-WP-09",
+    "SEC-RM-WP-10",
+    "SEC-RM-WP-11",
+    "SEC-RM-WP-12",
+    "SEC-RM-WP-13",
+    "SEC-RM-WP-14",
+    "SEC-RM-WP-15",
+    "SEC-RM-WP-16"
+  ],
+  "control_allocation_summary": {
+    "source_control_count": 24,
+    "primary_allocated_count": 24,
+    "unique_primary_allocated_count": 24,
+    "unallocated_controls": [],
+    "duplicate_primary_allocations": [],
+    "control_ids": [
+      "SCA-APP-001",
+      "SCA-BOOT-001",
+      "SCA-CAPTURE-001",
+      "SCA-DIAG-001",
+      "SCA-IMPORT-001",
+      "SCA-IPC-001",
+      "SCA-KERNEL-001",
+      "SCA-KEY-001",
+      "SCA-MODEM-001",
+      "SCA-NET-001",
+      "SCA-NETPOL-001",
+      "SCA-PARSER-001",
+      "SCA-PHYSICAL-001",
+      "SCA-PORTAL-001",
+      "SCA-POWER-001",
+      "SCA-PRIVACY-001",
+      "SCA-PROVISION-001",
+      "SCA-RECOVERY-001",
+      "SCA-ROLLBACK-001",
+      "SCA-SERVICE-001",
+      "SCA-SESSION-001",
+      "SCA-STORAGE-001",
+      "SCA-SUPPLY-001",
+      "SCA-UPDATE-001"
+    ]
+  },
+  "linked_verification_scenarios": [
+    {
+      "id": "TC-FLOW-RT-001",
+      "control_ids": [
+        "SCA-BOOT-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-FLOW-RT-002",
+      "control_ids": [
+        "SCA-ROLLBACK-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-FLOW-RT-003",
+      "control_ids": [
+        "SCA-ROLLBACK-001",
+        "SCA-UPDATE-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-FLOW-RT-004",
+      "control_ids": [
+        "SCA-IPC-001",
+        "SCA-APP-001",
+        "SCA-PORTAL-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-FLOW-RT-005",
+      "control_ids": [
+        "SCA-IPC-001",
+        "SCA-SESSION-001",
+        "SCA-PORTAL-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-FLOW-RT-006",
+      "control_ids": [
+        "SCA-SESSION-001",
+        "SCA-PORTAL-001",
+        "SCA-CAPTURE-001",
+        "SCA-PRIVACY-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-FLOW-RT-007",
+      "control_ids": [
+        "SCA-KERNEL-001",
+        "SCA-SERVICE-001",
+        "SCA-IPC-001",
+        "SCA-APP-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-FLOW-RT-008",
+      "control_ids": [
+        "SCA-SESSION-001",
+        "SCA-KEY-001",
+        "SCA-STORAGE-001",
+        "SCA-DIAG-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-FLOW-RT-009",
+      "control_ids": [
+        "SCA-KERNEL-001",
+        "SCA-MODEM-001",
+        "SCA-PARSER-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-FLOW-RT-010",
+      "control_ids": [
+        "SCA-NET-001",
+        "SCA-MODEM-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-FLOW-RT-011",
+      "control_ids": [
+        "SCA-NET-001",
+        "SCA-NETPOL-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-FLOW-RT-012",
+      "control_ids": [
+        "SCA-SUPPLY-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-FLOW-RT-013",
+      "control_ids": [
+        "SCA-SUPPLY-001",
+        "SCA-KEY-001",
+        "SCA-PROVISION-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-FLOW-RT-014",
+      "control_ids": [
+        "SCA-PROVISION-001",
+        "SCA-PHYSICAL-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-FLOW-RT-015",
+      "control_ids": [
+        "SCA-SERVICE-001",
+        "SCA-CAPTURE-001",
+        "SCA-PRIVACY-001",
+        "SCA-DIAG-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-FLOW-RT-016",
+      "control_ids": [
+        "SCA-ROLLBACK-001",
+        "SCA-UPDATE-001",
+        "SCA-KEY-001",
+        "SCA-RECOVERY-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-FLOW-RT-017",
+      "control_ids": [
+        "SCA-UPDATE-001",
+        "SCA-SERVICE-001",
+        "SCA-STORAGE-001",
+        "SCA-RECOVERY-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-FLOW-RT-018",
+      "control_ids": [
+        "SCA-PHYSICAL-001",
+        "SCA-POWER-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-FLOW-RT-019",
+      "control_ids": [
+        "SCA-APP-001",
+        "SCA-PARSER-001",
+        "SCA-IMPORT-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-FLOW-RT-020",
+      "control_ids": [
+        "SCA-NET-001",
+        "SCA-NETPOL-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-FLOW-RT-021",
+      "control_ids": [
+        "SCA-SESSION-001",
+        "SCA-PRIVACY-001",
+        "SCA-IMPORT-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-FLOW-RT-022",
+      "control_ids": [
+        "SCA-KERNEL-001",
+        "SCA-CAPTURE-001",
+        "SCA-PARSER-001",
+        "SCA-POWER-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-FLOW-RT-023",
+      "control_ids": [
+        "SCA-SESSION-001",
+        "SCA-KEY-001",
+        "SCA-STORAGE-001",
+        "SCA-RECOVERY-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-THREAT-RT-001",
+      "control_ids": [
+        "SCA-BOOT-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-THREAT-RT-002",
+      "control_ids": [
+        "SCA-ROLLBACK-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-THREAT-RT-003",
+      "control_ids": [
+        "SCA-UPDATE-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-THREAT-RT-004",
+      "control_ids": [
+        "SCA-APP-001",
+        "SCA-PORTAL-001",
+        "SCA-IMPORT-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-THREAT-RT-005",
+      "control_ids": [
+        "SCA-IPC-001",
+        "SCA-PORTAL-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-THREAT-RT-006",
+      "control_ids": [
+        "SCA-SESSION-001",
+        "SCA-PORTAL-001",
+        "SCA-CAPTURE-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-THREAT-RT-007",
+      "control_ids": [
+        "SCA-KERNEL-001",
+        "SCA-SERVICE-001",
+        "SCA-APP-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-THREAT-RT-008",
+      "control_ids": [
+        "SCA-SESSION-001",
+        "SCA-KEY-001",
+        "SCA-STORAGE-001",
+        "SCA-DIAG-001",
+        "SCA-IMPORT-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-THREAT-RT-009",
+      "control_ids": [
+        "SCA-KERNEL-001",
+        "SCA-MODEM-001",
+        "SCA-PARSER-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-THREAT-RT-010",
+      "control_ids": [
+        "SCA-NET-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-THREAT-RT-011",
+      "control_ids": [
+        "SCA-NETPOL-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-THREAT-RT-012",
+      "control_ids": [
+        "SCA-SUPPLY-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-THREAT-RT-013",
+      "control_ids": [
+        "SCA-SUPPLY-001",
+        "SCA-KEY-001",
+        "SCA-PROVISION-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-THREAT-RT-014",
+      "control_ids": [
+        "SCA-PROVISION-001",
+        "SCA-PHYSICAL-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-THREAT-RT-015",
+      "control_ids": [
+        "SCA-CAPTURE-001",
+        "SCA-PRIVACY-001",
+        "SCA-DIAG-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-THREAT-RT-016",
+      "control_ids": [
+        "SCA-UPDATE-001",
+        "SCA-SESSION-001",
+        "SCA-KEY-001",
+        "SCA-PHYSICAL-001",
+        "SCA-RECOVERY-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-THREAT-RT-017",
+      "control_ids": [
+        "SCA-STORAGE-001",
+        "SCA-RECOVERY-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TC-THREAT-RT-018",
+      "control_ids": [
+        "SCA-KERNEL-001",
+        "SCA-CAPTURE-001",
+        "SCA-POWER-001"
+      ],
+      "execution_status": "PLANNED_NOT_EXECUTED"
+    }
+  ],
+  "evidence_bundle_minimum": [
+    "Source commit/build manifest/image digest/builder identity",
+    "Exact kernel/BSP/firmware/board and relevant boot/fuse/debug state",
+    "Effective D-Bus/Unix/SELinux/systemd/sandbox/firewall/boot-update configuration",
+    "Test case revision, evidence level, fixture, setup, inputs, expected/observed result, outcome and cleanup",
+    "Logs/artifacts with sensitive fields minimized and access-controlled",
+    "Reviewer, authority, deviations, residual risk, affected configuration and retest trigger"
+  ],
+  "change_control": [
+    "Reuse canonical issues; avoid duplicate tickets.",
+    "Assign one named accountable maintainer per issue; otherwise record UNSTAFFED and escalation authority.",
+    "Dependency/control-owner/evidence-level/gate changes update JSON and static tests together.",
+    "Control promotion requires code/configuration, exact-image or hardware evidence and review.",
+    "Hardware, trust-anchor, signing, key hierarchy or service-boundary changes require ADR/change control."
+  ],
+  "source_references": [
+    "SPEC/34-prototype-readiness-and-architecture-baseline.md",
+    "SPEC/security-control-allocation-and-verification-matrix.md",
+    "SPEC/system-security-threat-model.md",
+    "SPEC/system-data-flow-and-attack-surface-map.md",
+    "SPEC/07-security-architecture.md",
+    "SPEC/25-build-system-ci-cd-reproducible-builds-and-release-engineering.md",
+    "SPEC/26-testing-strategy-quality-assurance-and-verification-engineering.md",
+    "SPEC/33-architecture-integration-and-consistency-review.md",
+    "tests/traceability.csv"
+  ]
+}
