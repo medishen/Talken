@@ -72,7 +72,7 @@ class ProductSafetyHazardRegisterTests(unittest.TestCase):
             {"HW-092", "HW-125", "RAD-009", "RAD-017"},
         )
 
-    def test_candidate_standards_and_market_scope_are_not_overstated(self) -> None:
+    def test_hazard_catalogue_and_market_scope_are_not_overstated(self) -> None:
         for row in self.rows:
             self.assertEqual(row["market_applicability"], "OPEN_BY_SKU_AND_LAUNCH_MARKET")
         for hazard in self.summary["hazards"]:
@@ -89,7 +89,7 @@ class ProductSafetyHazardRegisterTests(unittest.TestCase):
         self.assertFalse(boundary["ip_rf_sar_emc_acoustic_or_safety_compliance_claim_authorized"])
         self.assertTrue(boundary["no_numeric_thresholds_invented"])
 
-    def test_all_hazards_define_safe_state_and_verification_route(self) -> None:
+    def test_all_hazards_have_sources_and_review_states(self) -> None:
         for hazard in self.summary["hazards"]:
             self.assertTrue(hazard["title"])
             self.assertTrue(hazard["requirement_ids"])
