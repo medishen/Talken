@@ -51,6 +51,10 @@ class SecurityImplementationRoadmapTests(unittest.TestCase):
  def test_p0_host_does_not_claim_hardware_proof(self):
   p0=next(x for x in self.r["phases"] if x["id"]=="PH-01");self.assertIn("hardware-backed security claims"," ".join(p0["prohibited"]).lower())
   w=next(x for x in self.r["work_packages"] if x["id"]=="SEC-RM-WP-11");self.assertEqual(w["phase"],"P1_CANDIDATE_BOARD");self.assertTrue(any("QEMU cannot prove" in x for x in w["non_goals"]))
+ def test_waivers_and_evidence_requirements_are_part_of_release_package(self):
+  wp=next(x for x in self.r["work_packages"] if x["id"]=="SEC-RM-WP-16")
+  self.assertTrue(any("waivers" in item.lower() and "expiry" in item.lower() for item in wp["definition_of_done"]))
+  self.assertTrue(all(x["evidence_required"] for x in self.r["work_packages"]))
  def test_no_individual_owner_or_gate_fabricated(self):
   for p in self.r["work_packages"]:self.assertNotIn("@",p["lead_role"]);self.assertEqual(p["owner_assignment_state"],"ROLE_DEFINED_UNASSIGNED")
   for g in self.r["gate_model"]:self.assertNotEqual(g["current_status"],"PASSED")
