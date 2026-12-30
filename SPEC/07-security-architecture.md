@@ -429,3 +429,8 @@ Secrets, credentials, keys, owner content, precise location, biometric material,
 Raw production core dumps are not persisted by default. Diagnostics exports are owner-initiated, previewed, authorized and protected; automatic cloud upload or hidden support access is not introduced. Persistent diagnostic storage, symbols, crash metadata and export bundles require access control, minimization, bounded retention and integrity protection.
 
 See [27 — Observability, Diagnostics, Logging and Crash Reporting](27-observability-diagnostics-logging-and-crash-reporting.md), ADR-0024 (PROPOSED), OBS-007..OBS-020 and OBS-028..OBS-040.
+
+
+## Recovery, storage and regulatory integration
+
+Recovery behavior must preserve the trust boundaries in this document. [28 — System Reliability](28-system-reliability-fault-tolerance-and-recovery-engineering.md) separates restart, rollback, repair and destructive reset; [30 — Storage and Data Integrity](30-storage-persistence-and-data-integrity-architecture.md) defines key-unavailable, corruption and erase semantics without automatic data reinitialization. [32 — Product Safety and Regulatory Readiness](32-product-safety-regulatory-and-compliance-readiness.md) adds date-aware cybersecurity and product-safety obligations, while [34 — Prototype Readiness](34-prototype-readiness-and-architecture-baseline.md) confines test keys and permissive debug policies to development.
