@@ -430,3 +430,12 @@ The Permission / Portal Broker publishes authoritative grant and revocation outc
 A restricted security-event component may collect minimized events from services. Privacy access history, security events, diagnostics and analytics remain logically separated, bounded and access-controlled. Events must not contain media, audio, message, clipboard, precise-location or credential payloads.
 
 See [21 — Privacy Controls, Permissions and Security Transparency](21-privacy-controls-permissions-and-security-transparency.md) and ADR-0018 (PROPOSED). Exact D-Bus interfaces, event schema, retention and storage quotas remain OPEN pending implementation design.
+
+
+## 16. Privacy state and security-event integration
+
+The Permission / Portal Broker publishes authoritative grant and revocation outcomes. Domain services publish attributable active-session state and revocation/teardown outcomes for their own capabilities. The shell consumes these contracts for indicators and dashboard presentation but is not a policy authority.
+
+A restricted security-event component may collect minimized events from services. Privacy access history, security events, diagnostics and analytics remain logically separated, bounded and access-controlled. Events must not contain media, audio, message, clipboard, precise-location or credential payloads.
+
+See [21 — Privacy Controls, Permissions and Security Transparency](21-privacy-controls-permissions-and-security-transparency.md) and ADR-0018 (PROPOSED). Exact D-Bus interfaces, event schema, retention and storage quotas remain OPEN pending implementation design.
