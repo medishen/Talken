@@ -1,8 +1,8 @@
 # TALKEN Specification
 
-> **Status:** Initial draft  
+> **Status:** Draft — integrated architecture baseline candidate; not a hardware design freeze  
 > **Product direction:** Smart phone  
-> **Specification version:** 0.1.0
+> **Specification version:** 0.2.0
 
 This directory contains the normative product and engineering specification for TALKEN.
 
@@ -40,6 +40,13 @@ The specification defines what TALKEN is intended to be, the constraints that sh
 | [25 — Build System, CI/CD, Reproducible Builds and Release Engineering](25-build-system-ci-cd-reproducible-builds-and-release-engineering.md) | Yocto build inputs, CI/CD, build isolation, reproducibility, SBOM, provenance, signing and release promotion | Draft |
 | [26 — Testing Strategy, Quality Assurance and Verification Engineering](26-testing-strategy-quality-assurance-and-verification-engineering.md) | Requirement traceability, test levels, kernel/Yocto/QEMU tests, HIL, fault injection, reliability, performance and release quality gates | Draft |
 | [27 — Observability, Diagnostics, Logging and Crash Reporting](27-observability-diagnostics-logging-and-crash-reporting.md) | Structured logs, system health, metrics, traces, crash handling, diagnostic export, privacy and power-aware observability | Draft |
+| [28 — System Reliability, Fault Tolerance and Recovery Engineering](28-system-reliability-fault-tolerance-and-recovery-engineering.md) | Failure domains, health supervision, bounded restart/retry, degraded modes, boot/update and data-preserving recovery | Draft |
+| [29 — Performance, Responsiveness and Resource-Budget Architecture](29-performance-responsiveness-and-resource-budget-architecture.md) | Workload catalog, CPU/RAM/storage budgets, responsiveness, thermal/power behavior and performance evidence | Draft |
+| [30 — Storage, Persistence and Data-Integrity Architecture](30-storage-persistence-and-data-integrity-architecture.md) | Storage classes, transactions, durability, flash endurance, corruption recovery, backup/restore and erasure | Draft |
+| [31 — Hardware/Software Platform Integration Readiness](31-hardware-software-platform-integration-readiness.md) | Whole-platform qualification, Linux/Yocto BSP, drivers, firmware, vendor support and candidate selection gates | Draft |
+| [32 — Product Safety, Regulatory and Compliance Readiness](32-product-safety-regulatory-and-compliance-readiness.md) | Hazard analysis, market applicability, standards, conformity evidence, battery/RF/thermal and lifecycle obligations | Draft |
+| [33 — Architecture Integration and Consistency Review](33-architecture-integration-and-consistency-review.md) | Canonical ownership, cross-domain invariants, dependencies, traceability and architecture review | Draft |
+| [34 — Prototype Readiness and Architecture Baseline](34-prototype-readiness-and-architecture-baseline.md) | P0–P3 prototype tiers, G0–G5 gates, evidence packages, blockers and next implementation sequence | Draft |
 | [Decisions](decisions/README.md) | Architecture Decision Records (ADRs) | Active |
 
 Additional electrical, power, mechanical, manufacturing, security, and validation specifications will be added as their requirements become sufficiently defined.
@@ -93,6 +100,14 @@ Requirements use stable identifiers:
 - `BLD-xxx`: build inputs, build environment, CI/CD, test gates, reproducibility, SBOM, provenance, signing and release engineering requirements (BLD-001..BLD-034).
 - `TST-xxx`: test strategy, requirement traceability, test environments, kernel/Yocto/emulator/HIL validation, security, performance, evidence and release quality requirements (TST-001..TST-040).
 - `OBS-xxx`: observability, structured logs, health/readiness, metrics, traces, crash handling, diagnostic bundles, privacy, retention and resource-overhead requirements (OBS-001..OBS-040).
+
+- `REL-xxx`: failure domains, health supervision, bounded recovery, degraded operation, watchdogs, boot/update recovery and reliability verification (REL-001..REL-035).
+- `PERF-xxx`: workload-based responsiveness, CPU/memory/storage/network, thermal, energy, benchmark and resource-budget requirements (PERF-001..PERF-035).
+- `DUR-xxx`: authoritative persistence, transaction durability, filesystem/database evaluation, flash endurance, data integrity, backup/restore and erasure requirements (DUR-001..DUR-035).
+- `INTG-xxx`: evidence-based hardware/software platform qualification, BSP/kernel/driver/firmware, subsystem integration, vendor and supply requirements (INTG-001..INTG-035).
+- `SAFE-xxx`: hazard analysis, electrical/battery/thermal/mechanical/RF safety, market law, standards, conformity and post-market requirements (SAFE-001..SAFE-035).
+- `ARCH-xxx`: cross-spec ownership, invariants, ADR authority, requirement/test traceability, dependency and architecture-review requirements (ARCH-001..ARCH-035).
+- `PROT-xxx`: P0–P3 prototype levels, G0–G5 entry/exit gates, evidence package, blockers and prototype change-control requirements (PROT-001..PROT-035).
 
 Identifiers should remain stable when wording changes. Retired requirements should be marked as such rather than having their identifiers reused.
 
