@@ -429,3 +429,10 @@ The application network policy remains default-deny as defined by APP-009 and is
 - **APP-028:** Applications MUST NOT administer host firewall, routes, DNS, VPN, modem or network configuration.
 - **APP-029:** Fine-grained per-app or per-destination enforcement MUST NOT be claimed until app identity attribution and packet enforcement are validated.
 - **APP-030:** Background network activity MUST be governed by application lifecycle, owner policy and power constraints.
+
+
+## 17. Privacy dashboard and permission transparency integration
+
+The Permission / Portal Broker remains the authority for application grants. The system shell and Settings UI MUST NOT independently authorize access or treat a locally stored UI state as enforcement. Domain services must validate grants at operation/session boundaries and report authoritative active-use state.
+
+The owner-facing dashboard, permission lifecycle, capability-specific grant semantics, revocation behavior, clipboard policy and access-history requirements are defined in [21 — Privacy Controls, Permissions and Security Transparency](21-privacy-controls-permissions-and-security-transparency.md). Existing application permissions remain default-deny; declarations and installation do not grant capabilities. App updates must not silently expand grants, and removal revokes all app grants.
