@@ -236,15 +236,6 @@ CSV_FIELDS = [
 ]
 
 
-def compact(value: str, limit: int) -> str:
-    """Bound a catalogue summary field while keeping complete detail in this source/plan."""
-    value = " ".join(value.split()).rstrip(".")
-    if len(value) <= limit:
-        return value + "."
-    clipped = value[: limit - 1].rsplit(" ", 1)[0].rstrip(";,:.")
-    return clipped + "…"
-
-
 def read_csv(path: Path) -> list[dict[str, str]]:
     with path.open(encoding="utf-8-sig", newline="") as stream:
         return list(csv.DictReader(stream))
