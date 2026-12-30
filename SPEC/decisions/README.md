@@ -18,7 +18,9 @@ An ADR records not only the selected option, but also the context, constraints, 
 - [ADR-0010 — Serviceable Modular Mechanical Architecture](ADR-0010-serviceable-mechanical-architecture.md) — PROPOSED
 - [ADR-0011 — Hardware-Enforced Battery Safety and System-Managed Energy Policy](ADR-0011-battery-safety-and-energy-policy.md) — PROPOSED
 - [ADR-0012 — Brokered Multi-Radio Architecture and Baseband Isolation](ADR-0012-brokered-radio-and-baseband-isolation.md) — PROPOSED
-- [ADR-0013 — Layered Linux Audio Stack and Brokered Product Audio Policy](ADR-0013-layered-linux-audio-stack.md) — ACCEPTED\n- [ADR-0014 — Brokered Camera Capture and Conditional libcamera Baseline](ADR-0014-brokered-camera-capture-and-libcamera.md) — ACCEPTED
+- [ADR-0013 — Layered Linux Audio Stack and Brokered Product Audio Policy](ADR-0013-layered-linux-audio-stack.md) — ACCEPTED
+- [ADR-0014 — Brokered Camera Capture and Conditional libcamera Baseline](ADR-0014-brokered-camera-capture-and-libcamera.md) — ACCEPTED
+- [ADR-0015 — Brokered Location and Sensor Services with Linux IIO Baseline](ADR-0015-brokered-location-and-sensor-services.md) — ACCEPTED
 
 ## When to create an ADR
 
