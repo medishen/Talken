@@ -128,7 +128,7 @@ The services below are logical contracts. The final process count and exact daem
 
 | Logical service | Owns / controls | Primary dependencies |
 |---|---|---|
-| Identity & Profile Service | Local owner profile, owner lifecycle, profile metadata | Protected device state, Key Broker |
+| Identity & Profile Service | Local owner profile, owner lifecycle, profile metadata, and owner-profile-scoped preference records | Protected device state, Key Broker |
 | Authentication Service | Credential verification, lock/unlock state, authentication outcomes | Secure key facilities, owner profile |
 | Key Broker | Controlled key activation/release and key-state lifecycle; never exports raw keys to apps | Hardware-backed key facilities, storage encryption |
 | Permission & Portal Broker | Owner grants, application capability decisions, portal authorization | App identity, SELinux, D-Bus policy |
@@ -136,7 +136,7 @@ The services below are logical contracts. The final process count and exact daem
 | Application Lifecycle Manager | App lifecycle policy and coordination | Flatpak, compositor, cgroups v2, Power Manager |
 | Notification Service | Notification records, delivery state, lock-screen redaction metadata | Application identity, owner/lock state, portals |
 | Update & Recovery Manager | Update authorization/status and recovery coordination | RAUC, boot metadata, verified boot |
-| Device Configuration Service | Owner preferences and device configuration policy | Identity/Profile, hardware services |
+| Device Configuration Service | Device-wide configuration policy, system defaults, and device-level configuration state; it does not own owner-profile preference records or policies owned by domain services | Identity/Profile, hardware services |
 | Diagnostics Service | Bounded system/security diagnostics and health state | systemd/journald, service health interfaces |
 
 Authentication and Key Broker MUST be separate authorization responsibilities even if a prototype initially hosts them in one process. A successful credential check does not by itself authorize an arbitrary caller to read owner data.
@@ -222,6 +222,7 @@ Each data owner is authoritative for writes and schema changes.
 | Data | Authoritative owner | Access pattern |
 |---|---|---|
 | Owner profile and profile preferences | Identity/Profile Service | Authenticated internal API |
+| Device-wide configuration policy and device-level configuration state | Device Configuration Service | Authorized internal API; policy-specific operations may delegate to the authoritative domain service |
 | Credentials and key metadata | Authentication Service / Key Broker | Narrow privileged API; no raw key export |
 | App permissions and grants | Permission & Portal Broker | Owner-authorized portal/API |
 | Contacts | Contacts Service | Scoped broker methods |
@@ -237,6 +238,13 @@ Each data owner is authoritative for writes and schema changes.
 | Diagnostic records | Diagnostics Service | Restricted export, redact sensitive content |
 
 The authoritative owner MAY delegate storage operations to a shared storage layer, but schema authority and access policy remain with the logical dataset owner.
+
+**Settings ownership rule:** the Settings UI/API is a user-facing client/facade, not a universal data owner or privileged policy authority. It MUST route each operation to the service that owns the affected data or policy:
+- owner-profile-scoped preferences (for example a per-owner shell appearance preference) belong to Identity & Profile Service;
+- device-wide configuration policy and device-level configuration state belong to Device Configuration Service;
+- connectivity, power, audio, privacy grants, and other domain policies remain owned by their respective authoritative services.
+
+The Device Configuration Service MUST NOT create a second writable copy of owner-profile preference records. A shared UI may display settings from several services, but it MUST NOT bypass their authorization, commit, revocation, or lifecycle contracts. The first P0 settings vertical slice uses one low-risk profile-scoped preference owned by Identity & Profile Service; it does not introduce a separate Settings Service.
 
 ## 8. Cross-service workflows
 
