@@ -443,3 +443,12 @@ The companion [System-wide Security Threat Model](system-security-threat-model.m
 The register does not create a second set of normative security requirements and does not promote any proposed architecture choice to ACCEPTED. SPEC/07 remains normative. Threat severity is qualitative and must be reassessed when a target SoC, modem, build/release environment and production exposure are known. Documented controls are not verified controls: runtime, target-hardware and independent assessment evidence remain separate assurance levels.
 
 The current register is an architecture artifact only. No penetration test, runtime enforcement, candidate-hardware validation or independent security audit is claimed. Threat-specific owners must be assigned by the formally identified architecture/security authority; no individual owner is inferred here. G0 remains BLOCKED, ADR-0031 remains PROPOSED and P0 remains NOT STARTED.
+
+
+## 26. System data-flow and attack-surface mapping
+
+The companion [System Data-Flow and Attack-Surface Map](system-data-flow-and-attack-surface-map.md) maps 37 logical data/control flows and 30 attack-surface entries across boot, build/release, provisioning, identity, applications, IPC, telephony, networking, media, sensors, input, USB, power, storage, updates, recovery and diagnostics. It records data sensitivity classes, trust-boundary crossings, authorization authority, ingress validation, persistence, logging/export, failure behavior and feature applicability.
+
+This map supplements rather than replaces SPEC/07, SPEC/08, SPEC/09, SPEC/10 and the domain specifications. The paths are architecture-level, not observed implementation call graphs or traffic captures. Candidate physical transports are not selected interfaces. Optional radios, camera, NFC, location, sensor and USB capabilities remain conditional on product scope and hardware validation.
+
+Static consistency is checked by `tests/test_system_data_flow_map.py` and mapped through `TC-FLOW-001` to SEC-022. The 24 `TC-FLOW-RT-001..024` scenarios remain planned, not implemented or executed. No runtime flow observation, hardware probe, fuzzing, penetration test or independent review is claimed. G0 remains BLOCKED, ADR-0031 PROPOSED and P0 NOT STARTED.
