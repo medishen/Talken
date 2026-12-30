@@ -466,5 +466,32 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         self.assertEqual(self.exchange["evidence_boundary"]["runtime_tests"], "not-implemented")
 
 
+    def test_session_manager_verifies_the_original_connection_with_the_bus_daemon(self) -> None:
+        binding = self.exchange["session_binding_exchange"]
+        verification = binding["verification_by_session_manager"]
+        self.assertIn("org.freedesktop.DBus.GetConnectionCredentials", verification["bus_daemon_credentials"])
+        self.assertIn("directly", verification["bus_daemon_credentials"])
+        self.assertIn("not authoritative", verification["bus_daemon_credentials"])
+        self.assertIn("org.freedesktop.DBus.GetId", verification["bus_instance_identity"])
+        self.assertIn("not reused", verification["unique_name_semantics"])
+        self.assertIn("file descriptor", verification["connection_exclusivity"].lower())
+        self.assertFalse(binding["request_semantics"]["forwarded_credentials_are_authoritative"])
+        self.assertIn("GetConnectionCredentials", self.exchange_document)
+        self.assertIn("GetId", self.exchange_document)
+
+    def test_bus_daemon_and_service_instance_restarts_invalidate_binding_references(self) -> None:
+        binding = self.exchange["session_binding_exchange"]
+        self.assertIn("bus-instance ID", binding["response"]["bus_instance_id"])
+        self.assertIn(
+            "changes on Session Manager restart",
+            binding["response"]["session_manager_instance_generation"],
+        )
+        self.assertIn(
+            "D-Bus daemon instance ID changes on restart",
+            self.exchange["freshness_and_resynchronization"]["bus_restart"],
+        )
+        self.assertTrue(any("bus daemon" in item.lower() for item in self.exchange["explicitly_open"]))
+
+
 if __name__ == "__main__":
     unittest.main()
