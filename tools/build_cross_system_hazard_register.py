@@ -220,12 +220,9 @@ SCENARIOS: list[dict[str, object]] = [
 ]
 
 CSV_FIELDS = [
-    "hazard_id", "title", "interaction_domains", "linked_hazard_ids",
-    "requirement_refs", "candidate_phase", "scope",
-    "initiating_failure_chain", "hazardous_situation", "potential_harm",
-    "documented_architecture_controls", "candidate_cross_system_controls",
-    "expected_safe_state", "verification_evidence_plan", "owner_roles",
-    "severity", "likelihood", "residual_risk", "evidence_status", "review_state",
+    "hazard_id", "title", "linked_hazard_ids", "requirement_refs",
+    "candidate_phase", "scope", "severity", "likelihood",
+    "residual_risk", "evidence_status", "review_state",
 ]
 
 
@@ -249,19 +246,10 @@ def build_outputs() -> tuple[list[dict[str, str]], dict[str, object]]:
         row = {
             "hazard_id": hazard_id,
             "title": str(item["title"]),
-            "interaction_domains": ";".join(item["interaction_domains"]),
             "linked_hazard_ids": ";".join(linked),
             "requirement_refs": ";".join(item["requirements"]),
             "candidate_phase": phase,
             "scope": str(item["scope"]),
-            "initiating_failure_chain": str(item["chain"]),
-            "hazardous_situation": str(item["situation"]),
-            "potential_harm": str(item["harm"]),
-            "documented_architecture_controls": str(item["architecture"]),
-            "candidate_cross_system_controls": str(item["candidate"]),
-            "expected_safe_state": str(item["safe_state"]),
-            "verification_evidence_plan": str(item["verification"]),
-            "owner_roles": ";".join(item["owners"]),
             "severity": "UNASSESSED",
             "likelihood": "UNASSESSED",
             "residual_risk": "UNASSESSED_NOT_ACCEPTED",
