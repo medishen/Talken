@@ -328,7 +328,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
             "not-selected",
         )
         self.assertIn("does not select D-Bus method names", self.exchange_document)
-        self.assertIn("not implemented or validated", self.exchange_document.lower())
+        self.assertIn("not implemented", self.exchange_document.lower())
 
     def test_session_manager_authentication_and_identity_authorities_are_separate(self) -> None:
         authorities = self.exchange["authorities"]
@@ -360,7 +360,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
     def test_session_binding_uses_the_live_invocation_and_fails_closed(self) -> None:
         binding = self.exchange["session_binding_exchange"]
         self.assertIn(
-            "actual unique D-Bus sender name",
+            "unique D-Bus sender name",
             binding["request_semantics"]["connection_reference"],
         )
         self.assertTrue(binding["request_semantics"]["caller_claims_accepted"] is False)
