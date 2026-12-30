@@ -19,6 +19,7 @@ on:
 
 permissions:
   contents: read
+  issues: read
 
 jobs:
   specification:
@@ -32,8 +33,10 @@ jobs:
       - name: Check Python version
         run: python3 -c "import sys; assert sys.version_info >= (3, 10), sys.version"
 
-      - name: Validate specification structure
-        run: python3 tools/validate_spec.py
+      - name: Validate specification structure and GitHub issue references
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 tools/validate_spec.py --check-github-issues --repository "$GITHUB_REPOSITORY"
 
       - name: Run validator unit tests
         run: python3 -m unittest discover -s tests -v
