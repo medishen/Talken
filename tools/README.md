@@ -24,4 +24,4 @@ The validator checks:
 
 A successful run is a structural documentation check only. It does not validate remote non-issue URLs, anchor fragments, bare numeric issue references, architectural meaning, requirement-to-test execution, security, hardware behavior, regulatory conformity, or product readiness. GitHub Issue/PR existence is checked only when `--check-github-issues` is enabled. Human review and retained test evidence remain necessary.
 
-The validator runs locally and in the lightweight GitHub Actions workflow at `.github/workflows/spec-validation.yml`. The initial traceability registry is intentionally empty; coverage remains incomplete until real test cases and evidence are added. This remaining implementation work is tracked in Issue #163.
+The validator runs locally and in the lightweight GitHub Actions workflow at `.github/workflows/spec-validation.yml`. The current `tests/traceability.csv` contains only its header; CI reports 0/768 requirements mapped and keeps that gap visible. Populate it only with real test/analysis cases and retained evidence. Issue #163 remains open for this work.
