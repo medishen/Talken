@@ -332,3 +332,15 @@ The data and identity architecture can be promoted to an implementation baseline
 - [D-Bus Specification — Authentication](https://dbus.freedesktop.org/doc/dbus-specification.html)
 - [systemd-homed documentation](https://www.freedesktop.org/software/systemd/man/257/systemd-homed.html)
 - [07 — Security Architecture](07-security-architecture.md)
+
+
+## 15. Hardware-backed identity and owner key lifecycle
+
+The detailed key classes, hardware trust boundaries, Key Broker, provider abstraction, provisioning, optional TEE/SE, attestation and validation requirements are defined in [19 — Trusted Hardware and Key Management Architecture](19-trusted-hardware-and-key-management-architecture.md) and proposed [ADR-0016](decisions/ADR-0016-trusted-hardware-and-key-management.md).
+
+- **IDN-025:** Device identity private keys MUST be unique per device and protected from ordinary applications; hardware-backed non-exportable storage SHOULD be used where supported and verified.
+- **IDN-026:** Owner-data keys MUST remain distinct from device identity, SIM/subscriber, application and update-signing keys.
+- **IDN-027:** Owner-data key release MUST preserve BFU/AFU behavior and be mediated by Authentication and Key Broker policy.
+- **IDN-028:** Applications MUST NOT receive raw owner-data keys or unrestricted cryptographic key handles.
+- **IDN-029:** Credential reset without proof of access to existing data keys MUST NOT silently preserve or decrypt prior owner data.
+- **IDN-030:** Ownership transfer and factory reset MUST invalidate owner-specific key material and grants while preserving immutable device trust anchors.
