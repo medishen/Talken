@@ -477,3 +477,10 @@ Its static consistency test is `tests/test_security_implementation_roadmap.py`, 
 The companion [H1 Security Requirement Review and Control Crosswalk](h1-security-review-and-gap-review.md), tracked in [#170](https://github.com/medishen/Talken/issues/170), evaluates the current 570 H1 triage rows against explicit requirement IDs/ranges in the Security Control Allocation Matrix. It finds 341 rows with an explicit logical control reference and 229 without one. The row-level CSV links explicit matches to their existing threat, planned verification, data-flow and attack-surface references; it does not infer links from keyword similarity. The 229 unmatched rows require domain-owner/QA disposition, not automatic control assignment.
 
 This is a documentation and static-consistency artifact only. The 24 controls remain NOT_IMPLEMENTED, NOT_RUN and AWAITING_FORMAL_REVIEW; the linked runtime scenarios remain PLANNED_NOT_EXECUTED. H1 is a heuristic review tier, not an approved risk rating. G0 remains BLOCKED, ADR-0031 PROPOSED and P0 NOT STARTED.
+
+
+## 30. Corrected H1 crosswalk and hardware-domain assurance routing
+
+The H1 triage input boundary was corrected to exclude domain labels and to separate safety, security, data, connectivity and power/performance signals. The rebuilt [H1 Security Requirement Review and Control Crosswalk](h1-security-review-and-gap-review.md) now covers 414 H1 rows: 268 have explicit requirement references in the control matrix and 146 do not. The crosswalk is a planning reference, not a security coverage rate.
+
+The [Hardware-Domain H1 Gap Review and Assurance Routing](hardware-h1-subsystem-review-and-assurance-routing.md) identifies 48 hardware-domain H1 rows without an explicit SCA reference and routes them to 15 security-control candidate reviews, 23 safety/regulatory/physical reviews, 8 functional/platform integration reviews and 2 power/performance reviews. Candidate SCA references are not applied automatically. All control and gate evidence boundaries remain unchanged; G0 BLOCKED, ADR-0031 PROPOSED and P0 NOT STARTED.
