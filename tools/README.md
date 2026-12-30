@@ -18,4 +18,4 @@ The validator checks:
 
 A successful run is a structural documentation check only. It does not validate remote URLs, anchor fragments, GitHub issue existence, architectural meaning, requirement-to-test execution, security, hardware behavior, regulatory conformity, or product readiness. Human review and retained test evidence remain necessary.
 
-The initial validator is local-only. CI integration and additional requirement-to-test / issue-reference traceability checks remain tracked in Issue #163.
+The validator runs locally and in the lightweight GitHub Actions workflow at `.github/workflows/spec-validation.yml`. Additional requirement-to-test traceability and GitHub issue-reference checks remain tracked in Issue #163.
