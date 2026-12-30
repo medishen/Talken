@@ -488,3 +488,8 @@ The Diagnostics Coordinator is a logical cross-service collection/export respons
 Service logs use stable event codes and structured fields; metrics use documented units and low-cardinality dimensions. Trace context may cross asynchronous D-Bus operations where enabled, but is bounded and contains no identity or secret data. A telemetry/diagnostic backend failure must never block the service operation.
 
 See [27 — Observability, Diagnostics, Logging and Crash Reporting](27-observability-diagnostics-logging-and-crash-reporting.md), Issue #54 and ADR-0024 (PROPOSED).
+
+
+## Reliability, resource and persistence contracts
+
+Every logical service shall align its health/readiness, restart, degraded state and dependency recovery with [28 — System Reliability](28-system-reliability-fault-tolerance-and-recovery-engineering.md). Workload latency, resource allocation, backpressure and deferrable work are governed by [29 — Performance and Resource Budgets](29-performance-responsiveness-and-resource-budget-architecture.md). Authoritative state, durable commits and migration semantics are governed by [30 — Storage and Data Integrity](30-storage-persistence-and-data-integrity-architecture.md). These additions do not change the service ownership or D-Bus/portal boundaries accepted in ADR-0007.
