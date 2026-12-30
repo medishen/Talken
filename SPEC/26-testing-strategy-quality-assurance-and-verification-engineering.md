@@ -842,3 +842,8 @@ The test schema and traceability matrix shall register the additional requiremen
 - PROT-001..PROT-035 — prototype levels and gate evidence.
 
 Map each requirement to an analysis, inspection, host/QEMU, development-board, integrated-handset, HIL or external qualification method. Evidence categories must remain distinct. Prototype gates G0–G5 and levels P0–P3 are defined in [34 — Prototype Readiness](34-prototype-readiness-and-architecture-baseline.md).
+
+
+## Security control allocation (Stage 35)
+
+The [Security Control Allocation and Verification Matrix](security-control-allocation-and-verification-matrix.md) links each threat, data flow and attack surface to its logical enforcing owner, receiver-side enforcement point, normative requirements, planned tests and evidence package. `tests/test_security_control_allocation.py` checks that the matrix covers all source threat/flow/surface IDs and that test references and evidence boundaries are consistent. It is static repository validation only; it does not execute security controls or mark any planned runtime case passed.
