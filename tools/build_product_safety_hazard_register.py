@@ -236,6 +236,15 @@ CSV_FIELDS = [
 ]
 
 
+def compact(value: str, limit: int) -> str:
+    """Bound a catalogue summary field while keeping complete detail in this source/plan."""
+    value = " ".join(value.split()).rstrip(".")
+    if len(value) <= limit:
+        return value + "."
+    clipped = value[: limit - 1].rsplit(" ", 1)[0].rstrip(";,:.")
+    return clipped + "…"
+
+
 def read_csv(path: Path) -> list[dict[str, str]]:
     with path.open(encoding="utf-8-sig", newline="") as stream:
         return list(csv.DictReader(stream))
@@ -282,15 +291,14 @@ def build_outputs() -> tuple[list[dict[str, str]], dict[str, object]]:
             "hazard_id": hazard_id,
             "domain": hazard["domain"],
             "title": hazard["title"],
-            "situation": hazard["situation"],
-            "initiators": hazard["initiators"],
-            "harm": hazard["harm"],
-            "documented": hazard["documented"].split(". ", 1)[0] + ".",
-            "candidate": hazard["candidate"].split(". ", 1)[0] + ".",
-            "verification": hazard["verification"].split(". ", 1)[0] + ".",
-            "safe_state": hazard["safe_state"].split(". ", 1)[0] + ".",
-            "standards": hazard["standards"].split(". ", 1)[0] + ".",
-            "owner": hazard["owner"],
+            "situation": compact(hazard["situation"], 170),
+            "initiators": compact(hazard["initiators"], 125),
+            "harm": compact(hazard["harm"], 150),
+            "documented": compact(hazard["documented"], 120),
+            "candidate": compact(hazard["candidate"], 175),
+            "verification": compact(hazard["verification"], 175),
+            "safe_state": compact(hazard["safe_state"], 130),
+            "standards": compact(hazard["standards"], 125),
             "requirement_ids": sorted(linked_ids),
             "severity": "UNASSESSED",
             "likelihood": "UNASSESSED",
