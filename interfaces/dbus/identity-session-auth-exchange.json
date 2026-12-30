@@ -98,7 +98,8 @@
       "binding_generation": "Monotonically increasing generation for the binding/session lifecycle; scoped to the Session Manager service incarnation.",
       "internal_session_reference": "Optional opaque correlation reference for trusted service-to-service use only; delivered only to the authorized Identity & Profile Service, generation-bound, non-transferable, non-secret and non-authorizing. It is not a profile identifier, bearer grant or authorization capability.",
       "session_manager_instance_generation": "Changes on service restart; prior references and snapshots become invalid.",
-      "bus_instance_id": "Unique identifier obtained from the originating bus daemon; scopes the unique sender name and all binding generations/references."
+      "bus_instance_id": "Unique identifier obtained from the originating bus daemon; scopes the unique sender name and all binding generations/references.",
+      "session_lifecycle_meaning": "ACTIVE means the shell session exists and is being managed; it does not mean the interactive UI is unlocked. An ACTIVE session may validly coexist with Authentication Service LOCKED after first unlock."
     },
     "allow_candidate_conditions": [
       "binding_result is BOUND",
@@ -226,7 +227,7 @@
     "forbidden": [
       "Any profile commit after lock completion.",
       "Any interactive profile result disclosure after lock completion.",
-      "Session Manager reporting an active unlocked shell while Authentication Service reports LOCKED or LOCKING.",
+      "Any interactive profile operation admitted solely because Session Manager lifecycle is ACTIVE while Authentication Service reports LOCKED or LOCKING.",
       "Authentication Service reporting UNLOCKED after Session Manager has begun the lock transition."
     ],
     "implementation_open_items": [
@@ -251,14 +252,6 @@
       "Identity & Profile Service accepting a UI Boolean or remembered state as unlock proof.",
       "Authentication Service exporting credentials or raw keys to Identity & Profile Service."
     ]
-  },
-  "contradiction_matrix": {
-    "session_active_auth_locked": "DENY; contradictory interactive state; fail closed and raise bounded internal diagnostic.",
-    "session_locking_auth_unlocked": "DENY; treat lock transition as in progress and stop admission.",
-    "session_ending_auth_unlocked": "DENY; session lifecycle does not permit interactive profile operations.",
-    "binding_generation_mismatch": "DENY; discard snapshot and resolve the live connection again; if mismatch persists, fail closed.",
-    "authority_service_unavailable": "DENY with ServiceNotReady at the profile API boundary.",
-    "protected_store_not_ready": "DENY with StorageUnavailable at the profile API boundary."
   },
   "privacy_and_observability": {
     "forbidden_cross_service_payloads": [
@@ -308,5 +301,13 @@
     "session_reference_validation": "Authentication Service must verify that the supplied internal session reference was issued by the current Session Manager instance for the same current binding generation; the reference alone is never authorization.",
     "response_routing": "Binding and authentication snapshots are returned only to the authorized requesting system service; they are not broadcast to applications or unrelated bus subscribers.",
     "failure": "Unknown internal sender, invalid service security label, reference provenance failure, stale service generation or unavailable authority causes fail-closed denial."
+  },
+  "state_combination_matrix": {
+    "session_active_auth_locked": "DENY interactive profile methods. This is a valid active-but-locked session state, not an authority contradiction; separately approved AFU background APIs retain their own independent policy.",
+    "session_locking_auth_unlocked": "DENY; lock is pending, stop admission and fail closed until Authentication Service reflects LOCKING/LOCKED for the same transition.",
+    "session_ending_auth_unlocked": "DENY; session lifecycle does not permit interactive profile operations.",
+    "binding_generation_mismatch": "DENY; discard snapshot and resolve the live connection again; if mismatch persists, fail closed.",
+    "authority_service_unavailable": "DENY with ServiceNotReady at the profile API boundary.",
+    "protected_store_not_ready": "DENY with StorageUnavailable at the profile API boundary."
   }
 }
