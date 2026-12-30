@@ -425,7 +425,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         self.assertIn("Identity & Profile Service obtains fresh binding", unlock["required_order"][-1])
 
     def test_contradictions_and_dependency_failures_deny_at_profile_api_boundary(self) -> None:
-        cases = self.exchange["contradiction_matrix"]
+        cases = self.exchange["state_combination_matrix"]
         for key in (
             "session_active_auth_locked",
             "session_locking_auth_unlocked",
@@ -497,6 +497,16 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         self.assertIn("never authorization", exchange["session_reference_validation"])
         self.assertIn("not broadcast", exchange["response_routing"])
         self.assertIn("fail-closed denial", exchange["failure"])
+
+
+    def test_active_but_locked_session_is_valid_and_still_denies_interactive_access(self) -> None:
+        binding = self.exchange["session_binding_exchange"]["response"]
+        self.assertIn("does not mean the interactive UI is unlocked", binding["session_lifecycle_meaning"])
+        state = self.exchange["state_combination_matrix"]["session_active_auth_locked"]
+        self.assertIn("DENY interactive profile methods", state)
+        self.assertIn("valid active-but-locked session state", state)
+        self.assertNotIn("contradiction", state.lower())
+        self.assertIn("valid active-but-locked state", self.exchange_document)
 
 
 if __name__ == "__main__":
