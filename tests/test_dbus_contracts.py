@@ -505,7 +505,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         state = self.exchange["state_combination_matrix"]["session_active_auth_locked"]
         self.assertIn("DENY interactive profile methods", state)
         self.assertIn("valid active-but-locked session state", state)
-        self.assertNotIn("contradiction", state.lower())
+        self.assertIn("not an authority contradiction", state.lower())
         self.assertIn("valid active-but-locked state", self.exchange_document)
 
 
