@@ -286,3 +286,30 @@ The software architecture can be promoted to an implementation baseline when:
 - The update and recovery path is demonstrated on real hardware.
 - The security architecture is reviewed against the selected boot chain and storage.
 - Licensing obligations are documented.
+
+
+## 18. Build, CI/CD and release engineering (Stage 25)
+
+Yocto/OpenEmbedded remains the product image build system. The implementation must use a complete, immutable input manifest for layers, source revisions, patches, distro/machine/image configuration, external blobs and toolchain environment. A release must not be identified solely by a moving branch name or by the build host that happened to create it.
+
+The intended pipeline separates:
+1. Pull-request and change validation.
+2. Trusted branch and scheduled build/test.
+3. Integration and emulator validation.
+4. Hardware-in-the-loop validation.
+5. SBOM, license, vulnerability and build-provenance evidence.
+6. Independent reproducibility comparison.
+7. Release authorization.
+8. Isolated production signing and immutable artifact promotion.
+
+GitHub Actions is a candidate orchestration plane, not a commitment to execute every large Yocto build on a hosted runner. Build worker provider, container environment, manifest tool, source mirror and cache topology remain OPEN. Untrusted PR code must never access production signing or factory credentials, and untrusted build caches must remain isolated from release builders.
+
+A release candidate must be built from exact layer/source/toolchain revisions and carry a machine-readable manifest and cryptographic digest inventory. The same defined inputs must be independently rebuilt in clean workspaces to establish reproducibility. Cache-assisted rebuild success alone is insufficient evidence.
+
+Every production image and SDK must receive a generated SBOM, license evidence and recorded vulnerability review. Build provenance SHOULD bind the artifact digest to its source commit, resolved dependencies, build definition and builder identity. Provenance, reproducibility and the target device's RAUC/update signature are separate guarantees.
+
+Production signing is a protected operation after required release gates. Production private keys must not be present in source control, ordinary CI workers, pull-request environments or downloadable build artifacts. The approved RAUC bundle must be signed by the production authority, independently verified against the intended trust keyring and promoted without changing its content digest.
+
+The exact Yocto release, build orchestration/container tools, CI worker provider, SBOM/VEX format, provenance assurance level, HSM/PKCS#11 provider, release registry and rollout channels remain OPEN. No product build or CI pipeline is claimed to exist until implementation and evidence are recorded.
+
+Normative detail: [25 — Build System, CI/CD, Reproducible Builds and Release Engineering](25-build-system-ci-cd-reproducible-builds-and-release-engineering.md); ADR-0022 (PROPOSED).
