@@ -289,6 +289,9 @@ Power regressions SHOULD be detectable in automated or repeatable hardware-in-th
 - **PWR-041:** Camera sensors, receiver, ISP, actuators, flash, and encoders MUST use supported runtime power-management mechanisms and MUST be inactive when no authorized session requires them.
 - **PWR-042:** Camera capture MUST acquire and release performance/power constraints according to active workload; continuous idle camera/ISP operation MUST NOT be used without a documented requirement.
 - **PWR-043:** Sustained camera workloads MUST be included in thermal and energy validation, and thermal safety MUST override image-quality and frame-rate preferences.
+- **PWR-044:** Sensor and GNSS devices MUST use supported runtime power-management and low-power modes; unused sensors/providers MUST NOT remain active without a documented requirement.
+- **PWR-045:** Sensor sampling, batching, GNSS acquisition/tracking, background location, and wakeup requests MUST be bounded and coordinated with Power Manager.
+- **PWR-046:** Sensor and location energy claims MUST be measured across idle, event-only, sampling, acquisition, tracking, suspend/resume, and concurrent-radio workloads.
 
 ## 16. Open decisions and required validation
 
