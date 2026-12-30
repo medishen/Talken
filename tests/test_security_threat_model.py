@@ -99,7 +99,7 @@ class SystemSecurityThreatModelTests(unittest.TestCase):
                 "INDEPENDENTLY_ASSESSED",
             ],
         )
-        self.assertIn("not verified merely", self.model["verification_policy"]["rule"])
+        self.assertIn("not considered verified", self.model["verification_policy"]["rule"])
 
     def test_planned_runtime_scenarios_are_indexed_and_not_claimed_as_executed(self) -> None:
         scenarios = self.model["planned_runtime_scenarios"]
