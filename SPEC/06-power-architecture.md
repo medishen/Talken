@@ -341,3 +341,8 @@ Network security policy and requirements are defined in [20 — Connectivity and
 - **PWR-047:** Wi-Fi scans, network keepalives, VPN rekey/heartbeat and background DNS activity MUST be bounded and measured.
 - **PWR-048:** VPN and firewall policy MUST remain correct through suspend/resume and radio handover; power-saving MUST NOT silently weaken security.
 - **PWR-049:** Network policy MUST define degraded behavior under low battery and thermal constraints while preserving required emergency communication.
+
+
+## Accessibility workload policy
+
+Accessibility workloads MUST be included in power, thermal and responsiveness validation. Power policy may coordinate speech/provider resource use, but MUST NOT silently disable an explicitly enabled critical assistive function. Suspend/resume must restore configured accessibility state. Any resource-related degradation must be surfaced accessibly where possible. See [22 — Accessibility, Assistive Technology and Inclusive Interaction](22-accessibility-assistive-technology-and-inclusive-interaction.md).
