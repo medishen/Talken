@@ -1,0 +1,107 @@
+{
+  "schema_version": 1,
+  "decision_status": "PROPOSED",
+  "contract": {
+    "bus_name": "org.talken.Identity1",
+    "object_path": "/org/talken/Identity1/ProfilePreferences",
+    "interface": "org.talken.Identity1.ProfilePreferences",
+    "canonical_api": "interfaces/dbus/org.talken.Identity1.ProfilePreferences.xml"
+  },
+  "evidence_boundary": {
+    "level": "design-and-static-contract-only",
+    "runtime_enforcement_claimed": false,
+    "runtime_scenarios": "TC-AUTH-001..TC-AUTH-012",
+    "runtime_scenarios_status": "planned-not-executed"
+  },
+  "authorization_gate": {
+    "id": "interactive_owner_profile_v1",
+    "allowed_caller_class": "trusted-system-shell",
+    "invocation_identity": "actual-message-unique-dbus-sender-and-bus-supplied-peer-credentials",
+    "required_static_controls": [
+      "D-Bus policy",
+      "SELinux"
+    ],
+    "session_binding": "live-invocation-connection-bound-by-Session-Manager-to-active-interactive-system-shell-session",
+    "first_unlock_state": "AFU",
+    "interactive_session_state": "UNLOCKED",
+    "identity_profile_service_state": "READY",
+    "protected_owner_storage_state": "READY",
+    "deny_by_default": true,
+    "caller_supplied_identity_is_authoritative": false,
+    "application_access": "portal-mediated-only",
+    "authorization_precedes": [
+      "preference-key-validation",
+      "value-signature-and-domain-validation",
+      "profile-dependent-state-disclosure"
+    ],
+    "lock_barrier": {
+      "required": true,
+      "on_lock_start": "stop-admitting-new-interactive-preference-operations",
+      "before_locked_acknowledgement": "drain-to-settled-outcome-or-cancel-without-commit",
+      "after_locked_acknowledgement": "no-interactive-preference-commit-or-result-disclosure"
+    },
+    "invalidate_cached_authorization_on": [
+      "lock-start",
+      "session-end",
+      "D-Bus-disconnect",
+      "sender-disappearance",
+      "Session-Manager-restart",
+      "Authentication-Service-restart",
+      "Identity-and-Profile-Service-restart",
+      "protected-storage-readiness-loss"
+    ],
+    "error_mapping": {
+      "static-policy-or-caller-or-session-binding-denial": "NotAuthorized",
+      "authority-state-unavailable-or-contradictory": "ServiceNotReady",
+      "BFU-or-interactive-locking-or-locked": "OwnerLocked-when-safe-to-disclose-otherwise-NotAuthorized",
+      "no-valid-owner-profile-after-authorization": "OwnerUnavailable",
+      "protected-owner-store-unavailable": "StorageUnavailable"
+    }
+  },
+  "methods": {
+    "GetPreference": {
+      "authorization_gate": "interactive_owner_profile_v1",
+      "operation": "read",
+      "key_validation": "after-authorization",
+      "value_validation": "not-applicable",
+      "revision_behavior": "return-current-per-key-revision",
+      "success_condition": "return-the-authoritative-value-and-revision-only-while-the-operation-is-settled-before-lock-completion",
+      "method_errors": {
+        "unknown_key": "UnknownPreference",
+        "unavailable_store": "StorageUnavailable",
+        "unavailable_authority": "ServiceNotReady"
+      }
+    },
+    "SetPreference": {
+      "authorization_gate": "interactive_owner_profile_v1",
+      "operation": "compare-and-set-write",
+      "key_validation": "after-authorization",
+      "value_validation": "validate-the-fixed-signature-and-allow-listed-domain-for-the-key-after-authorization",
+      "revision_behavior": "expected_revision-must-match-current-per-key-revision",
+      "success_condition": "reply-only-after-local-commit; if-lock-barrier-wins-reject-or-cancel-without-commit",
+      "method_errors": {
+        "unknown_key": "UnknownPreference",
+        "invalid_value_or_signature": "InvalidValue",
+        "stale_revision": "RevisionConflict",
+        "unavailable_store": "StorageUnavailable",
+        "failed_commit": "CommitFailed",
+        "unavailable_authority": "ServiceNotReady"
+      }
+    },
+    "ResetPreference": {
+      "authorization_gate": "interactive_owner_profile_v1",
+      "operation": "compare-and-set-reset-to-schema-default",
+      "key_validation": "after-authorization",
+      "value_validation": "not-applicable; service-selects-the-schema-default",
+      "revision_behavior": "expected_revision-must-match-current-per-key-revision",
+      "success_condition": "reply-only-after-local-commit; if-lock-barrier-wins-reject-or-cancel-without-commit",
+      "method_errors": {
+        "unknown_key": "UnknownPreference",
+        "stale_revision": "RevisionConflict",
+        "unavailable_store": "StorageUnavailable",
+        "failed_commit": "CommitFailed",
+        "unavailable_authority": "ServiceNotReady"
+      }
+    }
+  }
+}
