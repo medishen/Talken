@@ -1,0 +1,275 @@
+{
+  "schema_version": 1,
+  "contract_status": "PROPOSED",
+  "title": "Internal session-binding and authentication-state exchange",
+  "scope": "Semantic contract between Session Manager, Authentication Service and Identity & Profile Service for interactive owner-profile API authorization.",
+  "wire_contract_status": "OPEN",
+  "evidence_boundary": {
+    "level": "design-and-static-contract-only",
+    "runtime_implementation_claimed": false,
+    "runtime_tests": "not-implemented",
+    "production_dbus_names_methods_signatures": "not-selected",
+    "unix_accounts_selinux_types_and_policy": "not-selected"
+  },
+  "authorities": {
+    "session_manager": {
+      "owns": [
+        "interactive-session lifecycle",
+        "binding a live D-Bus connection to the active trusted system-shell session",
+        "lock-screen and session lifecycle coordination"
+      ],
+      "does_not_own": [
+        "credential verification",
+        "BFU/AFU decision",
+        "profile data or preference records",
+        "key release"
+      ]
+    },
+    "authentication_service": {
+      "owns": [
+        "credential verification",
+        "BFU/AFU state",
+        "authoritative interactive authentication and lock authorization state"
+      ],
+      "does_not_own": [
+        "D-Bus connection identity",
+        "system-shell process/session membership",
+        "profile data or preference records",
+        "raw key export"
+      ]
+    },
+    "identity_profile_service": {
+      "owns": [
+        "authorization enforcement for its own profile APIs",
+        "profile schema and data",
+        "admission and commit rules for profile operations"
+      ],
+      "does_not_own": [
+        "credential verification",
+        "interactive session lifecycle",
+        "key release"
+      ]
+    },
+    "protected_storage": {
+      "owns": [
+        "availability of the authorized protected owner-data storage boundary"
+      ],
+      "note": "Storage readiness is an independent prerequisite and is not inferred from AFU or interactive UNLOCKED state."
+    }
+  },
+  "request_context": {
+    "invocation_identity": "The receiver starts with the actual method-message sender's unique D-Bus name and bus-supplied connection credentials for that live invocation.",
+    "caller_arguments": "No caller-supplied owner_id, profile_id, session_id, PID, UID, authenticated flag or asserted session state is authoritative.",
+    "policy_order": [
+      "Apply D-Bus policy and SELinux restrictions to the receiving service/interface/method.",
+      "Resolve the current live invocation connection through Session Manager.",
+      "Obtain authoritative authentication state from Authentication Service for that resolved binding.",
+      "Check Identity & Profile Service readiness and its protected owner-store readiness independently.",
+      "Admit only under the lock barrier and revalidate the state generations before commit and result disclosure."
+    ]
+  },
+  "session_binding_exchange": {
+    "direction": "Identity & Profile Service asks Session Manager to resolve the current invocation connection.",
+    "request_semantics": {
+      "connection_reference": "The exact unique D-Bus sender name and peer credentials obtained from the current invocation/bus.",
+      "freshness": "The connection must still be live when resolution is performed.",
+      "caller_claims_accepted": false
+    },
+    "response": {
+      "binding_result": [
+        "BOUND",
+        "NOT_BOUND",
+        "UNAVAILABLE",
+        "CONTRADICTORY"
+      ],
+      "principal_class": [
+        "TRUSTED_SYSTEM_SHELL",
+        "OTHER",
+        "UNKNOWN"
+      ],
+      "session_lifecycle": [
+        "ACTIVE",
+        "LOCKING",
+        "ENDING",
+        "ENDED",
+        "UNAVAILABLE"
+      ],
+      "binding_generation": "Monotonically increasing generation for the binding/session lifecycle; scoped to the Session Manager service incarnation.",
+      "internal_session_reference": "Optional opaque correlation reference for trusted service-to-service use only; generation-bound, non-transferable, non-secret and not an authorization capability.",
+      "session_manager_instance_generation": "Changes on service restart; prior references and snapshots become invalid."
+    },
+    "allow_candidate_conditions": [
+      "binding_result is BOUND",
+      "principal_class is TRUSTED_SYSTEM_SHELL",
+      "session_lifecycle is ACTIVE",
+      "the returned binding is for the exact live invocation connection"
+    ],
+    "deny_conditions": [
+      "any result other than BOUND",
+      "any principal class other than TRUSTED_SYSTEM_SHELL",
+      "session lifecycle other than ACTIVE",
+      "unknown, stale, unavailable or contradictory binding state"
+    ]
+  },
+  "authentication_state_exchange": {
+    "direction": "Identity & Profile Service asks Authentication Service to evaluate the trusted binding returned by Session Manager.",
+    "request_semantics": {
+      "session_reference": "The generation-bound internal correlation reference supplied by Session Manager, never a caller-provided identity.",
+      "binding_generation": "The exact generation associated with the resolved live connection.",
+      "no_credential_material": true,
+      "no_key_material": true
+    },
+    "response": {
+      "service_result": [
+        "AVAILABLE",
+        "UNAVAILABLE",
+        "CONTRADICTORY"
+      ],
+      "first_unlock_state": [
+        "BFU",
+        "AFU",
+        "UNKNOWN"
+      ],
+      "interactive_authorization_state": [
+        "UNLOCKED",
+        "LOCKING",
+        "LOCKED",
+        "UNKNOWN"
+      ],
+      "session_binding_generation_observed": "Must equal the generation supplied for evaluation; otherwise reject the snapshot as stale or mismatched.",
+      "auth_state_generation": "Monotonically increasing state generation scoped to the Authentication Service incarnation.",
+      "authentication_service_instance_generation": "Changes on service restart; prior snapshots become invalid.",
+      "result": [
+        "ALLOW_CANDIDATE",
+        "DENY",
+        "UNAVAILABLE",
+        "CONTRADICTORY"
+      ]
+    },
+    "allow_candidate_conditions": [
+      "service_result is AVAILABLE",
+      "result is ALLOW_CANDIDATE",
+      "first_unlock_state is AFU",
+      "interactive_authorization_state is UNLOCKED",
+      "session_binding_generation_observed equals the current binding generation"
+    ],
+    "deny_conditions": [
+      "BFU",
+      "LOCKING",
+      "LOCKED",
+      "UNKNOWN",
+      "service unavailable or contradictory",
+      "binding-generation mismatch"
+    ],
+    "authority_boundary": "Authentication Service reports authentication/lock authorization state; it does not assert that the D-Bus caller is the shell and does not grant profile-data access by itself."
+  },
+  "combined_decision": {
+    "final_authority": "Identity & Profile Service",
+    "conditions_all_required": [
+      "D-Bus policy allows the live invocation",
+      "SELinux allows the live caller/security domain",
+      "Session Manager returns BOUND + TRUSTED_SYSTEM_SHELL + ACTIVE for the exact live connection",
+      "Authentication Service returns AVAILABLE + AFU + UNLOCKED for the same binding generation",
+      "Identity & Profile Service is READY",
+      "the protected owner store is READY",
+      "the lock barrier admits the operation"
+    ],
+    "no_single_source_is_sufficient": true,
+    "authorization_precedes_key_and_value_validation": true,
+    "no_owner_profile_or_credential_data_in_cross_service_messages": true
+  },
+  "freshness_and_resynchronization": {
+    "authoritative_exchange_per_operation": "Every interactive profile method obtains or validates current binding and authentication state; an old cached ALLOW_CANDIDATE is never sufficient.",
+    "generations": "Binding and authentication generations are compared on every decision and must be from current service incarnations.",
+    "events": "State-change events are invalidation hints only; receiving an event never grants access.",
+    "missed_events": "After subscription, reconnect or event-stream uncertainty, obtain a fresh authoritative snapshot before the next operation.",
+    "service_restart": "Restart changes the corresponding service-instance generation and invalidates prior references, cached snapshots and in-flight authorization context.",
+    "no_arbitrary_ttl": "Do not replace authoritative revalidation with an invented time-to-live."
+  },
+  "lock_transition_protocol": {
+    "status": "REQUIRED_SEMANTICS_COORDINATOR_OPEN",
+    "initiator": "Session Manager starts the interactive session lifecycle transition to LOCKING.",
+    "authentication_action": "Authentication Service changes the authoritative interactive authorization state to LOCKING for the same session transition; it must not continue to report UNLOCKED once lock is pending.",
+    "identity_profile_action": [
+      "Stop admitting new interactive profile operations as soon as the lock transition is observed.",
+      "Invalidate cached authorization.",
+      "Resolve every admitted operation to a settled pre-lock reply/commit or cancellation/rejection without commit."
+    ],
+    "completion_conditions": [
+      "No admitted operation can still commit profile data.",
+      "No admitted operation can still disclose an interactive Settings result.",
+      "Session Manager and Authentication Service agree that the interactive session is no longer authorized as UNLOCKED."
+    ],
+    "completion_order": "The system must not acknowledge lock completion or present the lock transition as complete until the barrier conditions hold and the authoritative state is LOCKED.",
+    "forbidden": [
+      "Any profile commit after lock completion.",
+      "Any interactive profile result disclosure after lock completion.",
+      "Session Manager reporting an active unlocked shell while Authentication Service reports LOCKED or LOCKING.",
+      "Authentication Service reporting UNLOCKED after Session Manager has begun the lock transition."
+    ],
+    "implementation_open_items": [
+      "Which service/process coordinates the barrier.",
+      "How the operation-drain acknowledgement is delivered.",
+      "Whether coordination uses an in-process gate or private D-Bus calls.",
+      "Cancellation mechanics and timeout/failure handling."
+    ]
+  },
+  "unlock_transition_protocol": {
+    "credential_verification_authority": "Authentication Service",
+    "session_activation_authority": "Session Manager",
+    "required_order": [
+      "The lock UI submits credential material only to Authentication Service through its approved protected path.",
+      "Authentication Service verifies the credential and records the authoritative result/state transition.",
+      "The system completes required protected-storage/key lifecycle actions through the separate approved boundary.",
+      "Only after authoritative authentication/lock state is UNLOCKED may Session Manager expose the interactive owner shell as ACTIVE.",
+      "Identity & Profile Service obtains fresh binding and authentication generations before admitting the next operation."
+    ],
+    "forbidden": [
+      "Session Manager or the shell self-asserting authentication success.",
+      "Identity & Profile Service accepting a UI Boolean or remembered state as unlock proof.",
+      "Authentication Service exporting credentials or raw keys to Identity & Profile Service."
+    ]
+  },
+  "contradiction_matrix": {
+    "session_active_auth_locked": "DENY; contradictory interactive state; fail closed and raise bounded internal diagnostic.",
+    "session_locking_auth_unlocked": "DENY; treat lock transition as in progress and stop admission.",
+    "session_ending_auth_unlocked": "DENY; session lifecycle does not permit interactive profile operations.",
+    "binding_generation_mismatch": "DENY; discard snapshot and resolve the live connection again; if mismatch persists, fail closed.",
+    "authority_service_unavailable": "DENY with ServiceNotReady at the profile API boundary.",
+    "protected_store_not_ready": "DENY with StorageUnavailable at the profile API boundary."
+  },
+  "privacy_and_observability": {
+    "forbidden_cross_service_payloads": [
+      "raw credentials",
+      "raw owner encryption keys",
+      "preference values",
+      "owner profile contents",
+      "caller-supplied owner/profile identifiers"
+    ],
+    "allowed_diagnostics": "Bounded event codes, non-sensitive state categories, service-instance generation and transition result; avoid stable owner identifiers and raw process/connection metadata in routine logs.",
+    "session_reference_handling": "Do not log, expose to applications, persist as an owner identifier or accept it from a caller."
+  },
+  "explicitly_open": [
+    "private D-Bus method names, object paths, argument signatures and XML",
+    "whether internal calls are D-Bus or an approved in-process coordinator",
+    "exact bus-daemon credential lookup mechanism for the original live sender",
+    "generation width, persistence scope and wraparound handling",
+    "event/signal names, delivery and subscription mechanics",
+    "lock-barrier coordinator, drain acknowledgement, timeout and cancellation details",
+    "protected-storage readiness provider and exact Key Broker integration"
+  ],
+  "required_runtime_scenarios": [
+    "TC-XAUTH-001: live shell connection resolves to exactly one current trusted shell session",
+    "TC-XAUTH-002: PID/UID/name/session spoofing or stale connection reference cannot bind to another session",
+    "TC-XAUTH-003: binding generation mismatch or Session Manager restart invalidates prior reference",
+    "TC-XAUTH-004: Authentication Service refuses unknown/stale session reference and returns current binding generation",
+    "TC-XAUTH-005: BFU and every non-UNLOCKED state deny interactive profile access",
+    "TC-XAUTH-006: AFU background-key availability does not imply interactive Settings authorization",
+    "TC-XAUTH-007: lock transition moves both authorities out of the unlocked/active state without a completion race",
+    "TC-XAUTH-008: Identity & Profile Service drains/cancels admitted operations before lock completion",
+    "TC-XAUTH-009: missed state event, reconnect or service restart forces authoritative resynchronization",
+    "TC-XAUTH-010: contradictory states and unavailable authorities fail closed",
+    "TC-XAUTH-011: no credentials, keys, owner IDs or profile data cross the internal exchange or enter diagnostics",
+    "TC-XAUTH-012: unlock activation occurs only after Authentication Service verification and fresh state generations"
+  ]
+}
