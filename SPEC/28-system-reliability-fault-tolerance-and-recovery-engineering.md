@@ -219,3 +219,8 @@ The following remain OPEN pending platform or prototype evidence:
 - Issues: #31, #34, #54, #146 and #151–#152.
 - Related requirements: OBS-001..OBS-040, TST-019..TST-040, LIFE-001..LIFE-034, SEC requirements and PWR requirements.
 - Next: SPEC/29 performance/resource budgets and SPEC/30 storage durability.
+
+
+## Cross-service operation recovery (proposed)
+
+Cross-service workflows must preserve domain ownership and must not claim global atomicity across independent service stores. Durable operation identity, participant-side deduplication, reconciliation after lost replies, transactional outbox guidance and explicit partial/compensation outcomes are defined in [cross-service-recovery-contract.md](../interfaces/dbus/cross-service-recovery-contract.md). The contract is PROPOSED and does not claim implementation or runtime evidence.
