@@ -754,5 +754,58 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
             self.assertIn(phrase.lower(), design.lower())
 
 
+    def test_service_process_model_separates_security_authorities(self) -> None:
+        model = json.loads(
+            (INTERFACE_DIR / "service-process-isolation-model.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(model["decision_status"], "PROPOSED")
+        self.assertFalse(model["evidence_boundary"]["implementation_present"])
+        self.assertFalse(model["evidence_boundary"]["systemd_units_present"])
+        self.assertFalse(model["evidence_boundary"]["selinux_policy_present"])
+        self.assertEqual(model["evidence_boundary"]["g0"], "BLOCKED")
+        self.assertEqual(model["evidence_boundary"]["adr_0031"], "PROPOSED")
+        self.assertEqual(model["evidence_boundary"]["p0"], "NOT_STARTED")
+        processes = {item["id"]: item for item in model["processes"]}
+        self.assertEqual(set(processes), {"identity-profile", "session-manager", "authentication", "trusted-shell"})
+        for principal in ("identity-profile", "session-manager", "authentication"):
+            self.assertEqual(processes[principal]["process_boundary"], "DEDICATED_PROCESS_REQUIRED")
+            self.assertEqual(processes[principal]["unix_user"], "OPEN")
+            self.assertEqual(processes[principal]["selinux_domain"], "OPEN")
+        self.assertEqual(processes["trusted-shell"]["process_boundary"], "SEPARATE_FROM_PRIVILEGED_SERVICES")
+
+    def test_service_process_ownership_preserves_authority_separation(self) -> None:
+        model = json.loads(
+            (INTERFACE_DIR / "service-process-isolation-model.json").read_text(encoding="utf-8")
+        )
+        processes = {item["id"]: item for item in model["processes"]}
+        self.assertIn("profile-scoped preference records", processes["identity-profile"]["owns"])
+        self.assertIn("interactive session lifecycle", processes["session-manager"]["owns"])
+        self.assertIn("credential verification outcomes", processes["authentication"]["owns"])
+        self.assertIn("access owner-profile storage directly", processes["trusted-shell"]["must_not"])
+        self.assertIn("verify credentials", processes["identity-profile"]["must_not"])
+        self.assertIn("read or mutate profile preference storage", processes["session-manager"]["must_not"])
+        self.assertIn("own profile preferences", processes["authentication"]["must_not"])
+
+    def test_service_process_model_fails_closed_on_restart_and_unready_peers(self) -> None:
+        model = json.loads(
+            (INTERFACE_DIR / "service-process-isolation-model.json").read_text(encoding="utf-8")
+        )
+        self.assertIn("fails closed", model["startup_and_dependencies"]["peer_dependencies"])
+        self.assertIn("not readiness", model["startup_and_dependencies"]["readiness"])
+        events = {item["event"]: item["required_behavior"] for item in model["restart_and_failure"]}
+        for event in ("Identity & Profile Service restart", "Session Manager restart", "Authentication Service restart", "System bus restart"):
+            self.assertTrue(events[event])
+            self.assertTrue(any(term in events[event].lower() for term in ("invalidate", "deny", "fail")))
+        self.assertEqual(len(model["runtime_scenarios"]), 10)
+        self.assertTrue(all(item.startswith(f"TC-PROC-{index:03d}:") for index, item in enumerate(model["runtime_scenarios"], 1)))
+
+    def test_service_process_design_documents_review_only_hardening(self) -> None:
+        design = (INTERFACE_DIR / "service-process-isolation.md").read_text(encoding="utf-8")
+        self.assertIn("not an accepted ADR or implementation instruction", design)
+        self.assertIn("not ready-to-install unit content", design)
+        self.assertIn("planned, not implemented or executed", design)
+        self.assertIn("Per-service CPU, memory, startup and idle-wakeup budgets remain OPEN", design)
+
+
 if __name__ == "__main__":
     unittest.main()
