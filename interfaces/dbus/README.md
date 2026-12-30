@@ -135,3 +135,7 @@ The proposed process boundary, ownership, readiness and restart model for Identi
 ## Critical service lifecycle and readiness contract
 
 The proposed lifecycle contract in [service-lifecycle-readiness-contract.json](service-lifecycle-readiness-contract.json) and [service-lifecycle-readiness-contract.md](service-lifecycle-readiness-contract.md) defines readiness states, per-service prerequisites, dependency-loss behavior, monotonic deadlines, graceful shutdown, restart/backoff and watchdog principles. Numeric budgets and platform-specific unit settings remain OPEN pending target measurements. It preserves the private Session/Auth lock drain barrier. Static tests validate written consistency only; runtime scenarios TC-LIFE-001..014 are planned and not executed.
+
+## Cross-service operation and crash recovery
+
+The proposed [cross-service recovery contract](cross-service-recovery-contract.md) and [machine-readable model](cross-service-recovery-contract.json) define local atomic transactions versus coordinated workflows, durable operation identity, participant deduplication, crash reconciliation, outbox/inbox, compensation and partial-commit states. It does not introduce a global transaction manager or claim exactly-once delivery. Runtime scenarios TC-XREC-001..018 are planned only.
