@@ -58,6 +58,8 @@ The specification defines what TALKEN is intended to be, the constraints that sh
 | [Hardware-Domain H1 Gap Review and Assurance Routing](hardware-h1-subsystem-review-and-assurance-routing.md) | Routes 48 hardware-domain H1 rows without an explicit SCA reference into security-control candidate, safety/regulatory, functional integration and power/performance review lanes | PROPOSED — human review required |
 | [Product Safety Hazard Review and Assurance Plan](product-safety-hazard-review-and-assurance-plan.md) | Preliminary hazard identification and assurance routing for the 23 hardware-H1 safety-lane requirements; not a complete safety case or risk approval | PROPOSED — assessment required |
 | [Product Safety Hazard Register](product-safety-hazard-register.json) | Machine-readable catalogue of 12 initial hazard scenarios linked to source requirement IDs; risk remains unassessed | PROPOSED — assessment required |
+| [Cross-System Hazard Review and Assurance Plan](cross-system-hazard-review-and-assurance-plan.md) | Reviews 12 interaction scenarios across power, charging, telephony, radio, updates, service, manufacturing, reliability, UX and diagnostics; links to parent subsystem hazards | PROPOSED — assessment required |
+| [Cross-System Hazard Register](cross-system-hazard-register.json) | Machine-readable index of 12 cross-system scenarios linked to 11 parent hazard IDs; all risk remains unassessed | PROPOSED — assessment required |
 
 Additional electrical, power, mechanical, manufacturing, security, and validation specifications will be added as their requirements become sufficiently defined.
 
