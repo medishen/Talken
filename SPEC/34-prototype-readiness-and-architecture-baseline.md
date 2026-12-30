@@ -570,3 +570,10 @@ Recommend P0 complete only when the required P0 deliverables exist, the Settings
 
 P0 completion is a software-integration milestone recommendation. It does not automatically pass G2 or G3, approve a hardware platform, close G1/G4/G5, or change any PROPOSED ADR to ACCEPTED.
 
+
+
+### 15.10 Security implementation roadmap integration
+
+The security-specific implementation sequence is maintained in [SPEC/security-implementation-roadmap.md](security-implementation-roadmap.md) and tracked by [Issue #169](https://github.com/medishen/Talken/issues/169). It allocates all 24 controls from the security control matrix to 17 work packages and makes their dependencies, canonical issues, entry gates, activities, Definition of Done and evidence packages explicit.
+
+This is a planning companion to Sections 15.1–15.9, not a relaxation of the P0 authorization boundary. **G0 remains BLOCKED:** #164 still requires explicit Product Owner approval/revision of ADR-0031 and #165 still requires actual decision-authority/maintainer assignments or accepted UNSTAFFED dispositions. No product build, runnable image or P0 qualification may start until G0 passes. Hardware-dependent work remains gated by G1 and exact candidate-platform evidence; P0 host/QEMU results do not qualify hardware security.
