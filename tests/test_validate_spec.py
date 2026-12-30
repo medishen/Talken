@@ -1,0 +1,153 @@
+"""Unit tests for tools/validate_spec.py."""
+from __future__ import annotations
+
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+
+import validate_spec as validator  # noqa: E402
+
+
+class ValidatorTests(unittest.TestCase):
+    def test_bullet_and_table_requirement_definitions(self) -> None:
+        self.assertEqual(
+            validator.parse_requirement_definition("- **PWR-018:** text"),
+            "PWR-018",
+        )
+        self.assertEqual(
+            validator.parse_requirement_definition("| HW-113 | Battery | test |"),
+            "HW-113",
+        )
+
+    def test_cross_references_are_not_definitions(self) -> None:
+        self.assertIsNone(
+            validator.parse_requirement_definition("See PWR-018..PWR-025 in SPEC/06.")
+        )
+        self.assertIsNone(
+            validator.parse_requirement_definition("| coverage | includes HW-001–004 |")
+        )
+
+    def test_namespace_registry(self) -> None:
+        tick = chr(96)
+        readme = f"- {tick}HW-xxx{tick}: hardware.\n- {tick}PWR-xxx{tick}: power.\n"
+        self.assertEqual(validator.registered_namespaces(readme), {"HW", "PWR"})
+
+    def test_spec_and_adr_index_parsers(self) -> None:
+        self.assertEqual(
+            validator.parse_spec_index_entries("| [00 — Test](00-test.md) |"),
+            [(0, "00-test.md")],
+        )
+        self.assertEqual(
+            validator.parse_adr_index_entries(
+                "- [ADR-0001 — Test](ADR-0001-test.md) — ACCEPTED"
+            ),
+            [(1, "ADR-0001-test.md", "ACCEPTED")],
+        )
+        self.assertEqual(
+            validator.parse_adr_status("- **Status:** PROPOSED"),
+            "PROPOSED",
+        )
+        self.assertEqual(
+            validator.parse_adr_status("- Status: ACCEPTED"),
+            "ACCEPTED",
+        )
+
+    def test_local_link_resolution_and_external_skip(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "SPEC").mkdir()
+            (root / "SPEC" / "target.md").write_text("ok", encoding="utf-8")
+            source = Path("SPEC") / "source.md"
+            self.assertEqual(
+                validator.local_link_target(root, source, "target.md#section"),
+                root / "SPEC" / "target.md",
+            )
+            self.assertIsNone(
+                validator.local_link_target(root, source, "https://example.com/doc")
+            )
+            self.assertIsNone(
+                validator.local_link_target(root, source, "#heading")
+            )
+
+    def test_local_link_cannot_escape_repository(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaises(ValueError):
+                validator.local_link_target(
+                    Path(directory), Path("SPEC") / "source.md", "../../outside.md"
+                )
+
+    def make_repository_fixture(self, root: Path) -> None:
+        spec_dir = root / "SPEC"
+        decisions_dir = spec_dir / "decisions"
+        decisions_dir.mkdir(parents=True)
+
+        spec_rows = ["# Spec index", "", "## Documents"]
+        for number in range(35):
+            name = f"{number:02d}-test.md"
+            content = f"# Spec {number:02d}\n"
+            if number == 0:
+                content += "- **HW-001:** memory derives from workload.\n"
+            if number == 1:
+                content += "| HW-002 | storage integrity | test |\n"
+            (spec_dir / name).write_text(content, encoding="utf-8")
+            spec_rows.append(f"| [{number:02d} — Test]({name}) | test | Draft |")
+
+        tick = chr(96)
+        spec_rows.extend(
+            ["", "## Requirement identifiers", f"- {tick}HW-xxx{tick}: hardware."]
+        )
+        (spec_dir / "README.md").write_text("\n".join(spec_rows), encoding="utf-8")
+
+        adr_rows = ["# ADR index", "", "## Recorded decisions"]
+        for number in range(1, 32):
+            filename = f"ADR-{number:04d}-test.md"
+            status = "ACCEPTED" if number == 1 else "PROPOSED"
+            (decisions_dir / filename).write_text(
+                f"# ADR-{number:04d}\n- **Status:** {status}\n",
+                encoding="utf-8",
+            )
+            adr_rows.append(
+                f"- [ADR-{number:04d} — Test]({filename}) — {status}"
+            )
+        (decisions_dir / "README.md").write_text(
+            "\n".join(adr_rows), encoding="utf-8"
+        )
+
+    def test_complete_repository_fixture_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.make_repository_fixture(root)
+            errors, stats = validator.validate_repository(root)
+            self.assertEqual(errors, [])
+            self.assertEqual(stats["adr_entries"], 31)
+            self.assertEqual(stats["requirement_definitions"], 2)
+
+    def test_duplicate_requirement_is_reported(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.make_repository_fixture(root)
+            (root / "SPEC" / "02-test.md").write_text(
+                "- **HW-001:** duplicate.\n", encoding="utf-8"
+            )
+            errors, _ = validator.validate_repository(root)
+            self.assertTrue(
+                any("duplicate requirement HW-001" in error for error in errors)
+            )
+
+    def test_broken_local_link_is_reported(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.make_repository_fixture(root)
+            (root / "SPEC" / "03-test.md").write_text(
+                "[broken](missing.md)\n", encoding="utf-8"
+            )
+            errors, _ = validator.validate_repository(root)
+            self.assertTrue(any("broken local link" in error for error in errors))
+
+
+if __name__ == "__main__":
+    unittest.main()
