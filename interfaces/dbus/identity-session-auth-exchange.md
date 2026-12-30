@@ -83,6 +83,12 @@ A candidate result requires AVAILABLE + AFU + UNLOCKED and an exact binding-gene
 
 Authentication Service reports authentication and lock authorization state; it does not assert that a D-Bus caller is the shell. It does not export credentials, key material or profile data.
 
+### Internal service-to-service caller validation
+
+The exchange itself is privileged IPC. Session Manager and Authentication Service must independently authenticate the actual D-Bus sender of each private request as the authorized Identity & Profile Service, using the explicit D-Bus policy and SELinux boundary. An application or UI cannot call these internal exchange operations, and a forwarded owner/session claim is never accepted as a substitute for the actual service sender.
+
+Authentication Service must also validate that the opaque session reference originated from the current Session Manager instance and belongs to the exact binding generation being evaluated. The reference is a correlation handle only: possession of it does not grant authorization. Replies are unicast to the authorized requesting service, never broadcast to applications or unrelated subscribers. Exact private service identities, policy rules and the implementation transport remain OPEN.
+
 ## 6. Combined decision and contradiction handling
 
 The Identity & Profile Service may admit an interactive profile operation only when every condition below is true:
