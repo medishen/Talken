@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import csv
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -54,6 +55,13 @@ class CrossSystemHazardRegisterTests(unittest.TestCase):
             self.assertTrue(item["safe_state"], item["hazard_id"])
             self.assertTrue(item["verification"], item["hazard_id"])
             self.assertTrue(item["owners"], item["hazard_id"])
+
+    def test_requirement_references_exist_in_canonical_specs(self) -> None:
+        known = set()
+        for path in (ROOT / "SPEC").rglob("*.md"):
+            known.update(re.findall(r"\\b[A-Z][A-Z0-9]{0,9}-\\d{3}\\b", path.read_text(encoding="utf-8")))
+        for item in builder.SCENARIOS:
+            self.assertTrue(set(item["requirements"]).issubset(known), item["hazard_id"])
 
     def test_phase_routes_are_preserved(self) -> None:
         self.assertEqual(self.summary["phase_counts"], {
