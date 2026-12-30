@@ -62,6 +62,8 @@ Required sequence:
 
 The internal request/response methods between Session Manager, Authentication Service and Identity & Profile Service, and whether a shared in-process coordinator or narrowly scoped internal D-Bus calls implement them, remain OPEN for design review under #35/#41/#49. Their semantics above are not optional. Do not invent a public app-facing authorization API or a raw bearer token to fill this gap.
 
+The method-level mapping is maintained in [profile-preference-authorization-matrix.json](profile-preference-authorization-matrix.json). It maps all three XML methods to the same interactive-owner authorization gate, records each operation's post-authorization validation and revision/commit behavior, and gives a stable error crosswalk. The JSON file is **PROPOSED** and is checked against the canonical XML and this companion contract by static tests. It deliberately contains no concrete UID, D-Bus policy stanza, SELinux type or production identity name.
+
 ## 4. Lock transition and the in-flight operation race
 
 A pre-call authorization check alone is not sufficient. Without a serialization rule, a SetPreference operation could pass its check, then race with a screen-lock event and commit after the UI reports that the device is locked.
@@ -164,4 +166,5 @@ Resolve them through #35, #41, #49, #54 and the approved build/platform work. Th
 - [SPEC/10 — System Services](../../SPEC/10-system-services-architecture.md)
 - [SPEC/30 — Storage and Persistence](../../SPEC/30-storage-persistence-and-data-integrity-architecture.md)
 - [Profile-preference D-Bus contract](README.md)
+- [Machine-readable profile-preference authorization matrix](profile-preference-authorization-matrix.json)
 - Issues: #35, #41, #49, #54, #143, #166, #168
