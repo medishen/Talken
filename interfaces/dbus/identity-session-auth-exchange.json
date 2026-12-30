@@ -58,7 +58,7 @@
     }
   },
   "request_context": {
-    "invocation_identity": "The receiver starts with the actual method-message sender's unique D-Bus name and bus-supplied connection credentials for that live invocation.",
+    "invocation_identity": "Identity & Profile Service captures the unique D-Bus sender name from the current message. Session Manager independently queries the originating bus daemon for that connection's credentials; forwarded credential claims from Identity & Profile Service are not authoritative.",
     "caller_arguments": "No caller-supplied owner_id, profile_id, session_id, PID, UID, authenticated flag or asserted session state is authoritative.",
     "policy_order": [
       "Apply D-Bus policy and SELinux restrictions to the receiving service/interface/method.",
@@ -71,9 +71,10 @@
   "session_binding_exchange": {
     "direction": "Identity & Profile Service asks Session Manager to resolve the current invocation connection.",
     "request_semantics": {
-      "connection_reference": "The exact unique D-Bus sender name and peer credentials obtained from the current invocation/bus.",
+      "connection_reference": "The exact unique D-Bus sender name taken from the current invocation message header. Session Manager resolves it against the originating bus and independently queries the original connection credentials.",
       "freshness": "The connection must still be live when resolution is performed.",
-      "caller_claims_accepted": false
+      "caller_claims_accepted": false,
+      "forwarded_credentials_are_authoritative": false
     },
     "response": {
       "binding_result": [
@@ -96,20 +97,34 @@
       ],
       "binding_generation": "Monotonically increasing generation for the binding/session lifecycle; scoped to the Session Manager service incarnation.",
       "internal_session_reference": "Optional opaque correlation reference for trusted service-to-service use only; generation-bound, non-transferable, non-secret and not an authorization capability.",
-      "session_manager_instance_generation": "Changes on service restart; prior references and snapshots become invalid."
+      "session_manager_instance_generation": "Changes on service restart; prior references and snapshots become invalid.",
+      "bus_instance_id": "Unique identifier obtained from the originating bus daemon; scopes the unique sender name and all binding generations/references."
     },
     "allow_candidate_conditions": [
       "binding_result is BOUND",
       "principal_class is TRUSTED_SYSTEM_SHELL",
       "session_lifecycle is ACTIVE",
-      "the returned binding is for the exact live invocation connection"
+      "the returned binding is for the exact live invocation connection",
+      "Session Manager verified the required original-connection credentials directly with the bus daemon",
+      "The binding is scoped to the current bus-instance ID"
     ],
     "deny_conditions": [
       "any result other than BOUND",
       "any principal class other than TRUSTED_SYSTEM_SHELL",
       "session lifecycle other than ACTIVE",
-      "unknown, stale, unavailable or contradictory binding state"
-    ]
+      "unknown, stale, unavailable or contradictory binding state",
+      "required original-connection credential missing, unsupported or contradictory",
+      "bus instance changed or cannot be established",
+      "trusted shell connection is inherited, transferred, proxied or shared with an untrusted process"
+    ],
+    "verification_by_session_manager": {
+      "bus_daemon_credentials": "Session Manager MUST query the originating bus daemon directly for the current unique sender name using org.freedesktop.DBus.GetConnectionCredentials. It MUST NOT trust UID/PID/security-label values merely forwarded by Identity & Profile Service.",
+      "required_evidence": "The platform profile MUST declare the required credential keys (at minimum the connection's Unix user identity and process identity, plus its SELinux security label for the enforcing production profile). If a required value is absent, unavailable or contradictory, the binding is not eligible and access fails closed.",
+      "bus_instance_identity": "Session Manager MUST obtain the bus daemon's unique instance ID using org.freedesktop.DBus.GetId and scope the unique sender name, binding generation and internal session reference to that bus instance.",
+      "unique_name_semantics": "A D-Bus unique connection name is assigned by the bus and is not reused during that bus instance's lifetime; the bus instance ID prevents stale references surviving a daemon restart.",
+      "connection_exclusivity": "The trusted shell must exclusively control its D-Bus connection. The connection file descriptor must not be inherited, transferred, proxied or shared with installable applications or another untrusted process. The enforcement mechanism is OPEN; inability to establish this boundary means deny.",
+      "open_platform_details": "Exact required credential dictionary keys, supported security-label representation and how the shell connection is protected from descriptor sharing remain part of the pinned platform profile."
+    }
   },
   "authentication_state_exchange": {
     "direction": "Identity & Profile Service asks Authentication Service to evaluate the trusted binding returned by Session Manager.",
@@ -172,7 +187,8 @@
       "Authentication Service returns AVAILABLE + AFU + UNLOCKED for the same binding generation",
       "Identity & Profile Service is READY",
       "the protected owner store is READY",
-      "the lock barrier admits the operation"
+      "the lock barrier admits the operation",
+      "Session Manager verified the original connection credentials with the bus daemon and bound the result to the current bus instance"
     ],
     "no_single_source_is_sufficient": true,
     "authorization_precedes_key_and_value_validation": true,
@@ -184,7 +200,8 @@
     "events": "State-change events are invalidation hints only; receiving an event never grants access.",
     "missed_events": "After subscription, reconnect or event-stream uncertainty, obtain a fresh authoritative snapshot before the next operation.",
     "service_restart": "Restart changes the corresponding service-instance generation and invalidates prior references, cached snapshots and in-flight authorization context.",
-    "no_arbitrary_ttl": "Do not replace authoritative revalidation with an invented time-to-live."
+    "no_arbitrary_ttl": "Do not replace authoritative revalidation with an invented time-to-live.",
+    "bus_restart": "The D-Bus daemon instance ID changes on restart; any unique name and binding/reference from the prior bus instance is invalid."
   },
   "lock_transition_protocol": {
     "status": "REQUIRED_SEMANTICS_COORDINATOR_OPEN",
@@ -256,7 +273,9 @@
     "generation width, persistence scope and wraparound handling",
     "event/signal names, delivery and subscription mechanics",
     "lock-barrier coordinator, drain acknowledgement, timeout and cancellation details",
-    "protected-storage readiness provider and exact Key Broker integration"
+    "protected-storage readiness provider and exact Key Broker integration",
+    "exact required credential dictionary keys and SELinux label representation for the selected D-Bus daemon",
+    "mechanism that prevents shell D-Bus connection file-descriptor inheritance, transfer or sharing"
   ],
   "required_runtime_scenarios": [
     "TC-XAUTH-001: live shell connection resolves to exactly one current trusted shell session",
