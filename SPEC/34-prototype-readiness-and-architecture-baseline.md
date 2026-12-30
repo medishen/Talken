@@ -35,7 +35,7 @@ The internal cross-spec review and its findings are recorded in [33 — Architec
 - ADR-0001–ADR-0031 files are present and their status labels match the decision index; PROPOSED ADRs remain non-binding.
 - Duplicate normative definitions were removed: PWR-018..PWR-032 now have SPEC/06 as their sole canonical definition, and the repeated HW-001..HW-004 / HW-010..HW-013 entries in SPEC/04's summary were converted to a non-normative coverage map. A machine-assisted scan of normative bullet/table requirement definitions across SPEC/00–34 found no remaining repeated identifier.
 - **G0 is NOT PASSED (BLOCKED).** ADR-0031 remains PROPOSED and Issue #164 is open, so the prototype tiers and gate charter have not received explicit approval. Section 14 now defines a proposed decision-authority model, the dependency/impact/closure map for OPN-001..OPN-018 and a named-assignee protocol. Issue #165 remains open because no Product Owner, Architecture Decision Authority or qualified maintainers have been formally named/assigned.
-- A deterministic local validator, canonical D-Bus contract checks and lightweight GitHub Actions workflow are active under #163. Latest successful CI run #51 checked 68 SPEC Markdown files, 502 local links, 768 requirement definitions, 42 namespaces, 31 ADRs and 72 explicit same-repository Issue/PR references; all 33 unit/static contract tests passed. The traceability CSV has 19 rows: 7 implemented static-inspection mappings and 12 planned integration scenarios. 11 of 768 requirement IDs are mapped; 757 remain unmapped. Planned scenarios are not executed test evidence. Issue #163 remains open for runtime tests, broader mappings and retained evidence. Structural automation does not replace semantic review.
+- A deterministic local validator, canonical D-Bus contract checks and documentation-only GitHub Actions workflow are active under #163. The latest recorded successful run [#186](https://github.com/medishen/Talken/actions/runs/52832862396) checked 72 Markdown files, 585 relative links, 768 requirement definitions, 42 namespaces, 31 ADR entries and 89 same-repository Issue/PR references; 123 unit/static tests passed. The traceability CSV has 29 rows and maps 16/768 unique requirement IDs; 752 remain unmapped. Planned scenarios are not executed test evidence. Issue #163 remains open for broader mappings, runtime tests and retained evidence. Structural automation does not replace semantic review.
 - **P0 has not started.** The inspected repository contains no pinned Yocto manifest, TALKEN product build layer/scripts, bootable QEMU image, or P0 execution evidence. Track implementation under Issue #166.
 - P0 does not require final phone hardware selection, but it must start under an explicitly approved prototype charter and preserve all hardware-dependent NOT VERIFIED statements.
 
@@ -455,6 +455,8 @@ For every canonical issue linked from OPN-001..OPN-018:
 4. Hardware/market-dependent OPN items remain evidence-gated for G1–G4; do not force premature component choices.
 5. Update the OPN register and issue assignees together, then re-evaluate G0 using the G0 table above.
 
+
+The human decision, authority appointment, maintainer assignment and G0 re-evaluation mechanics are consolidated in the [G0 Decision and Sign-off Pack](g0-decision-and-signoff-pack.md), with a machine-readable companion. The pack is preparatory only: its approval fields remain blank, the G0 findings remain unchanged, and it does not authorize P0.
 
 ## 15. P0 implementation breakdown and first vertical slice
 
