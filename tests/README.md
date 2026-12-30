@@ -41,3 +41,6 @@ The G0 decision and sign-off packet is maintained in [SPEC/g0-decision-and-signo
 
 
 The [requirement review priority and dependency queue](../SPEC/requirement-review-priority-and-dependency-queue.md) and generated requirement-review-priority-queue.csv (752 rows) provide a deterministic heuristic review order using broad consequence signals and candidate evidence phases. This is not an approved risk assessment, test plan, owner assignment or execution record. The CSV preserves source fields and contains no test IDs, execution states or evidence claims.
+
+
+The [H1 security requirement review](../SPEC/h1-security-review-and-gap-review.md) and [row-level crosswalk](h1-security-review-crosswalk.csv) join H1 triage rows to the security-control matrix using explicit requirement references only. The 229 rows without a reference remain review gaps, not inferred mappings. `tools/build_h1_security_review_crosswalk.py` regenerates the CSV/JSON, and `tests/test_h1_security_review_crosswalk.py` checks exact set preservation, explicit-only mapping, linked reference integrity and control evidence-state boundaries. This is static planning validation only.
