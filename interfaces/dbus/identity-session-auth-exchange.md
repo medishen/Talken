@@ -5,6 +5,7 @@
 - **Wire/API status:** OPEN. This document does not select D-Bus method names, object paths, signatures, or an in-process transport.
 - **Not a new ADR:** It refines the existing service and identity boundaries. It does not approve ADR-0031, pass G0, or authorize P0 execution.
 - **Machine-readable companion:** [identity-session-auth-exchange.json](identity-session-auth-exchange.json).
+- **Proposed private wire API:** [internal-session-auth-wire-contract.md](internal-session-auth-wire-contract.md), with canonical proposed XML and [machine-readable method contract](internal-session-auth-wire-contract.json).
 
 ## 1. Purpose and security boundary
 
