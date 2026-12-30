@@ -341,7 +341,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
             authorities["authentication_service"]["owns"],
         )
         self.assertIn(
-            "final authorization enforcement for its own profile APIs",
+            "authorization enforcement for its own profile APIs",
             authorities["identity_profile_service"]["owns"],
         )
         self.assertTrue(any("credential verification" in item for item in authorities["session_manager"]["does_not_own"]))
@@ -474,7 +474,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         binding = self.exchange["session_binding_exchange"]
         self.assertIn("originating bus daemon", binding["response"]["bus_instance_id"])
         self.assertIn(
-            "changes on service restart",
+            "changes on Session Manager restart",
             binding["response"]["session_manager_instance_generation"],
         )
         self.assertIn(
