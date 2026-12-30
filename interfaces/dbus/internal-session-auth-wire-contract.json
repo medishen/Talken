@@ -407,6 +407,11 @@
               "The same lock transition UUID."
             ],
             [
+              "expected_authentication_service_instance_id",
+              "s",
+              "Authentication Service instance UUID returned by BeginInteractiveLock; prevents stale completion after Auth restart."
+            ],
+            [
               "deadline_monotonic_usec",
               "t",
               "Absolute CLOCK_MONOTONIC deadline."
@@ -443,7 +448,8 @@
             "Session Manager may call only after Identity & Profile Service returned DRAINED for the same transition_id, session reference and binding generation.",
             "If operations remain or drain was not confirmed, return OPERATIONS_PENDING and do not mark LOCKED.",
             "Only a matching transition previously set to LOCKING may become LOCKED.",
-            "Same transition_id retry after completion returns ALREADY_LOCKED."
+            "Same transition_id retry after completion returns ALREADY_LOCKED.",
+            "The expected_authentication_service_instance_id must equal this process incarnation's ID; a restarted Authentication Service rejects completion for an earlier instance."
           ]
         }
       }
@@ -517,7 +523,8 @@
             "Every profile method must register as in-flight under the same local gate before any asynchronous authorization, storage or transaction work.",
             "DRAINED requires zero outstanding operations and proof that none can commit or disclose an interactive method result after the drain reply.",
             "PENDING leaves the gate closed. Session Manager may retry with the same transition_id and a later deadline.",
-            "The gate reopens only after a later fresh authorization decision confirms AFU + UNLOCKED for a current binding."
+            "The gate reopens only after a later fresh authorization decision confirms AFU + UNLOCKED for a current binding.",
+            "The DRAINED reply is valid only for the responding Identity & Profile Service process incarnation."
           ]
         }
       }
@@ -528,6 +535,7 @@
     "Session Manager calls Authentication1.BeginInteractiveLock; Authentication Service atomically changes UNLOCKED to LOCKING and denies new authorization snapshots.",
     "Session Manager calls Identity1.DrainInteractiveProfileOperations; Identity & Profile Service closes its local admission gate and drains all admitted operations.",
     "If drain_result is PENDING or UNAVAILABLE, Session Manager keeps the transition in LOCKING and must not call CompleteInteractiveLock.",
+    "Before completing lock, Session Manager verifies the actual DRAIN reply sender remains the current unique owner of org.talken.Identity1 via org.freedesktop.DBus.GetNameOwner; if changed, discard the acknowledgement and drain the current service instance again.",
     "After DRAINED for the exact same transition/reference/generation, Session Manager calls Authentication1.CompleteInteractiveLock.",
     "Only after LOCKED/ALREADY_LOCKED may Session Manager acknowledge lock completion and present the transition as complete."
   ],
@@ -566,7 +574,8 @@
     "Exact numeric RPC/deadline budgets from SPEC/29 measurements.",
     "How Authentication Service preserves fail-closed state through its own restart during an active lock transition.",
     "How Session Manager reconstructs an in-progress lock transition after its own restart or system-bus restart.",
-    "Whether the proposed Session Manager-driven lock barrier is accepted or replaced by another coordinator after concurrency review."
+    "Whether the proposed Session Manager-driven lock barrier is accepted or replaced by another coordinator after concurrency review.",
+    "Exact policy for proving the prior Identity service instance and all transaction workers have terminated before treating restart as a drain boundary."
   ],
   "runtime_scenarios": [
     "TC-WIRE-001: only Identity & Profile Service can call ResolveInvocation and EvaluateInteractiveState.",
@@ -578,8 +587,15 @@
     "TC-WIRE-007: lock transition remains LOCKING until Identity & Profile Service reports DRAINED for the same transition.",
     "TC-WIRE-008: PENDING drain keeps the admission gate closed and cannot be reported as LOCKED.",
     "TC-WIRE-009: duplicate transition calls with the same transition ID are idempotent; a conflicting ID is rejected.",
-    "TC-WIRE-010: deadline expiry, service restart and bus restart fail closed.",
+    "TC-WIRE-010: deadline expiry, service restart, bus restart or a changed Identity service owner invalidates prior acknowledgements and fails closed.",
     "TC-WIRE-011: active-but-locked remains a valid session lifecycle state but never grants interactive profile access.",
     "TC-WIRE-012: credentials, keys, owner IDs, preferences and raw connection metadata do not leak through replies or diagnostics."
-  ]
+  ],
+  "drain_acknowledgement_validation": {
+    "reply_identity": "Session Manager records the actual unique D-Bus sender from the DRAINED method reply header together with identity_profile_service_instance_id.",
+    "pre_complete_check": "Immediately before CompleteInteractiveLock, Session Manager calls org.freedesktop.DBus.GetNameOwner for org.talken.Identity1 and verifies that the current unique owner is still the exact sender that returned DRAINED. If not, discard the drain acknowledgement and call Drain again against the current owner; a new Identity process starts with its gate closed.",
+    "authentication_instance_check": "CompleteInteractiveLock includes the authentication_service_instance_id returned by BeginInteractiveLock. Authentication Service compares it with its own current process-incarnation ID and rejects a mismatch with ReferenceStale.",
+    "worker_lifetime": "Identity & Profile Service must not detach transaction/disclosure workers outside its managed service lifetime. A process restart is a safe drain boundary only after the prior instance and all work actors capable of commit/disclosure are terminated.",
+    "restart_recovery": "If Identity or Authentication service owner/instance changes during LOCKING, remain LOCKING, invalidate previous acknowledgements, establish current service instances and repeat the required Begin/Drain sequence. Never infer DRAINED or LOCKED from timeout or service disappearance alone."
+  }
 }
