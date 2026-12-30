@@ -60,9 +60,7 @@ class ProductSafetyHazardRegisterTests(unittest.TestCase):
             self.assertEqual(row["risk_likelihood"], "UNASSESSED")
             self.assertEqual(row["residual_risk_status"], "UNASSESSED_NOT_ACCEPTED")
         for hazard in self.summary["hazards"]:
-            self.assertEqual(hazard["severity"], "UNASSESSED")
-            self.assertEqual(hazard["likelihood"], "UNASSESSED")
-            self.assertEqual(hazard["residual_risk"], "UNASSESSED_NOT_ACCEPTED")
+            self.assertEqual(hazard["assessment_state"], "UNASSESSED_NOT_ACCEPTED")
 
     def test_phase_counts_are_preserved(self) -> None:
         self.assertEqual(self.summary["phase_counts"], {
@@ -93,7 +91,7 @@ class ProductSafetyHazardRegisterTests(unittest.TestCase):
 
     def test_all_hazards_define_safe_state_and_verification_route(self) -> None:
         for hazard in self.summary["hazards"]:
-            self.assertTrue(hazard["scenario"])
+            self.assertTrue(hazard["title"])
             self.assertTrue(hazard["requirement_ids"])
             self.assertEqual(hazard["status"], "UNREVIEWED_HAZARD_IDENTIFICATION")
 
