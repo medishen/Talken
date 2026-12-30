@@ -469,4 +469,4 @@ The companion [Security Implementation Roadmap](security-implementation-roadmap.
 
 The roadmap is planning only. G0 remains BLOCKED pending #164/#165; ADR-0031 remains PROPOSED and P0 remains NOT STARTED. Before G0, only documentation, architecture review, dependency preparation and static consistency work are permitted. Product builds, runnable product images and P0 qualification must not start. Work-package owners remain role-level and UNASSIGNED until actual maintainers and authorities are recorded.
 
-Its static consistency test is `tests/test_security_implementation_roadmap.py`, mapped as `TC-ROADMAP-001` to SEC-022, PROT-028, PROT-032 and PROT-033. This verifies the planning graph and traceability; it does not implement or verify security controls.
+Its static consistency test is `tests/test_security_implementation_roadmap.py`, mapped as `TC-ROADMAP-001` to SEC-022 and TST-032/TST-033/TST-035/TST-040. This verifies the planning graph and traceability; it does not implement or verify security controls.
