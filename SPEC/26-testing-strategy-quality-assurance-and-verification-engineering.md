@@ -819,3 +819,17 @@ Required test classes include source-side secret/personal-data redaction; journa
 Diagnostic failures must not break emergency calling, authentication, safety controls, update/recovery or unrelated system services. Results map to OBS-001..OBS-040 and retain exact artifact/hardware/environment identity.
 
 Normative source: [27 — Observability, Diagnostics, Logging and Crash Reporting](27-observability-diagnostics-logging-and-crash-reporting.md), ADR-0024 (PROPOSED), Issues #148..#150.
+
+
+## Stage 28–34 verification integration
+
+The test schema and traceability matrix shall register the additional requirement namespaces:
+- REL-001..REL-035 — reliability, fault containment and recovery;
+- PERF-001..PERF-035 — workload performance, responsiveness and resource budgets;
+- DUR-001..DUR-035 — persistence, transaction durability and data integrity;
+- INTG-001..INTG-035 — platform and hardware/software integration readiness;
+- SAFE-001..SAFE-035 — hazard, safety, regulatory and conformity readiness;
+- ARCH-001..ARCH-035 — architecture ownership, invariants and traceability review;
+- PROT-001..PROT-035 — prototype levels and gate evidence.
+
+Map each requirement to an analysis, inspection, host/QEMU, development-board, integrated-handset, HIL or external qualification method. Evidence categories must remain distinct. Prototype gates G0–G5 and levels P0–P3 are defined in [34 — Prototype Readiness](34-prototype-readiness-and-architecture-baseline.md).
