@@ -61,6 +61,8 @@ The method-by-method authorization gate and error crosswalk is also recorded in 
 
 The supporting Session Manager / Authentication Service exchange is specified in [identity-session-auth-exchange.md](identity-session-auth-exchange.md) and [identity-session-auth-exchange.json](identity-session-auth-exchange.json). These define semantic request/response state, binding and authentication generations, restart invalidation, lock/unlock ordering and contradiction handling. They do not yet define private D-Bus wire methods or claim runtime enforcement.
 
+The **proposed** private method signatures are now recorded in [internal-session-auth-wire-contract.md](internal-session-auth-wire-contract.md), [internal-session-auth-wire-contract.json](internal-session-auth-wire-contract.json), and three canonical proposed XML files: [Session Manager](org.talken.Session1.InternalBinding.xml), [Authentication Service](org.talken.Authentication1.InternalOwnerSession.xml), and [Identity & Profile lock drain](org.talken.Identity1.InternalSessionControl.xml). The methods remain private to trusted system services; their caller allowlists and wire signatures are checked by static tests. They are not yet approved or implemented.
+
 ## Owner-data and BFU/AFU boundary
 
 Profile preferences are owner-private data and follow the owner-data protection policy. They are unavailable in BFU after boot/reboot until successful local owner authentication, and the interactive Settings methods also require an unlocked owner session. A screen lock prevents interactive Settings access even where AFU background services retain separately approved access to other owner data.
