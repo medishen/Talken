@@ -434,3 +434,12 @@ See [27 — Observability, Diagnostics, Logging and Crash Reporting](27-observab
 ## Recovery, storage and regulatory integration
 
 Recovery behavior must preserve the trust boundaries in this document. [28 — System Reliability](28-system-reliability-fault-tolerance-and-recovery-engineering.md) separates restart, rollback, repair and destructive reset; [30 — Storage and Data Integrity](30-storage-persistence-and-data-integrity-architecture.md) defines key-unavailable, corruption and erase semantics without automatic data reinitialization. [32 — Product Safety and Regulatory Readiness](32-product-safety-regulatory-and-compliance-readiness.md) adds date-aware cybersecurity and product-safety obligations, while [34 — Prototype Readiness](34-prototype-readiness-and-architecture-baseline.md) confines test keys and permissive debug policies to development.
+
+
+## 25. System-wide security threat model and trust-boundary register
+
+The companion [System-wide Security Threat Model](system-security-threat-model.md) converts the security baseline into an asset inventory, 13 trust boundaries, a STRIDE-oriented threat register, qualitative impact prioritization, control references, residual-risk notes and planned verification scenarios. It spans boot, updates, keys, kernel, privileged services, applications, modem/baseband, networks, storage, supply chain, factory/debug, privacy and recovery.
+
+The register does not create a second set of normative security requirements and does not promote any proposed architecture choice to ACCEPTED. SPEC/07 remains normative. Threat severity is qualitative and must be reassessed when a target SoC, modem, build/release environment and production exposure are known. Documented controls are not verified controls: runtime, target-hardware and independent assessment evidence remain separate assurance levels.
+
+The current register is an architecture artifact only. No penetration test, runtime enforcement, candidate-hardware validation or independent security audit is claimed. Threat-specific owners must be assigned by the formally identified architecture/security authority; no individual owner is inferred here. G0 remains BLOCKED, ADR-0031 remains PROPOSED and P0 remains NOT STARTED.
