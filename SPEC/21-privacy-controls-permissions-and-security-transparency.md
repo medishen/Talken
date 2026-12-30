@@ -215,6 +215,7 @@ The permission and dashboard experience MUST support localization, RTL layouts a
 - **PRV-004:** Dashboard and logs MUST NOT expose protected resource payloads or secrets.
 - **PRV-005:** The owner MUST be able to review and revoke application grants.
 - **PRV-006:** The UI MUST NOT act as the permission authority or claim enforcement based solely on local presentation state.
+- **PRV-007:** The owner SHOULD be able to clear privacy-dashboard history, subject to narrowly documented security-evidence and legal-retention exceptions.
 
 ### PER — Permission lifecycle
 
