@@ -128,6 +128,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
             "RevisionConflict",
             "StorageUnavailable",
             "CommitFailed",
+            "RevisionExhausted",
         )
         for error in errors:
             self.assertIn(f"org.talken.Identity1.Error.{error}", self.documentation)
