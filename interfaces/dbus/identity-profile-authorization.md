@@ -64,6 +64,8 @@ The internal request/response methods between Session Manager, Authentication Se
 
 The method-level mapping is maintained in [profile-preference-authorization-matrix.json](profile-preference-authorization-matrix.json). It maps all three XML methods to the same interactive-owner authorization gate, records each operation's post-authorization validation and revision/commit behavior, and gives a stable error crosswalk. The JSON file is **PROPOSED** and is checked against the canonical XML and this companion contract by static tests. It deliberately contains no concrete UID, D-Bus policy stanza, SELinux type or production identity name.
 
+The cross-service state-exchange semantics are defined separately in [identity-session-auth-exchange.md](identity-session-auth-exchange.md), with a machine-readable companion at [identity-session-auth-exchange.json](identity-session-auth-exchange.json). Session Manager binds the live D-Bus connection to the shell session; Authentication Service reports authoritative BFU/AFU and interactive authorization state; Identity & Profile Service combines those results with D-Bus/SELinux checks, its own readiness and protected-store readiness. The internal session reference is correlation-only, not a bearer grant. Wire names/signatures and the lock-barrier coordinator remain OPEN.
+
 ## 4. Lock transition and the in-flight operation race
 
 A pre-call authorization check alone is not sufficient. Without a serialization rule, a SetPreference operation could pass its check, then race with a screen-lock event and commit after the UI reports that the device is locked.
