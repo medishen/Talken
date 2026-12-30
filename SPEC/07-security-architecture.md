@@ -409,3 +409,12 @@ Untrusted pull-request code and ordinary CI workers MUST NOT access production s
 Production signing MUST be separated from compilation and testing. Device update bundles must be signed under the production trust policy and independently verified before publication. SBOM, provenance attestation, reproducibility comparison and RAUC signature are different controls and MUST NOT be treated as interchangeable.
 
 See [25 — Build System, CI/CD, Reproducible Builds and Release Engineering](25-build-system-ci-cd-reproducible-builds-and-release-engineering.md), ADR-0022 (PROPOSED), and Issues #32, #34, #139..#142.
+
+
+## 23. Security verification and test integrity (Stage 26)
+
+Security claims must be verified with positive and negative tests at the layer that enforces the control. Required classes include boot/update/recovery trust, SELinux and service identity isolation, app sandbox/portal denial, BFU/AFU data protection, key authorization/provider failure, network IPv4/IPv6 exposure, permission revocation, privacy indicator accuracy, secret minimization and lifecycle interruption.
+
+Test code, test images, emulators, HIL controllers and test credentials are part of the trusted engineering environment. Untrusted changes MUST NOT gain production signer or provisioning access; test-only permissive policies and debug instrumentation MUST NOT leak into production images. Test findings and evidence must be tied to exact artifact and hardware identities.
+
+The shared test and release-gate policy is defined in [26 — Testing Strategy, Quality Assurance and Verification Engineering](26-testing-strategy-quality-assurance-and-verification-engineering.md), coordinated with Stage 25 and Issues #34 and #120. ADR-0023 remains PROPOSED.
