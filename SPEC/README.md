@@ -19,7 +19,7 @@ The specification defines what TALKEN is intended to be, the constraints that sh
 | [04 — Hardware Architecture](04-hardware-architecture.md) | Hardware subsystems, interfaces, constraints, and open selections | Draft |
 | [05 — Software Architecture](05-software-architecture.md) | OS, build system, UI, services, applications, security, and updates | Draft |
 | [06 — Power Architecture](06-power-architecture.md) | Power policy, runtime PM, suspend, wakeups, thermal behavior, and energy validation | Draft |
-| [07 — Security Architecture](07-security-architecture.md) | Threat model, verified boot, access control, encryption, updates, privacy, and lifecycle security | Draft |
+| [07 — Security Architecture](07-security-architecture.md) | Verified boot, access control, encryption, updates, privacy, lifecycle security and integrated threat-model register | Draft |
 | [08 — Data and Identity Architecture](08-data-and-identity-architecture.md) | Owner profile, identity domains, authentication, DE/CE data, app data, privacy, and lifecycle | Draft |
 | [09 — Application Architecture](09-application-architecture.md) | App classes, Flatpak runtime, sandboxing, permissions, lifecycle, distribution, and SDK | Draft |
 | [10 — System Services Architecture](10-system-services-architecture.md) | Service boundaries, ownership, D-Bus/portal IPC, providers, workflows, and failure handling | Draft |
@@ -47,7 +47,7 @@ The specification defines what TALKEN is intended to be, the constraints that sh
 | [32 — Product Safety, Regulatory and Compliance Readiness](32-product-safety-regulatory-and-compliance-readiness.md) | Hazard analysis, market applicability, standards, conformity evidence, battery/RF/thermal and lifecycle obligations | Draft |
 | [33 — Architecture Integration and Consistency Review](33-architecture-integration-and-consistency-review.md) | Canonical ownership, cross-domain invariants, dependencies, traceability and architecture review | Draft |
 | [34 — Prototype Readiness and Architecture Baseline](34-prototype-readiness-and-architecture-baseline.md) | P0–P3 prototype tiers, G0–G5 gates, evidence packages, blockers and next implementation sequence | Draft |
-| [Decisions](decisions/README.md) | Architecture Decision Records (ADRs) | Active |
+| [System-wide Security Threat Model](system-security-threat-model.md) | Companion asset inventory, trust-boundary map, STRIDE threat register, qualitative priorities, residual risks and verification plan; SPEC/07 remains normative | PROPOSED |\n| [Decisions](decisions/README.md) | Architecture Decision Records (ADRs) | Active |
 
 Additional electrical, power, mechanical, manufacturing, security, and validation specifications will be added as their requirements become sufficiently defined.
 
