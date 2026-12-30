@@ -657,3 +657,10 @@ Tests must be repeated on the selected Yocto release, systemd version, kernel, f
 - [Linux Pressure Stall Information (PSI)](https://docs.kernel.org/accounting/psi.html)
 - [Linux ftrace documentation](https://docs.kernel.org/trace/ftrace.html)
 - [Linux kernel testing/diagnostic tools overview](https://docs.kernel.org/dev-tools/testing-overview.html)
+
+
+## Reliability, performance and storage integration
+
+Observability supports the service recovery and degraded-mode contracts in [28 — System Reliability](28-system-reliability-fault-tolerance-and-recovery-engineering.md), but does not own service recovery policy. Resource overhead is part of [29 — Performance and Resource Budgets](29-performance-responsiveness-and-resource-budget-architecture.md); storage-full, read-only media, log retention and diagnostic staging must follow [30 — Storage and Data Integrity](30-storage-persistence-and-data-integrity-architecture.md). Diagnostic exporters and bundles must remain bounded and non-blocking for essential services.
+
+Prototype evidence boundaries are defined in [34 — Prototype Readiness](34-prototype-readiness-and-architecture-baseline.md); host/QEMU diagnostic output does not prove hardware reset, persistent storage, PMIC or flash behavior.
