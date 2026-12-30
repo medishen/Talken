@@ -83,13 +83,13 @@ Key unresolved matters include candidate SoC boot/debug capabilities, per-servic
 
 ## 8. Relationship to existing specifications
 
-- [07 — Security Architecture](../../SPEC/07-security-architecture.md) remains the normative security baseline and requirement source (SEC-001..SEC-039 and related domain requirements).
-- [19 — Trusted Hardware and Key Management](../../SPEC/19-trusted-hardware-and-key-management-architecture.md) owns key and hardware-provider details.
-- [20 — Connectivity and Network Security](../../SPEC/20-connectivity-and-network-security-architecture.md) owns network-specific controls.
-- [08 — Data and Identity](../../SPEC/08-data-and-identity-architecture.md) and [10 — System Services](../../SPEC/10-system-services-architecture.md) own data, identity and service boundaries.
-- [25 — Build and Release Engineering](../../SPEC/25-build-system-ci-cd-reproducible-builds-and-release-engineering.md) owns supply-chain and release evidence.
-- [26 — Testing and Verification](../../SPEC/26-testing-strategy-quality-assurance-and-verification-engineering.md) owns test method and evidence maturity.
-- [28 — Reliability and Recovery](../../SPEC/28-system-reliability-fault-tolerance-and-recovery-engineering.md), [30 — Storage and Data Integrity](../../SPEC/30-storage-persistence-and-data-integrity-architecture.md), and [34 — Prototype Readiness](../../SPEC/34-prototype-readiness-and-architecture-baseline.md) define recovery, persistence and gate boundaries.
+- [07 — Security Architecture](07-security-architecture.md) remains the normative security baseline and requirement source (SEC-001..SEC-039 and related domain requirements).
+- [19 — Trusted Hardware and Key Management](19-trusted-hardware-and-key-management-architecture.md) owns key and hardware-provider details.
+- [20 — Connectivity and Network Security](20-connectivity-and-network-security-architecture.md) owns network-specific controls.
+- [08 — Data and Identity](08-data-and-identity-architecture.md) and [10 — System Services](10-system-services-architecture.md) own data, identity and service boundaries.
+- [25 — Build and Release Engineering](25-build-system-ci-cd-reproducible-builds-and-release-engineering.md) owns supply-chain and release evidence.
+- [26 — Testing and Verification](26-testing-strategy-quality-assurance-and-verification-engineering.md) owns test method and evidence maturity.
+- [28 — Reliability and Recovery](28-system-reliability-fault-tolerance-and-recovery-engineering.md), [30 — Storage and Data Integrity](30-storage-persistence-and-data-integrity-architecture.md), and [34 — Prototype Readiness](34-prototype-readiness-and-architecture-baseline.md) define recovery, persistence and gate boundaries.
 
 ## References
 
