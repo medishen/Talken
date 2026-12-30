@@ -250,7 +250,7 @@ No cellular generation, modem vendor, module, band set, or SIM form factor is se
 
 ## 8. Wi-Fi, Bluetooth, and other connectivity
 
-Connectivity may be integrated into the main compute platform or provided by separate components.
+Connectivity may be integrated into the main compute platform or provided by separate components. Detailed radio, RF, SIM/eSIM, coexistence, and compliance contracts are defined in [15 — Connectivity, Radio and RF Architecture](15-connectivity-radio-and-rf-architecture.md).
 
 Each technology must have a documented use case, interface, power policy, coexistence behavior, antenna requirement, and software support plan.
 
@@ -262,7 +262,7 @@ Potential technologies include:
 - NFC for proximity and short-range interactions.
 - USB for charging, data, accessories, and development.
 
-The inclusion of each technology remains subject to product requirements. Do not add a radio merely because it is common in commercial phones.
+The inclusion of each technology remains subject to product requirements. Do not add a radio merely because it is common in commercial phones. The detailed product-scope and verification model is defined in [15 — Connectivity, Radio and RF Architecture](15-connectivity-radio-and-rf-architecture.md).
 
 ## 9. Audio subsystem
 
@@ -452,6 +452,7 @@ Production hardware MUST define how debug access is secured, restricted, or disa
 | HW-040–042 | Sensors have use cases and privacy/power treatment | Requirements and power tests |
 | HW-050–056 | Core power rails, battery/charging safety and measurement defined | Power integrity and safety tests |
 | HW-113–121 | Battery pack, protection, power-path, gauge, thermal sensing, wired input and traceability | Supplier, hardware, safety, interoperability and service validation |
+| HW-122–131 | Cellular modem, RF front-end, antenna, Wi-Fi, Bluetooth, GNSS, NFC, SIM/eSIM and coexistence hardware where selected | Regional/operator, driver, RF, OTA, coexistence and certification validation |
 | HW-060–063 | Initial mechanical, RF, thermal and repair constraints | Mechanical, RF, thermal validation |
 | HW-087–112 | Detailed packaging, battery, RF, thermal, enclosure, serviceability and manufacturing requirements | CAD, prototype, regulatory, repair, environmental, and production validation |
 | HW-070–086 | Display presentation, touch, input routing, physical controls, haptics, and failure behavior defined | Driver/compositor integration, physical usability, power, and fault-injection tests |
@@ -465,7 +466,7 @@ The following decisions must remain OPEN until supported by requirements and evi
 3. Persistent storage technology and capacity.
 4. Display technology, size, resolution, refresh behavior, and touch controller.
 5. Cellular modem architecture, supported bands, and SIM/eSIM strategy.
-6. Wi-Fi, Bluetooth, GNSS, NFC, and other radio requirements.
+6. Wi-Fi, Bluetooth, GNSS, NFC, and other radio requirements (detailed in [15 — Connectivity, Radio and RF Architecture](15-connectivity-radio-and-rf-architecture.md)).
 7. Audio architecture and acoustic design.
 8. Camera inclusion and imaging architecture.
 9. Sensor set.
