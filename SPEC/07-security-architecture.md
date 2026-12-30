@@ -358,3 +358,16 @@ The detailed trust-boundary, key hierarchy, Key Broker, TEE, Secure Element, bio
 - **SEC-030:** TEE, SE, biometric and attestation claims MUST be limited to capabilities demonstrated on the exact hardware/firmware.
 - **SEC-031:** Key metadata and lifecycle events MUST be protected and auditable without exposing key material.
 - **SEC-032:** Trusted input/display or biometric capture claims MUST require complete-path protection and validation.
+
+
+## 19. Connectivity and network security
+
+The detailed host firewall, app network access, DNS, VPN, Wi-Fi trust, hotspot, credential and network privacy architecture is defined in [20 — Connectivity and Network Security Architecture](20-connectivity-and-network-security-architecture.md) and proposed [ADR-0017](decisions/ADR-0017-connectivity-network-security.md).
+
+- **SEC-033:** Production networking MUST deny unsolicited inbound traffic by default for IPv4 and IPv6.
+- **SEC-034:** Network policy MUST prevent privileged service and debug exposure on untrusted interfaces by default.
+- **SEC-035:** VPN kill-switch and strict encrypted-DNS modes MUST NOT silently fall back to unprotected traffic.
+- **SEC-036:** Network credentials and private keys MUST be protected from ordinary applications and excluded from logs/diagnostics.
+- **SEC-037:** Hotspot/tethering MUST isolate clients from host control planes and unrelated interfaces by default.
+- **SEC-038:** Network diagnostics MUST minimize metadata and require explicit time-bounded owner action for packet capture.
+- **SEC-039:** Connectivity transitions MUST preserve firewall/VPN policy across IPv4, IPv6, handover, suspend/resume and modem reset.
