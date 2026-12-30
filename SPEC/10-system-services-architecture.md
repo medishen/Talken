@@ -337,6 +337,14 @@ Production diagnostics MUST be exportable through an owner-authorized and privac
 - **SRV-018:** Critical service failures MUST be isolated from unrelated platform functions.
 - **SRV-019:** Service logs and diagnostics MUST minimize personal data and secrets.
 - **SRV-020:** Process grouping MUST preserve data ownership, least privilege, and independently required lifecycle boundaries.
+- **SRV-021:** Modem control MUST remain behind TALKEN Telephony Service and ModemManager/vendor adapters; applications MUST NOT access raw modem control ports.
+- **SRV-022:** Connectivity Service MUST abstract NetworkManager and coordinate data connections, radio state, roaming policy, and handover without exposing privileged NetworkManager APIs to applications.
+- **SRV-023:** Bluetooth control MUST use a trusted system integration boundary; BlueZ is the preferred stack candidate, with audio integrated through PipeWire/WirePlumber where supported.
+- **SRV-024:** Location Service MUST normalize provider output and expose source, age, validity, and accuracy metadata with permission-mediated access.
+- **SRV-025:** If NFC is selected, raw NFC controller and secure-element access MUST be restricted behind an authorized system broker.
+- **SRV-026:** SIM/eSIM profile operations and subscriber identifiers MUST be exposed only to authorized Telephony/Identity workflows and trusted system UI.
+- **SRV-027:** Modem and radio firmware/configuration updates MUST follow authenticated platform/vendor update and recovery procedures.
+- **SRV-028:** Radio diagnostics MUST redact subscriber, device, network, Bluetooth, and location identifiers by default.
 
 ## 13. Open decisions and required validation
 
