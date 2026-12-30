@@ -581,7 +581,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         self.assertTrue(any(x[0] == "bus_instance_id" and x[1] == "s" for x in resolve["in"]))
         self.assertIn("GetConnectionCredentials", " ".join(resolve["semantics"]))
         self.assertIn("ProcessFD", " ".join(resolve["semantics"]))
-        self.assertIn("processid alone", " ".join(resolve["semantics"]).lower())
+        self.assertIn("processid alone is insufficient", " ".join(resolve["semantics"]).lower())
         self.assertEqual(validate["callers"], ["Authentication Service"])
         self.assertTrue(any(x[0] == "expected_binding_generation" and x[1] == "t" for x in validate["in"]))
         self.assertIn("exact equality", " ".join(validate["semantics"]))
