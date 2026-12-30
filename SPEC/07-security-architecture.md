@@ -418,3 +418,14 @@ Security claims must be verified with positive and negative tests at the layer t
 Test code, test images, emulators, HIL controllers and test credentials are part of the trusted engineering environment. Untrusted changes MUST NOT gain production signer or provisioning access; test-only permissive policies and debug instrumentation MUST NOT leak into production images. Test findings and evidence must be tied to exact artifact and hardware identities.
 
 The shared test and release-gate policy is defined in [26 — Testing Strategy, Quality Assurance and Verification Engineering](26-testing-strategy-quality-assurance-and-verification-engineering.md), coordinated with Stage 25 and Issues #34 and #120. ADR-0023 remains PROPOSED.
+
+
+## 24. Observability, crash and diagnostic-data security (Stage 27)
+
+Operational logs, security events, privacy access history, metrics, traces, profiles, crash records and diagnostic bundles MUST remain purpose- and access-separated. Sensitive data MUST be excluded at the source; post-collection redaction is only defense in depth.
+
+Secrets, credentials, keys, owner content, precise location, biometric material, subscriber identifiers and raw memory MUST NOT enter default diagnostic signals. Ordinary apps cannot read system/kernel logs, other apps' logs, crash records or diagnostic bundles. BFU/AFU and DE/CE protections apply to diagnostic collection and display.
+
+Raw production core dumps are not persisted by default. Diagnostics exports are owner-initiated, previewed, authorized and protected; automatic cloud upload or hidden support access is not introduced. Persistent diagnostic storage, symbols, crash metadata and export bundles require access control, minimization, bounded retention and integrity protection.
+
+See [27 — Observability, Diagnostics, Logging and Crash Reporting](27-observability-diagnostics-logging-and-crash-reporting.md), ADR-0024 (PROPOSED), OBS-007..OBS-020 and OBS-028..OBS-040.
