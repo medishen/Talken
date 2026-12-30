@@ -111,7 +111,7 @@ def build_outputs() -> tuple[list[dict[str, str]], dict[str, object]]:
             "Only SECURITY_CONTROL_CANDIDATE_REVIEW rows name candidate SCA controls; suggestions require human review.",
             "Safety, regulatory, power/performance and functional integration rows route to SAFE, PWR, PERF or INTG rather than the security matrix.",
             "Optional NFC, secure-element, SIM/eSIM, Wi-Fi and GNSS capabilities remain conditional on product selection.",
-            "Preserve candidate phase gates; P1 requires a selected board/component and P3 remains production qualification.",
+            "Preserve candidate phase gates; P1 needs a selected board/component and P3 remains production qualification.",
         ],
     }
     return result, summary
