@@ -689,7 +689,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         validation = self.wire["drain_acknowledgement_validation"]
         self.assertIn("responding Identity & Profile Service process incarnation", " ".join(identity["semantics"]))
         self.assertTrue(any(x[0] == "expected_authentication_service_instance_id" and x[1] == "s" for x in auth["in"]))
-        self.assertIn("own current process-incarnation ID", " ".join(auth["semantics"]))
+        self.assertIn("this process incarnation's ID", " ".join(auth["semantics"]))
         self.assertIn("GetNameOwner", validation["pre_complete_check"])
         self.assertIn("same unique owner", validation["pre_complete_check"])
         self.assertIn("all work actors capable of commit/disclosure are terminated", validation["worker_lifetime"])
