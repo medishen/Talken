@@ -418,3 +418,14 @@ The application architecture can be promoted to an implementation baseline when:
 - [08 — Data and Identity Architecture](08-data-and-identity-architecture.md)
 - [07 — Security Architecture](07-security-architecture.md)
 - [06 — Power Architecture](06-power-architecture.md)
+
+
+## 16. Application network permissions
+
+The application network policy remains default-deny as defined by APP-009 and is detailed in [20 — Connectivity and Network Security Architecture](20-connectivity-and-network-security-architecture.md).
+
+- **APP-026:** Application network access MUST be an explicit, attributable and revocable capability.
+- **APP-027:** App installation/update MUST NOT silently expand network capability.
+- **APP-028:** Applications MUST NOT administer host firewall, routes, DNS, VPN, modem or network configuration.
+- **APP-029:** Fine-grained per-app or per-destination enforcement MUST NOT be claimed until app identity attribution and packet enforcement are validated.
+- **APP-030:** Background network activity MUST be governed by application lifecycle, owner policy and power constraints.
