@@ -1,0 +1,201 @@
+{
+  "schema_version": 1,
+  "decision_status": "PROPOSED",
+  "title": "Least-privilege D-Bus and SELinux authorization matrix",
+  "evidence_boundary": {
+    "level": "design-and-static-contract-only",
+    "runtime_policy_present": false,
+    "runtime_enforcement_claimed": false,
+    "platform_principal_names": "OPEN",
+    "runtime_scenarios_status": "planned-not-executed",
+    "g0": "BLOCKED",
+    "adr_0031": "PROPOSED",
+    "p0": "NOT_STARTED"
+  },
+  "policy_layers": {
+    "dbus": "Restrict destination, interface, member and message direction; do not treat destination ownership or a well-known name string as proof of caller authorization.",
+    "selinux": "Confine each service process to a distinct approved domain where the platform profile supports it; allow only the required D-Bus send/receive and service interactions.",
+    "service": "Every receiver validates the actual unique sender, bus credentials and its method-specific caller allowlist. D-Bus and SELinux are necessary but not sufficient.",
+    "default": "No implicit access. Missing identity, policy, label, credentials or service state is a deny."
+  },
+  "principals": [
+    {
+      "id": "identity-profile",
+      "logical_service": "Identity & Profile Service",
+      "bus_name": "org.talken.Identity1",
+      "selinux_domain": "OPEN",
+      "unix_identity": "OPEN",
+      "role": "owner of profile preference records; caller to Session Manager and Authentication Service"
+    },
+    {
+      "id": "session-manager",
+      "logical_service": "Session Manager",
+      "bus_name": "org.talken.Session1",
+      "selinux_domain": "OPEN",
+      "unix_identity": "OPEN",
+      "role": "owner of interactive session lifecycle; caller to Authentication lock methods and Identity drain"
+    },
+    {
+      "id": "authentication",
+      "logical_service": "Authentication Service",
+      "bus_name": "org.talken.Authentication1",
+      "selinux_domain": "OPEN",
+      "unix_identity": "OPEN",
+      "role": "owner of authentication and interactive authorization state; caller to Session Manager binding validation"
+    },
+    {
+      "id": "trusted-shell",
+      "logical_service": "Trusted system shell",
+      "bus_name": "OPEN",
+      "selinux_domain": "OPEN",
+      "unix_identity": "OPEN",
+      "role": "only interactive client class for profile preference API"
+    }
+  ],
+  "interfaces": {
+    "profile_preferences": {
+      "bus_name": "org.talken.Identity1",
+      "interface": "org.talken.Identity1.ProfilePreferences",
+      "object_path": "/org/talken/Identity1/ProfilePreferences",
+      "status": "PROPOSED",
+      "methods": {
+        "GetPreference": {
+          "allowed_callers": [
+            "trusted-shell"
+          ],
+          "receiver": "identity-profile",
+          "authorization": "interactive-owner-gate: AFU + UNLOCKED + active shell binding + protected store READY",
+          "dbus_rule": "allow only the approved shell principal to send this exact member to org.talken.Identity1",
+          "selinux_rule": "allow approved shell domain to call Identity ProfilePreferences; deny all other domains",
+          "service_check": "validate actual sender and fresh Session Manager/Auth state"
+        },
+        "SetPreference": {
+          "allowed_callers": [
+            "trusted-shell"
+          ],
+          "receiver": "identity-profile",
+          "authorization": "same interactive-owner gate; authorization before key/value validation",
+          "dbus_rule": "allow only the approved shell principal to send this exact member to org.talken.Identity1",
+          "selinux_rule": "allow approved shell domain to call Identity ProfilePreferences; deny all other domains",
+          "service_check": "validate actual sender and fresh Session Manager/Auth state"
+        },
+        "ResetPreference": {
+          "allowed_callers": [
+            "trusted-shell"
+          ],
+          "receiver": "identity-profile",
+          "authorization": "same interactive-owner gate; authorization before key validation",
+          "dbus_rule": "allow only the approved shell principal to send this exact member to org.talken.Identity1",
+          "selinux_rule": "allow approved shell domain to call Identity ProfilePreferences; deny all other domains",
+          "service_check": "validate actual sender and fresh Session Manager/Auth state"
+        }
+      }
+    },
+    "session_binding": {
+      "bus_name": "org.talken.Session1",
+      "interface": "org.talken.Session1.InternalBinding",
+      "object_path": "/org/talken/Session1/InternalBinding",
+      "status": "PROPOSED",
+      "methods": {
+        "ResolveInvocation": {
+          "allowed_callers": [
+            "identity-profile"
+          ],
+          "receiver": "session-manager",
+          "dbus_rule": "allow identity-profile principal to send this exact member to org.talken.Session1",
+          "selinux_rule": "allow identity-profile domain to call Session1.InternalBinding.ResolveInvocation",
+          "service_check": "verify actual caller is Identity & Profile Service; query original sender directly from bus"
+        },
+        "ValidateBinding": {
+          "allowed_callers": [
+            "authentication"
+          ],
+          "receiver": "session-manager",
+          "dbus_rule": "allow authentication principal to send this exact member to org.talken.Session1",
+          "selinux_rule": "allow authentication domain to call Session1.InternalBinding.ValidateBinding",
+          "service_check": "verify actual caller is Authentication Service; revalidate current binding"
+        }
+      }
+    },
+    "authentication_state": {
+      "bus_name": "org.talken.Authentication1",
+      "interface": "org.talken.Authentication1.InternalOwnerSession",
+      "object_path": "/org/talken/Authentication1/InternalOwnerSession",
+      "status": "PROPOSED",
+      "methods": {
+        "EvaluateInteractiveState": {
+          "allowed_callers": [
+            "identity-profile"
+          ],
+          "receiver": "authentication",
+          "dbus_rule": "allow identity-profile principal to send this exact member to org.talken.Authentication1",
+          "selinux_rule": "allow identity-profile domain to call Authentication1.InternalOwnerSession.EvaluateInteractiveState",
+          "service_check": "verify actual caller is Identity & Profile Service; freshly validate Session Manager binding"
+        },
+        "BeginInteractiveLock": {
+          "allowed_callers": [
+            "session-manager"
+          ],
+          "receiver": "authentication",
+          "dbus_rule": "allow session-manager principal to send this exact member to org.talken.Authentication1",
+          "selinux_rule": "allow session-manager domain to call Authentication1.InternalOwnerSession.BeginInteractiveLock",
+          "service_check": "verify actual caller is Session Manager and validate transition"
+        },
+        "CompleteInteractiveLock": {
+          "allowed_callers": [
+            "session-manager"
+          ],
+          "receiver": "authentication",
+          "dbus_rule": "allow session-manager principal to send this exact member to org.talken.Authentication1",
+          "selinux_rule": "allow session-manager domain to call Authentication1.InternalOwnerSession.CompleteInteractiveLock",
+          "service_check": "verify actual caller is Session Manager; require matching drained acknowledgement and current Auth incarnation"
+        }
+      }
+    },
+    "identity_session_control": {
+      "bus_name": "org.talken.Identity1",
+      "interface": "org.talken.Identity1.InternalSessionControl",
+      "object_path": "/org/talken/Identity1/InternalSessionControl",
+      "status": "PROPOSED",
+      "methods": {
+        "DrainInteractiveProfileOperations": {
+          "allowed_callers": [
+            "session-manager"
+          ],
+          "receiver": "identity-profile",
+          "dbus_rule": "allow session-manager principal to send this exact member to org.talken.Identity1",
+          "selinux_rule": "allow session-manager domain to call Identity1.InternalSessionControl.DrainInteractiveProfileOperations",
+          "service_check": "verify actual caller is Session Manager; close admission and drain operations"
+        }
+      }
+    }
+  },
+  "non_goals_and_constraints": [
+    "Applications and third-party processes receive no direct access to any listed system-bus interface.",
+    "The trusted shell is not allowed to call private Session Manager, Authentication Service or lock-drain interfaces.",
+    "Identity & Profile Service is not allowed to initiate lock transitions.",
+    "Authentication Service is not allowed to resolve arbitrary shell invocations or initiate lock transitions.",
+    "Session Manager is not allowed to read or mutate profile preferences.",
+    "A D-Bus allow rule never substitutes for receiver-side sender validation and SELinux enforcement.",
+    "Do not use a shared generic service UID or shared SELinux domain merely to make the prototype work without a reviewed threat-model exception.",
+    "Do not add broad send_destination, send_interface or wildcard member grants as a fallback."
+  ],
+  "open_decisions": [
+    "Pinned Yocto distribution and exact D-Bus daemon implementation/configuration syntax.",
+    "Whether each logical service runs as a separate process and its final Unix account/UID/GID.",
+    "Final SELinux policy version, type names, attributes, reference-policy macros and labeling strategy.",
+    "Trusted shell process boundary and whether the shell has a dedicated service identity or a separately constrained session process identity.",
+    "How D-Bus policy and SELinux rules are generated, installed, upgraded and tested atomically.",
+    "Whether system bus broker policy supports the exact per-member constraints on the selected platform; receiver checks remain mandatory regardless."
+  ],
+  "required_tests": [
+    "Each permitted caller can reach only its explicitly listed method after service-side identity validation.",
+    "A different service with a valid system-bus connection is denied.",
+    "An application and an unconfined/unknown domain are denied.",
+    "A permitted caller invoking a method outside its allowlist is denied.",
+    "Wrong UID, wrong SELinux label, missing LinuxSecurityLabel or stale sender identity fails closed.",
+    "Well-known-name owner changes and service restarts invalidate old caller authorization.",
+    "No profile key/value or owner state is disclosed before authorization.",
+    "Lock drain and completion methods preserve the proposed lock ordering and incarnation checks."
+  ]
+}
