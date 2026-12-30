@@ -9,7 +9,7 @@
 
 The [system-wide security threat model](system-security-threat-model.md) describes what can go wrong and which assets are affected. This companion maps where data and control cross architectural boundaries, where attacker-controlled input enters, which component authorizes each operation, and where sensitive data may persist or escape.
 
-The machine-readable register in [system-data-flow-and-attack-surface-map.json](system-data-flow-and-attack-surface-map.json) contains 30 logical flows and 30 attack-surface entries. [SPEC/10](10-system-services-architecture.md) and the domain specifications remain normative for service responsibilities and data ownership.
+The machine-readable register in [system-data-flow-and-attack-surface-map.json](system-data-flow-and-attack-surface-map.json) contains 37 logical flows and 30 attack-surface entries. [SPEC/10](10-system-services-architecture.md) and the domain specifications remain normative for service responsibilities and data ownership.
 
 These are logical architecture paths derived from the specifications. They are not observed packet captures, source-code call graphs, final process boundaries or selected board interfaces. Optional capabilities are conditional.
 
