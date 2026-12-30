@@ -872,5 +872,69 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         self.assertIn("G0 BLOCKED", doc)
 
 
+    def test_cross_service_recovery_contract_preserves_proposal_boundary(self) -> None:
+        model = json.loads(
+            (INTERFACE_DIR / "cross-service-recovery-contract.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(model["decision_status"], "PROPOSED")
+        self.assertFalse(model["evidence_boundary"]["implementation_present"])
+        self.assertFalse(model["evidence_boundary"]["distributed_transaction_manager_implemented"])
+        self.assertEqual(model["evidence_boundary"]["g0"], "BLOCKED")
+        self.assertEqual(model["evidence_boundary"]["adr_0031"], "PROPOSED")
+        self.assertEqual(model["evidence_boundary"]["p0"], "NOT_STARTED")
+
+    def test_cross_service_transaction_classes_do_not_claim_global_atomicity(self) -> None:
+        model = json.loads(
+            (INTERFACE_DIR / "cross-service-recovery-contract.json").read_text(encoding="utf-8")
+        )
+        classes = model["transaction_classes"]
+        self.assertIn("not global atomicity", classes["coordinated_workflow"]["guarantee"])
+        self.assertIn("sole authority", " ".join(model["principles"]))
+        self.assertIn("no global", " ".join(model["principles"]).lower())
+
+    def test_participant_deduplication_is_durable_and_fingerprint_bound(self) -> None:
+        model = json.loads(
+            (INTERFACE_DIR / "cross-service-recovery-contract.json").read_text(encoding="utf-8")
+        )
+        participant = model["participant_contract"]
+        self.assertIn("same local transaction", participant["durable_dedup"])
+        self.assertIn("different fingerprint", participant["conflict"])
+        self.assertIn("independently authorized", participant["authorization"])
+        self.assertIn("intent before dispatch", model["coordinator_journal"]["write_rule"])
+
+    def test_recovery_state_machine_never_infers_success_from_timeout_or_restart(self) -> None:
+        model = json.loads(
+            (INTERFACE_DIR / "cross-service-recovery-contract.json").read_text(encoding="utf-8")
+        )
+        states = set(model["state_machines"]["coordinator_states"])
+        for required in ("RECONCILING", "PARTIAL_NEEDS_RECOVERY", "SUCCEEDED", "CANCELLED"):
+            self.assertIn(required, states)
+        rules = " ".join(model["state_machines"]["rules"]).lower()
+        self.assertIn("lost reply transitions", rules)
+        self.assertIn("durably committed", rules)
+        self.assertIn("never erases", rules)
+
+    def test_outbox_compensation_and_security_contracts_are_explicit(self) -> None:
+        model = json.loads(
+            (INTERFACE_DIR / "cross-service-recovery-contract.json").read_text(encoding="utf-8")
+        )
+        self.assertIn("at-least-once", model["outbox_inbox"]["delivery"])
+        self.assertIn("not claimed", model["outbox_inbox"]["delivery"])
+        self.assertIn("timeout", " ".join(model["compensation"]["forbidden"]).lower())
+        security = " ".join(model["security_privacy"]).lower()
+        self.assertIn("interactive lock", security)
+        self.assertIn("not a reusable authentication/session capability", security)
+
+    def test_cross_service_recovery_runtime_scenarios_remain_planned(self) -> None:
+        model = json.loads(
+            (INTERFACE_DIR / "cross-service-recovery-contract.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(len(model["planned_runtime_scenarios"]), 18)
+        self.assertTrue(all(item.startswith(f"TC-XREC-{index:03d}:") for index, item in enumerate(model["planned_runtime_scenarios"], 1)))
+        doc = (INTERFACE_DIR / "cross-service-recovery-contract.md").read_text(encoding="utf-8")
+        self.assertIn("planned, not implemented or executed", doc)
+        self.assertIn("G0 BLOCKED", doc)
+
+
 if __name__ == "__main__":
     unittest.main()
