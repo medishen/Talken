@@ -62,6 +62,7 @@ The specification defines what TALKEN is intended to be, the constraints that sh
 | [Cross-System Hazard Register](cross-system-hazard-register.json) | Machine-readable index of 12 cross-system scenarios linked to 11 parent hazard IDs; all risk remains unassessed | PROPOSED — assessment required |
 | [Common-Cause Failure and Fault-Tree Analysis](common-cause-failure-and-fault-tree-analysis.md) | 9 unconfirmed common-cause hypotheses and 7 qualitative Boolean fault trees; no probabilities or independence assumptions | PROPOSED — engineering review required |
 | [Common-Cause and Fault-Tree Register](common-cause-and-fault-tree-register.json) | Canonical machine-readable CCF hypotheses and 57 FTA nodes linked to subsystem hazards and requirements | PROPOSED — engineering review required |
+| [Safety Control Allocation and Verification Traceability](safety-control-allocation-and-verification-traceability.md) | 40 candidate allocations across 12 subsystem hazards, 12 cross-system hazards, 9 CCF hypotheses and 7 fault trees; direct and inherited requirement references are distinguished | PROPOSED — human review required |
 
 Additional electrical, power, mechanical, manufacturing, security, and validation specifications will be added as their requirements become sufficiently defined.
 
