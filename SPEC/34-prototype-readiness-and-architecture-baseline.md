@@ -27,6 +27,21 @@ At the 2026-12-30 review:
 
 The documentation baseline is therefore a **candidate architecture baseline for prototype planning**, not a design freeze or production baseline. Proposed ADRs require explicit acceptance or superseding decisions before they become binding implementation constraints.
 
+### Post-audit G0 disposition (2026-12-30)
+
+The internal cross-spec review and its findings are recorded in [33 — Architecture Integration and Consistency Review](33-architecture-integration-and-consistency-review.md), Section 9.5.
+
+- The relative Markdown-link check across SPEC/00–34 and both primary indexes found no broken links in the checked set.
+- ADR-0001–ADR-0031 files are present and their status labels match the decision index; PROPOSED ADRs remain non-binding.
+- The duplicate definitions of PWR-018..PWR-032 in SPEC/14 were removed. SPEC/06 remains the canonical owner of the PWR namespace.
+- **G0 is NOT PASSED (BLOCKED).** ADR-0031 remains PROPOSED and Issue #164 is open, so the prototype tiers and gate charter have not received explicit approval. Issue #165 is also open: the open-decision register identifies accountable roles, but actual maintainers have not been assigned in GitHub.
+- Issue #163 remains open for a deterministic local validator and CI integration. The manual checks in the audit are evidence for this review only, not a substitute for ongoing automated checks.
+- **P0 has not started.** The inspected repository contains no pinned Yocto manifest, TALKEN product build layer/scripts, bootable QEMU image, or P0 execution evidence. Track implementation under Issue #166.
+- P0 does not require final phone hardware selection, but it must start under an explicitly approved prototype charter and preserve all hardware-dependent NOT VERIFIED statements.
+
+Accordingly, this document remains a draft candidate baseline. Do not mark G0 passed, accept ADR-0031 implicitly, or describe TALKEN as buildable/bootable until the relevant approvals and retained evidence exist.
+
+
 ## 3. Prototype levels
 
 ### P0 — Host and emulated software integration
