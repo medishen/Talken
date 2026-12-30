@@ -313,3 +313,14 @@ Production signing is a protected operation after required release gates. Produc
 The exact Yocto release, build orchestration/container tools, CI worker provider, SBOM/VEX format, provenance assurance level, HSM/PKCS#11 provider, release registry and rollout channels remain OPEN. No product build or CI pipeline is claimed to exist until implementation and evidence are recorded.
 
 Normative detail: [25 — Build System, CI/CD, Reproducible Builds and Release Engineering](25-build-system-ci-cd-reproducible-builds-and-release-engineering.md); ADR-0022 (PROPOSED).
+
+
+## 19. Testing and quality assurance integration (Stage 26)
+
+Testing must be requirement-driven and distinguish host/unit, component, service-contract, integration, image/boot, end-to-end, QEMU, hardware-in-the-loop and qualification evidence. A successful build or emulator boot does not prove physical phone behavior.
+
+The test architecture in [26 — Testing Strategy, Quality Assurance and Verification Engineering](26-testing-strategy-quality-assurance-and-verification-engineering.md) defines traceability, test case/result metadata, test ownership, failure/flakiness policy, release gates and evidence retention. It evaluates KUnit/kselftest, Yocto ptest/testimage/testsdk, QEMU and HIL orchestration without prematurely selecting one universal test framework.
+
+Every critical workflow and subsystem must cover normal operation, invalid/denied requests, boundary conditions, provider absence, service restart, interruption and recovery. Hardware-dependent requirements require evidence on the relevant board revision and fixtures. No numeric performance, power or latency target is introduced without product/hardware evidence.
+
+Stage 25 CI/CD is the orchestration and artifact/provenance layer; Stage 26 defines which tests run, what they prove, how results are classified and what blocks release. See ADR-0023 (PROPOSED).
