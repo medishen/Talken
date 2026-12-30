@@ -61,7 +61,7 @@ Requirements use stable identifiers:
 - `HW-xxx`: hardware requirements, including display/input HW-070..HW-086, mechanical/industrial design HW-087..HW-112, battery/charging HW-113..HW-121, and radio/RF HW-122..HW-131.
 - `RAD-xxx`: radio, connectivity, baseband, SIM/eSIM, privacy, coexistence, and regulatory requirements RAD-001..RAD-024.
 - `SW-xxx`: software requirements.
-- `PWR-xxx`: power and energy-management requirements, including battery/charging policy PWR-018..PWR-032.
+- `PWR-xxx`: power and energy-management requirements, including battery/charging policy PWR-018..PWR-037.
 - `UX-xxx`: user-experience requirements.
 - `SEC-xxx`: security and privacy requirements.
 - `IDN-xxx`: data, identity, and owner-account requirements.
