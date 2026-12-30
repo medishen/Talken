@@ -125,10 +125,10 @@ class SystemDataFlowMapTests(unittest.TestCase):
 
     def test_candidate_hardware_interfaces_are_not_promoted_to_selected_facts(self) -> None:
         flows = {item["id"]: item for item in self.model["flow_register"]}
-        self.assertIn("OPEN", flows["DF-MODEM-001"]["applicability"])
-        self.assertIn("conditional", flows["DF-NFC-001"]["applicability"].lower())
+        self.assertIn("not selected", flows["DF-MODEM-001"]["applicability"])
+        self.assertIn("optional", flows["DF-NFC-001"]["applicability"].lower())
         self.assertIn("OPEN", flows["DF-USB-001"]["applicability"])
-        self.assertIn("not selected", flows["DF-CAMERA-001"]["applicability"])
+        self.assertIn("conditional", flows["DF-CAMERA-001"]["applicability"].lower())
 
     def test_runtime_scenarios_remain_planned_and_indexed(self) -> None:
         cases = self.model["planned_runtime_scenarios"]
