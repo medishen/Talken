@@ -119,11 +119,13 @@
     ],
     "verification_by_session_manager": {
       "bus_daemon_credentials": "Session Manager MUST query the originating bus daemon directly for the current unique sender name using org.freedesktop.DBus.GetConnectionCredentials. It MUST NOT trust UID/PID/security-label values merely forwarded by Identity & Profile Service.",
-      "required_evidence": "The platform profile MUST declare the required credential keys (at minimum the connection's Unix user identity and process identity, plus its SELinux security label for the enforcing production profile). If a required value is absent, unavailable or contradictory, the binding is not eligible and access fails closed.",
+      "required_evidence": "The enforcing Linux production profile must require the connection's UnixUserID and LinuxSecurityLabel. It must use ProcessFD from GetConnectionCredentials when the selected bus/kernel provide it, because the D-Bus specification identifies this as safer than ProcessID against PID reuse. If ProcessFD is unavailable, ProcessID alone is insufficient: use a reviewed race-resistant process-lifetime verification mechanism or fail closed. Missing UnixUserID, required security label or adequate process-lifetime proof denies binding.",
       "bus_instance_identity": "Session Manager MUST obtain the bus daemon's unique instance ID using org.freedesktop.DBus.GetId and scope the unique sender name, binding generation and internal session reference to that bus instance.",
       "unique_name_semantics": "A D-Bus unique connection name is assigned by the bus and is not reused during that bus instance's lifetime; the bus instance ID prevents stale references surviving a daemon restart.",
       "connection_exclusivity": "The trusted shell must exclusively control its D-Bus connection. The connection file descriptor must not be inherited, transferred, proxied or shared with installable applications or another untrusted process. The enforcement mechanism is OPEN; inability to establish this boundary means deny.",
-      "open_platform_details": "Exact required credential dictionary keys, supported security-label representation and how the shell connection is protected from descriptor sharing remain part of the pinned platform profile."
+      "open_platform_details": "Exact required credential dictionary keys, supported security-label representation and how the shell connection is protected from descriptor sharing remain part of the pinned platform profile.",
+      "process_identity": "Prefer ProcessFD (a descriptor pinning the process) where supported. Do not treat ProcessID alone as race-safe identity; the D-Bus specification explicitly notes PID reuse risk.",
+      "required_security_label": "LinuxSecurityLabel from the bus daemon's credential dictionary must be present and checked against the trusted shell SELinux policy in the enforcing production profile."
     }
   },
   "authentication_state_exchange": {
@@ -275,7 +277,8 @@
     "lock-barrier coordinator, drain acknowledgement, timeout and cancellation details",
     "protected-storage readiness provider and exact Key Broker integration",
     "exact required credential dictionary keys and SELinux label representation for the selected D-Bus daemon",
-    "mechanism that prevents shell D-Bus connection file-descriptor inheritance, transfer or sharing"
+    "mechanism that prevents shell D-Bus connection file-descriptor inheritance, transfer or sharing",
+    "whether the pinned D-Bus daemon/kernel provide ProcessFD and, if not, the approved race-resistant process-lifetime verification alternative"
   ],
   "required_runtime_scenarios": [
     "TC-XAUTH-001: live shell connection resolves to exactly one current trusted shell session",
