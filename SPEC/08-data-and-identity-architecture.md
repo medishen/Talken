@@ -380,3 +380,8 @@ Owner-data export, backup, import, reset, transfer and retirement are separate o
 Reset and transfer MUST invalidate prior owner-data key access and owner-scoped grants. After a reset commit point, interruption MUST NOT restore the previous owner's data access. The system MUST NOT claim physical flash sanitization or cryptographic erasure beyond the evidence available for the selected storage and key architecture.
 
 Detailed state transitions and requirements are defined in [24 — Device Setup, Provisioning and Lifecycle](24-device-setup-provisioning-and-lifecycle.md), with ADR-0021 (PROPOSED). Issue #39 remains the canonical owner-data export/reset/erasure work item; Issue #51 owns domain data schemas and migration boundaries.
+
+
+## Persistence and recovery integration
+
+Data ownership remains with the domain services defined in this document and ADR-0007. [30 — Storage, Persistence and Data Integrity](30-storage-persistence-and-data-integrity-architecture.md) defines storage-class, transaction, durability, backup/restore and erasure contracts; [28 — System Reliability](28-system-reliability-fault-tolerance-and-recovery-engineering.md) defines interruption recovery and non-destructive failure handling. Storage medium, filesystem, database engine and final key hardware remain OPEN pending platform evidence.
