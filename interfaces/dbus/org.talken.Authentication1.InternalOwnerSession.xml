@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<!-- PROPOSED private interface; see internal-session-auth-wire-contract.md -->
+<node name="/org/talken/Authentication1/InternalOwnerSession">
+  <interface name="org.talken.Authentication1.InternalOwnerSession">
+    <!-- Only Identity &amp; Profile Service may call this method. It causes a fresh Session Manager validation. -->
+    <method name="EvaluateInteractiveState">
+      <arg name="sender_unique_name" type="s" direction="in"/>
+      <arg name="bus_instance_id" type="s" direction="in"/>
+      <arg name="session_reference" type="s" direction="in"/>
+      <arg name="session_manager_instance_id" type="s" direction="in"/>
+      <arg name="binding_generation" type="t" direction="in"/>
+      <arg name="deadline_monotonic_usec" type="t" direction="in"/>
+      <arg name="evaluation_result" type="s" direction="out"/>
+      <arg name="binding_validation_result" type="s" direction="out"/>
+      <arg name="first_unlock_state" type="s" direction="out"/>
+      <arg name="interactive_authorization_state" type="s" direction="out"/>
+      <arg name="observed_binding_generation" type="t" direction="out"/>
+      <arg name="authentication_state_generation" type="t" direction="out"/>
+      <arg name="authentication_service_instance_id" type="s" direction="out"/>
+    </method>
+    <!-- Only Session Manager may call this method. -->
+    <method name="BeginInteractiveLock">
+      <arg name="session_reference" type="s" direction="in"/>
+      <arg name="session_manager_instance_id" type="s" direction="in"/>
+      <arg name="binding_generation" type="t" direction="in"/>
+      <arg name="transition_id" type="s" direction="in"/>
+      <arg name="deadline_monotonic_usec" type="t" direction="in"/>
+      <arg name="transition_result" type="s" direction="out"/>
+      <arg name="authentication_state_generation" type="t" direction="out"/>
+      <arg name="authentication_service_instance_id" type="s" direction="out"/>
+    </method>
+    <!-- Only Session Manager may call this, and only after a matching DRAINED reply from Identity &amp; Profile Service. -->
+    <method name="CompleteInteractiveLock">
+      <arg name="session_reference" type="s" direction="in"/>
+      <arg name="session_manager_instance_id" type="s" direction="in"/>
+      <arg name="binding_generation" type="t" direction="in"/>
+      <arg name="transition_id" type="s" direction="in"/>
+      <arg name="deadline_monotonic_usec" type="t" direction="in"/>
+      <arg name="completion_result" type="s" direction="out"/>
+      <arg name="authentication_state_generation" type="t" direction="out"/>
+      <arg name="authentication_service_instance_id" type="s" direction="out"/>
+    </method>
+  </interface>
+</node>
