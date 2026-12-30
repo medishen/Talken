@@ -8,6 +8,7 @@ or product/hardware behavior.
 from __future__ import annotations
 
 import argparse
+import csv
 import os
 import re
 import sys
@@ -42,6 +43,32 @@ GITHUB_ISSUE_URL_RE = re.compile(
 LOCAL_LABEL_PREFIXES = {"G0", "OPN"}
 EXPECTED_SPEC_NUMBERS = tuple(range(35))
 EXPECTED_ADR_NUMBERS = tuple(range(1, 32))
+
+TRACEABILITY_FIELDS = (
+    "test_case_id",
+    "requirement_id",
+    "verification_method",
+    "test_level",
+    "status",
+    "owner",
+    "evidence_reference",
+    "notes",
+)
+TEST_CASE_ID_RE = re.compile(r"^TC-[A-Z0-9]+-\d{3}$")
+VERIFICATION_METHODS = {
+    "analysis", "inspection", "unit", "component", "contract", "integration",
+    "qemu", "development-board", "integrated-handset", "hil", "qualification",
+}
+TEST_LEVELS = {
+    "static", "unit", "component", "contract", "integration", "image-boot",
+    "end-to-end", "qemu", "development-board", "integrated-handset", "hil",
+    "qualification",
+}
+TRACEABILITY_STATUSES = {
+    "planned", "implemented", "executed", "passed", "failed", "blocked",
+    "inconclusive", "waived", "not-applicable",
+}
+
 
 
 def parse_requirement_definition(line: str) -> str | None:
@@ -108,6 +135,70 @@ def local_link_target(root: Path, source: Path, raw_destination: str) -> Path | 
 
 
 
+
+
+def validate_traceability_registry(
+    root: Path, known_requirements: set[str]
+) -> tuple[list[str], int, int]:
+    """Validate tests/traceability.csv and return errors, row count and mapped IDs."""
+    path = root / "tests" / "traceability.csv"
+    if not path.is_file():
+        return ["missing tests/traceability.csv"], 0, 0
+
+    errors: list[str] = []
+    row_count = 0
+    mapped_requirements: set[str] = set()
+    seen_pairs: set[tuple[str, str]] = set()
+    try:
+        with path.open("r", encoding="utf-8-sig", newline="") as stream:
+            reader = csv.DictReader(stream)
+            if tuple(reader.fieldnames or ()) != TRACEABILITY_FIELDS:
+                return [
+                    "tests/traceability.csv has invalid header; expected "
+                    + ",".join(TRACEABILITY_FIELDS)
+                ], 0, 0
+
+            for line_number, row in enumerate(reader, start=2):
+                if not any((value or "").strip() for value in row.values()):
+                    continue
+                row_count += 1
+                case_id = (row.get("test_case_id") or "").strip()
+                requirement_id = (row.get("requirement_id") or "").strip()
+                method = (row.get("verification_method") or "").strip().lower()
+                level = (row.get("test_level") or "").strip().lower()
+                status = (row.get("status") or "").strip().lower()
+                owner = (row.get("owner") or "").strip()
+                evidence = (row.get("evidence_reference") or "").strip()
+
+                def report(message: str) -> None:
+                    errors.append(f"tests/traceability.csv:{line_number}: {message}")
+
+                if not TEST_CASE_ID_RE.fullmatch(case_id):
+                    report(f"invalid test_case_id {case_id!r}; expected TC-AREA-NNN")
+                if requirement_id not in known_requirements:
+                    report(f"unknown requirement_id {requirement_id!r}")
+                if method not in VERIFICATION_METHODS:
+                    report(f"unsupported verification_method {method!r}")
+                if level not in TEST_LEVELS:
+                    report(f"unsupported test_level {level!r}")
+                if status not in TRACEABILITY_STATUSES:
+                    report(f"unsupported status {status!r}")
+                if not owner:
+                    report("owner must not be empty")
+
+                pair = (case_id, requirement_id)
+                if pair in seen_pairs:
+                    report(f"duplicate test_case_id/requirement_id mapping {pair!r}")
+                seen_pairs.add(pair)
+
+                if status in {"executed", "passed", "failed", "waived"} and not evidence:
+                    report(f"status {status!r} requires evidence_reference")
+                if requirement_id in known_requirements:
+                    mapped_requirements.add(requirement_id)
+    except (OSError, UnicodeError, csv.Error) as exc:
+        return [f"cannot read tests/traceability.csv: {exc}"], row_count, len(mapped_requirements)
+
+    return errors, row_count, len(mapped_requirements)
 
 def collect_github_issue_references(root: Path, repository: str) -> dict[int, list[str]]:
     """Collect explicit issue/PR URLs for this repository from Markdown under SPEC.
@@ -201,6 +292,9 @@ def validate_repository(
         "registered_namespaces": 0,
         "adr_entries": 0,
         "github_issue_references": 0,
+        "traceability_rows": 0,
+        "traceability_mapped_requirements": 0,
+        "traceability_unmapped_requirements": 0,
     }
 
     if not spec_dir.is_dir():
@@ -310,6 +404,16 @@ def validate_repository(
                 f"duplicate requirement {requirement_id}: " + ", ".join(locations)
             )
 
+    trace_errors, trace_rows, trace_mapped = validate_traceability_registry(
+        root, set(definitions)
+    )
+    stats["traceability_rows"] = trace_rows
+    stats["traceability_mapped_requirements"] = trace_mapped
+    stats["traceability_unmapped_requirements"] = max(
+        len(definitions) - trace_mapped, 0
+    )
+    errors.extend(trace_errors)
+
     # Validate the ADR index, file inventory and status agreement.
     index_text = adr_index.read_text(encoding="utf-8") if adr_index.is_file() else ""
     entries = parse_adr_index_entries(index_text)
@@ -410,8 +514,14 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     print("\nPASS: no structural specification errors found.")
-    print("NOTE: remote URLs, GitHub issue existence, semantic correctness,")
-    print("      requirement-to-test execution, and hardware behavior are not verified.")
+    if stats["traceability_unmapped_requirements"]:
+        print(
+            "WARNING: requirement-to-test registry is incomplete: "
+            f"{stats['traceability_mapped_requirements']} of "
+            f"{stats['requirement_definitions']} requirement definitions are mapped."
+        )
+    print("NOTE: semantic correctness, test execution, and hardware behavior")
+    print("      are not verified by structural checks alone.")
     return 0
 
 
