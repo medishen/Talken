@@ -56,6 +56,8 @@ The specification defines what TALKEN is intended to be, the constraints that sh
 | [Requirement Review Priority and Dependency Queue](requirement-review-priority-and-dependency-queue.md) | Heuristically orders the 752 unmapped requirements by consequence signals and earliest candidate evidence phase; requires domain-owner/QA review and does not authorize execution | PROPOSED — heuristic planning only |
 | [H1 Security Requirement Review and Control Crosswalk](h1-security-review-and-gap-review.md) | Cross-references 414 corrected H1 triage rows against explicit SCA control requirement references; identifies 146 rows without an explicit matrix reference; planning-only | PROPOSED — domain review required |
 | [Hardware-Domain H1 Gap Review and Assurance Routing](hardware-h1-subsystem-review-and-assurance-routing.md) | Routes 48 hardware-domain H1 rows without an explicit SCA reference into security-control candidate, safety/regulatory, functional integration and power/performance review lanes | PROPOSED — human review required |
+| [Product Safety Hazard Review and Assurance Plan](product-safety-hazard-review-and-assurance-plan.md) | Preliminary hazard identification and assurance routing for the 23 hardware-H1 safety-lane requirements; not a complete safety case or risk approval | PROPOSED — assessment required |
+| [Product Safety Hazard Register](product-safety-hazard-register.json) | Machine-readable catalogue of 12 initial hazard scenarios linked to source requirement IDs; risk remains unassessed | PROPOSED — assessment required |
 
 Additional electrical, power, mechanical, manufacturing, security, and validation specifications will be added as their requirements become sufficiently defined.
 
