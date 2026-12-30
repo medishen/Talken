@@ -345,6 +345,10 @@ Production diagnostics MUST be exportable through an owner-authorized and privac
 - **SRV-026:** SIM/eSIM profile operations and subscriber identifiers MUST be exposed only to authorized Telephony/Identity workflows and trusted system UI.
 - **SRV-027:** Modem and radio firmware/configuration updates MUST follow authenticated platform/vendor update and recovery procedures.
 - **SRV-028:** Radio diagnostics MUST redact subscriber, device, network, Bluetooth, and location identifiers by default.
+- **SRV-029:** TALKEN Audio Policy Service MUST be the sole product-level authority for audio focus, interruption, route policy, and microphone privacy state.
+- **SRV-030:** Telephony Service MUST own modem call state while Audio Policy Service owns host audio routing policy; the two MUST coordinate through a versioned API.
+- **SRV-031:** PipeWire MUST provide the userspace media graph and WirePlumber MUST manage device/session policy under TALKEN-specific access rules.
+- **SRV-032:** Ordinary applications MUST access audio capture/playback through approved APIs and permission controls; unrestricted raw ALSA and privileged graph/device control MUST NOT be exposed.
 
 ## 13. Open decisions and required validation
 
@@ -353,7 +357,7 @@ Production diagnostics MUST be exportable through an owner-authorized and privac
 3. Portal frontend/backend split and caller identity verification.
 4. Detailed owner-data schemas and API contracts for Contacts, Messaging, and Call History.
 5. End-to-end telephony/call/audio integration with candidate modem hardware.
-6. PipeWire/WirePlumber phone audio policy and modem audio path.
+6. PipeWire/WirePlumber phone audio policy, Audio Policy Service contracts, and modem audio path.
 7. Flatpak portal and SELinux integration on the chosen Yocto release.
 8. Camera pipeline availability and libcamera support for the selected SoC/ISP.
 9. Location and GNSS provider selection, accuracy, background policy, and privacy.
