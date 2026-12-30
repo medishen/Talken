@@ -28,6 +28,7 @@ The specification defines what TALKEN is intended to be, the constraints that sh
 | [13 — Mechanical and Industrial Design Architecture](13-mechanical-and-industrial-design-architecture.md) | Enclosure, packaging, battery integration, RF/thermal/acoustic co-design, repairability, manufacturing, and mechanical verification | Draft |
 | [14 — Battery, Charging and Energy Storage Architecture](14-battery-charging-and-energy-storage-architecture.md) | Battery pack, independent protection, charger and power path, USB-C/PD, fuel gauge, charging policy, health, and validation | Draft |
 | [15 — Connectivity, Radio and RF Architecture](15-connectivity-radio-and-rf-architecture.md) | Cellular, SIM/eSIM, Wi-Fi, Bluetooth, GNSS, NFC, RF front-end, antennas, coexistence, privacy, and regional compliance | Draft |
+| [16 — Audio and Acoustic Architecture](16-audio-and-acoustic-architecture.md) | ALSA/ASoC, PipeWire/WirePlumber, call audio, routing policy, acoustic hardware, privacy, power, and validation | Draft |
 | [Decisions](decisions/README.md) | Architecture Decision Records (ADRs) | Active |
 
 Additional electrical, power, mechanical, manufacturing, security, and validation specifications will be added as their requirements become sufficiently defined.
@@ -66,7 +67,8 @@ Requirements use stable identifiers:
 - `SEC-xxx`: security and privacy requirements.
 - `IDN-xxx`: data, identity, and owner-account requirements.
 - `APP-xxx`: application platform, packaging, sandbox, permission, and lifecycle requirements.
-- `SRV-xxx`: system-service boundaries, APIs, authorization, and lifecycle requirements, including radio service contracts SRV-021..SRV-028.
+- `SRV-xxx`: system-service boundaries, APIs, authorization, and lifecycle requirements, including radio service contracts SRV-021..SRV-028 and audio policy contracts SRV-029..SRV-032.
+- `AUD-xxx`: audio, acoustics, telephony audio, privacy, routing, and acoustic validation requirements AUD-001..AUD-026.
 - `VAL-xxx`: verification and validation requirements.
 
 Identifiers should remain stable when wording changes. Retired requirements should be marked as such rather than having their identifiers reused.
