@@ -3,7 +3,7 @@
   "contract_status": "PROPOSED",
   "title": "Internal session-binding and authentication-state exchange",
   "scope": "Semantic contract between Session Manager, Authentication Service and Identity & Profile Service for interactive owner-profile API authorization.",
-  "wire_contract_status": "OPEN",
+  "wire_contract_status": "PROPOSED_FOR_REVIEW",
   "evidence_boundary": {
     "level": "design-and-static-contract-only",
     "runtime_implementation_claimed": false,
@@ -309,5 +309,6 @@
     "binding_generation_mismatch": "DENY; discard snapshot and resolve the live connection again; if mismatch persists, fail closed.",
     "authority_service_unavailable": "DENY with ServiceNotReady at the profile API boundary.",
     "protected_store_not_ready": "DENY with StorageUnavailable at the profile API boundary."
-  }
+  },
+  "proposed_wire_contract": "interfaces/dbus/internal-session-auth-wire-contract.md"
 }
