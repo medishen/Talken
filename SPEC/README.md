@@ -38,7 +38,8 @@ The specification defines what TALKEN is intended to be, the constraints that sh
 | [23 — Internationalization, Localization and Regional Adaptation](23-internationalization-localization-and-regional-adaptation.md) | Language and locale model, Unicode, RTL/mixed text, formatting, translations, fonts, input methods, regional policy boundaries, and validation | Draft |
 | [24 — Device Setup, Provisioning and Lifecycle](24-device-setup-provisioning-and-lifecycle.md) | Manufacturing provisioning, first boot, owner enrollment, migration, reset, recovery, ownership transfer, repair and retirement | Draft |
 | [25 — Build System, CI/CD, Reproducible Builds and Release Engineering](25-build-system-ci-cd-reproducible-builds-and-release-engineering.md) | Yocto build inputs, CI/CD, build isolation, reproducibility, SBOM, provenance, signing and release promotion | Draft |
-| [26 — Testing Strategy, Quality Assurance and Verification Engineering](26-testing-strategy-quality-assurance-and-verification-engineering.md) | Requirement traceability, test levels, kernel/Yocto/QEMU tests, HIL, fault injection, reliability, performance and release quality gates | Draft |\n| [27 — Observability, Diagnostics, Logging and Crash Reporting](27-observability-diagnostics-logging-and-crash-reporting.md) | Structured logs, system health, metrics, traces, crash handling, diagnostic export, privacy and power-aware observability | Draft |
+| [26 — Testing Strategy, Quality Assurance and Verification Engineering](26-testing-strategy-quality-assurance-and-verification-engineering.md) | Requirement traceability, test levels, kernel/Yocto/QEMU tests, HIL, fault injection, reliability, performance and release quality gates | Draft |
+| [27 — Observability, Diagnostics, Logging and Crash Reporting](27-observability-diagnostics-logging-and-crash-reporting.md) | Structured logs, system health, metrics, traces, crash handling, diagnostic export, privacy and power-aware observability | Draft |
 | [Decisions](decisions/README.md) | Architecture Decision Records (ADRs) | Active |
 
 Additional electrical, power, mechanical, manufacturing, security, and validation specifications will be added as their requirements become sufficiently defined.
@@ -90,7 +91,8 @@ Requirements use stable identifiers:
 - `VAL-xxx`: verification and validation requirements.
 - `LIFE-xxx`: device lifecycle, manufacturing provisioning, first-run setup, migration, reset, recovery, ownership transfer, repair, retirement and lifecycle verification requirements (LIFE-001..LIFE-034).
 - `BLD-xxx`: build inputs, build environment, CI/CD, test gates, reproducibility, SBOM, provenance, signing and release engineering requirements (BLD-001..BLD-034).
-- `TST-xxx`: test strategy, requirement traceability, test environments, kernel/Yocto/emulator/HIL validation, security, performance, evidence and release quality requirements (TST-001..TST-040).\n- `OBS-xxx`: observability, structured logs, health/readiness, metrics, traces, crash handling, diagnostic bundles, privacy, retention and resource-overhead requirements (OBS-001..OBS-040).
+- `TST-xxx`: test strategy, requirement traceability, test environments, kernel/Yocto/emulator/HIL validation, security, performance, evidence and release quality requirements (TST-001..TST-040).
+- `OBS-xxx`: observability, structured logs, health/readiness, metrics, traces, crash handling, diagnostic bundles, privacy, retention and resource-overhead requirements (OBS-001..OBS-040).
 
 Identifiers should remain stable when wording changes. Retired requirements should be marked as such rather than having their identifiers reused.
 
