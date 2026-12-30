@@ -38,3 +38,6 @@ The G0 decision and sign-off packet is maintained in [SPEC/g0-decision-and-signo
 
 [`traceability-gap-register.csv`](traceability-gap-register.csv) is a planning-only companion, not a second test-case registry. It contains the exact 752-requirement set difference between 768 canonical definitions and 16 IDs in `traceability.csv`. Candidate verification method/level/phase/owner fields are heuristics for domain-owner and QA review; they do not represent approved tests, actual assignments, execution or evidence. `tests/test_traceability_gap_register.py` validates the inventory against the canonical SPEC parser and the current traceability CSV. Only real test cases and approved analysis/inspection records belong in `traceability.csv`.
 
+
+
+The [requirement review priority and dependency queue](../SPEC/requirement-review-priority-and-dependency-queue.md) and generated requirement-review-priority-queue.csv (752 rows) provide a deterministic heuristic review order using broad consequence signals and candidate evidence phases. This is not an approved risk assessment, test plan, owner assignment or execution record. The CSV preserves source fields and contains no test IDs, execution states or evidence claims.
