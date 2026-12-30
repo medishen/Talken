@@ -691,7 +691,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         self.assertTrue(any(x[0] == "expected_authentication_service_instance_id" and x[1] == "s" for x in auth["in"]))
         self.assertIn("this process incarnation's ID", " ".join(auth["semantics"]))
         self.assertIn("GetNameOwner", validation["pre_complete_check"])
-        self.assertIn("same unique owner", validation["pre_complete_check"])
+        self.assertIn("exact sender that returned DRAINED", validation["pre_complete_check"])
         self.assertIn("all work actors capable of commit/disclosure are terminated", validation["worker_lifetime"])
         self.assertIn("invalidate previous acknowledgements", validation["restart_recovery"])
 
