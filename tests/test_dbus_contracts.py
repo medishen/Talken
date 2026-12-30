@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 INTERFACE_DIR = ROOT / "interfaces" / "dbus"
 XML_PATH = INTERFACE_DIR / "org.talken.Identity1.ProfilePreferences.xml"
 DOC_PATH = INTERFACE_DIR / "README.md"
+AUTH_DOC_PATH = INTERFACE_DIR / "identity-profile-authorization.md"
 
 
 class IdentityProfileDbusContractTests(unittest.TestCase):
@@ -16,6 +17,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
     def setUpClass(cls) -> None:
         cls.root = ET.parse(XML_PATH).getroot()
         cls.documentation = DOC_PATH.read_text(encoding="utf-8")
+        cls.authorization = AUTH_DOC_PATH.read_text(encoding="utf-8")
         cls.interface = cls.root.find("./interface")
 
     def test_xml_is_well_formed_and_uses_versioned_address(self) -> None:
@@ -138,6 +140,60 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         self.assertIn("does not prove a running D-Bus service", self.documentation)
         self.assertIn("runtime D-Bus policy", self.documentation)
         self.assertIn("SELinux enforcement", self.documentation)
+
+
+    def test_live_caller_binding_and_authority_separation_are_documented(self) -> None:
+        required = (
+            "unique D-Bus sender name",
+            "bus-supplied connection credentials",
+            "Session Manager",
+            "Authentication Service",
+            "D-Bus policy",
+            "SELinux",
+            "caller-selected owner_id",
+            "fail closed",
+            "Key Broker",
+        )
+        for phrase in required:
+            self.assertIn(phrase.lower(), self.authorization.lower())
+
+    def test_authentication_and_interactive_lock_states_are_separate(self) -> None:
+        required = (
+            "First-unlock state",
+            "Interactive session",
+            "Protected owner storage",
+            "AFU + LOCKED",
+            "UNLOCKED",
+            "BFU denies",
+        )
+        for phrase in required:
+            self.assertIn(phrase.lower(), self.authorization.lower())
+
+    def test_lock_barrier_prevents_post_lock_commit_or_disclosure(self) -> None:
+        required = (
+            "lock barrier",
+            "LOCKING",
+            "before lock completion",
+            "no preference mutation commits",
+            "Forbidden outcome",
+            "must be serialized",
+        )
+        for phrase in required:
+            self.assertIn(phrase.lower(), self.authorization.lower())
+
+    def test_required_authorization_runtime_scenarios_are_registered(self) -> None:
+        for index in range(1, 13):
+            self.assertIn(f"TC-AUTH-{index:03d}", self.authorization)
+
+    def test_test_only_session_provider_is_not_a_production_bypass(self) -> None:
+        required = (
+            "test-only P0 session provider",
+            "never expose a production method",
+            "absent from production artifacts",
+            "does not validate",
+        )
+        for phrase in required:
+            self.assertIn(phrase.lower(), self.authorization.lower())
 
 
 if __name__ == "__main__":
