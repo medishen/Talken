@@ -4,6 +4,8 @@ from __future__ import annotations
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
+import urllib.error
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -170,6 +172,112 @@ class ValidatorTests(unittest.TestCase):
             )
             errors, _ = validator.validate_repository(root)
             self.assertTrue(any("broken local link" in error for error in errors))
+
+
+    def test_collect_same_repository_issue_urls_and_deduplicate(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            spec_dir = root / "SPEC"
+            spec_dir.mkdir()
+            (spec_dir / "one.md").write_text(
+                "[issue](https://github.com/medishen/Talken/issues/163) and "
+                "https://github.com/medishen/Talken/issues/163#issuecomment-1\n",
+                encoding="utf-8",
+            )
+            (spec_dir / "two.md").write_text(
+                "https://github.com/other/project/issues/9\n"
+                "https://github.com/medishen/Talken/issues/164\n",
+                encoding="utf-8",
+            )
+            refs = validator.collect_github_issue_references(root, "medishen/Talken")
+            self.assertEqual(set(refs), {163, 164})
+            self.assertEqual(len(refs[163]), 2)
+
+    def test_github_issue_check_accepts_existing_reference(self) -> None:
+        class FakeResponse:
+            status = 200
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *_args):
+                return False
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            spec_dir = root / "SPEC"
+            spec_dir.mkdir()
+            (spec_dir / "doc.md").write_text(
+                "https://github.com/medishen/Talken/issues/163\n",
+                encoding="utf-8",
+            )
+            with patch.object(validator.urllib.request, "urlopen", return_value=FakeResponse()) as mocked:
+                errors, count = validator.check_github_issue_references(
+                    root, "medishen/Talken", "test-token"
+                )
+            self.assertEqual(errors, [])
+            self.assertEqual(count, 1)
+            request = mocked.call_args.args[0]
+            self.assertEqual(
+                request.full_url,
+                "https://api.github.com/repos/medishen/Talken/issues/163",
+            )
+            self.assertEqual(request.get_header("Authorization"), "Bearer test-token")
+
+    def test_github_issue_check_reports_missing_reference(self) -> None:
+        missing = urllib.error.HTTPError(
+            "https://api.github.com/repos/medishen/Talken/issues/999",
+            404,
+            "Not Found",
+            hdrs=None,
+            fp=None,
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            spec_dir = root / "SPEC"
+            spec_dir.mkdir()
+            (spec_dir / "doc.md").write_text(
+                "https://github.com/medishen/Talken/issues/999\n",
+                encoding="utf-8",
+            )
+            with patch.object(validator.urllib.request, "urlopen", side_effect=missing):
+                errors, count = validator.check_github_issue_references(
+                    root, "medishen/Talken", "test-token"
+                )
+            self.assertEqual(count, 1)
+            self.assertTrue(any("does not exist" in error for error in errors))
+
+    def test_github_issue_check_does_not_hide_api_failures(self) -> None:
+        denied = urllib.error.HTTPError(
+            "https://api.github.com/repos/medishen/Talken/issues/163",
+            403,
+            "Forbidden",
+            hdrs=None,
+            fp=None,
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            spec_dir = root / "SPEC"
+            spec_dir.mkdir()
+            (spec_dir / "doc.md").write_text(
+                "https://github.com/medishen/Talken/issues/163\n",
+                encoding="utf-8",
+            )
+            with patch.object(validator.urllib.request, "urlopen", side_effect=denied):
+                errors, _ = validator.check_github_issue_references(
+                    root, "medishen/Talken", "test-token"
+                )
+            self.assertTrue(any("could not be verified" in error for error in errors))
+
+    def test_github_issue_check_requires_token(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "SPEC").mkdir()
+            errors, count = validator.check_github_issue_references(
+                root, "medishen/Talken", ""
+            )
+            self.assertEqual(count, 0)
+            self.assertTrue(any("GITHUB_TOKEN is unavailable" in error for error in errors))
 
 
 if __name__ == "__main__":
