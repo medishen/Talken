@@ -88,7 +88,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
             "Authentication Service",
             "Key Broker",
             "deny by default",
-            "must not receive",
+            "installable applications must not call this interface directly",
         )
         for phrase in required:
             self.assertIn(phrase.lower(), self.documentation.lower())
