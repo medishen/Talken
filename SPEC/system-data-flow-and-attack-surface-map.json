@@ -1,0 +1,2367 @@
+{
+  "schema_version": 1,
+  "decision_status": "PROPOSED",
+  "title": "TALKEN system data-flow and attack-surface map",
+  "purpose": "Architecture-level mapping of data/control flows, untrusted ingress, trust-boundary crossings, authorization owners, validation, persistence, logging and failure behavior. SPEC/10 and domain specifications remain normative.",
+  "evidence_boundary": {
+    "architecture_only": true,
+    "implementation_present": false,
+    "runtime_flows_observed": false,
+    "network_capture_performed": false,
+    "hardware_interfaces_probed": false,
+    "fuzzing_executed": false,
+    "independent_review_completed": false,
+    "scenarios": "planned-not-executed",
+    "g0": "BLOCKED",
+    "adr_0031": "PROPOSED",
+    "p0": "NOT_STARTED"
+  },
+  "modeling_rules": [
+    "These paths are logical architecture flows, not observed call graphs or packet captures.",
+    "Logical services may share a process; physical process boundaries must follow privilege, lifecycle and failure-domain evidence.",
+    "Every trust-boundary crossing revalidates identity, authorization, state and input semantics at the enforcing receiver.",
+    "Treat network, modem, accessory, provider, package, imported-file and app data as untrusted at ingress.",
+    "Do not treat D-Bus connectivity, SSID, package signature, process existence, PID alone or UI state as sufficient authorization.",
+    "Each sensitive dataset has one authoritative logical owner; shared storage does not merge schema or policy ownership.",
+    "Unknown, stale, contradictory or unavailable authority fails closed for protected access.",
+    "Exclude raw owner content, credentials, private keys, subscriber secrets, precise location and media/sensor payloads from default logs and exports.",
+    "Feature-dependent entries apply only if product scope selects and validates the capability.",
+    "Candidate hardware transports are examples, not selected TALKEN board interfaces."
+  ],
+  "data_classification": [
+    {
+      "id": "D0",
+      "name": "Public or distributable",
+      "examples": [
+        "public documentation",
+        "non-secret release metadata"
+      ],
+      "handling": "Integrity and provenance still matter."
+    },
+    {
+      "id": "D1",
+      "name": "Internal operational",
+      "examples": [
+        "coarse health",
+        "service status",
+        "non-sensitive configuration metadata"
+      ],
+      "handling": "Restricted service access and bounded retention."
+    },
+    {
+      "id": "D2",
+      "name": "Owner personal or sensitive",
+      "examples": [
+        "profile content",
+        "contacts",
+        "messages",
+        "documents",
+        "media",
+        "precise location",
+        "sensor streams",
+        "clipboard"
+      ],
+      "handling": "Owner authorization, BFU/AFU and lock policy, encryption at rest and diagnostic minimization."
+    },
+    {
+      "id": "D3",
+      "name": "Secret credentials and keys",
+      "examples": [
+        "owner credentials/verifiers",
+        "owner-data keys",
+        "device private keys",
+        "SIM secrets",
+        "Wi-Fi/VPN private credentials",
+        "production release-signing keys"
+      ],
+      "handling": "Protected key/credential boundary; never ordinary app data or default logs."
+    }
+  ],
+  "logical_service_domains": [
+    "Identity & Profile",
+    "Authentication",
+    "Key Broker",
+    "Permission & Portal Broker",
+    "Power Manager",
+    "Application Lifecycle Manager",
+    "Notification Service",
+    "Update & Recovery Manager",
+    "Device Configuration",
+    "Diagnostics",
+    "Connectivity",
+    "Telephony",
+    "Messaging",
+    "Contacts",
+    "Call History",
+    "Audio Policy",
+    "Camera",
+    "Location",
+    "Sensor",
+    "Document & Storage Broker",
+    "Media Library",
+    "Session Manager",
+    "Portal Frontend",
+    "Application Catalog/Manager",
+    "Settings UI/API",
+    "Device Setup & Lifecycle coordinator",
+    "NFC Service (conditional)",
+    "Bluetooth integration (conditional)"
+  ],
+  "flow_register": [
+    {
+      "id": "DF-BOOT-001",
+      "name": "Boot trust chain",
+      "source": "SoC immutable boot stage",
+      "sink": "Authenticated bootloader, kernel and verified root",
+      "steps": [
+        "hardware root verifies first stage",
+        "each stage verifies next artifact",
+        "authenticated boot metadata binds system root integrity reference"
+      ],
+      "data_classes": [
+        "D0",
+        "D1",
+        "D3"
+      ],
+      "trust_boundaries": [
+        "TB-01",
+        "TB-02",
+        "TB-04"
+      ],
+      "related_threats": [
+        "THR-BOOT-001",
+        "THR-BOOT-002"
+      ],
+      "authorization": "Hardware-rooted production policy and anti-rollback; SoC-specific.",
+      "ingress_validation": "Verify signatures, artifact identity, version and root-hash binding before transfer.",
+      "persistence": "Boot metadata/counters require authenticated platform storage; mechanism OPEN.",
+      "logging_and_export": "Record image identity and verification outcome, never key material.",
+      "failure_behavior": "Reject unverified production boot; enter authenticated recovery or safe state.",
+      "applicability": "Every production boot; actual trust chain hardware-dependent.",
+      "status": "ARCHITECTURE_ONLY",
+      "references": [
+        "SPEC/07-security-architecture.md",
+        "SPEC/19-trusted-hardware-and-key-management-architecture.md"
+      ]
+    },
+    {
+      "id": "DF-SUPPLY-001",
+      "name": "Source/build to signed release",
+      "source": "Source repositories, Yocto layers and dependencies",
+      "sink": "Immutable release artifacts and separate signing authority",
+      "steps": [
+        "pinned inputs enter isolated build",
+        "build produces image, SBOM and provenance",
+        "promotion verifies required evidence and digest",
+        "separate authority signs approved immutable artifact"
+      ],
+      "data_classes": [
+        "D0",
+        "D1",
+        "D3"
+      ],
+      "trust_boundaries": [
+        "TB-10",
+        "TB-11",
+        "TB-02"
+      ],
+      "related_threats": [
+        "THR-UPDATE-002",
+        "THR-SUPPLY-001",
+        "THR-SUPPLY-002"
+      ],
+      "authorization": "Least-privilege build/release roles; untrusted PRs never receive production secrets.",
+      "ingress_validation": "Pin revisions/digests, checksums, patch order, licenses and dependency evidence.",
+      "persistence": "Isolate build caches/artifacts by trust zone; signing key offline/HSM-backed candidate.",
+      "logging_and_export": "SBOM/provenance/digests only; no credentials in logs.",
+      "failure_behavior": "Quarantine untrusted or provenance-incomplete output.",
+      "applicability": "Product build/release pipeline is not implemented.",
+      "status": "ARCHITECTURE_ONLY",
+      "references": "SPEC/25-build-system-ci-cd-reproducible-builds-and-release-engineering.md"
+    },
+    {
+      "id": "DF-FACTORY-001",
+      "name": "Factory provisioning",
+      "source": "Authenticated station and per-device interface",
+      "sink": "Device identity, platform trust state and lifecycle record",
+      "steps": [
+        "authenticate station/operator",
+        "provision unique per-device material",
+        "verify result without exporting private key",
+        "store identity and outcome metadata"
+      ],
+      "data_classes": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "trust_boundaries": [
+        "TB-01",
+        "TB-03",
+        "TB-10",
+        "TB-11"
+      ],
+      "related_threats": [
+        "THR-FACTORY-001",
+        "THR-PHYS-001"
+      ],
+      "authorization": "Authenticated tooling and role-scoped operations; hardware path OPEN.",
+      "ingress_validation": "Verify uniqueness, device identity, permitted key class and provisioning state.",
+      "persistence": "Private keys protected/non-exportable where supported; metadata only persisted.",
+      "logging_and_export": "Record station/role/device reference/outcome; never secrets.",
+      "failure_behavior": "Quarantine partial or inconsistent provisioning.",
+      "applicability": "Production provisioning is not implemented.",
+      "status": "ARCHITECTURE_ONLY",
+      "references": "SPEC/19-trusted-hardware-and-key-management-architecture.md"
+    },
+    {
+      "id": "DF-SETUP-001",
+      "name": "Offline first-run owner enrollment",
+      "source": "Trusted setup UI and owner input",
+      "sink": "Identity/Profile, Authentication, Key Broker and owner storage",
+      "steps": [
+        "verify boot/provisioning state",
+        "submit enrollment intent",
+        "create owner profile and credential/key state through respective owners",
+        "initialize protected data path and commit enrollment"
+      ],
+      "data_classes": [
+        "D2",
+        "D3"
+      ],
+      "trust_boundaries": [
+        "TB-02",
+        "TB-03",
+        "TB-05",
+        "TB-06"
+      ],
+      "related_threats": [
+        "THR-DATA-001",
+        "THR-REC-001"
+      ],
+      "authorization": "Trusted setup session and explicit owner action; auth service receives credential.",
+      "ingress_validation": "Validate lifecycle state, input bounds, owner-not-yet-created state and idempotency.",
+      "persistence": "Each owner persists its own records; no universal settings/profile database.",
+      "logging_and_export": "Only minimized state transitions; never entered credentials or keys.",
+      "failure_behavior": "Interrupted setup resumes safely or remains unowned; no partial owner access.",
+      "applicability": "Local-first; cloud account not required.",
+      "status": "ARCHITECTURE_ONLY",
+      "references": "SPEC/08-data-and-identity-architecture.md"
+    },
+    {
+      "id": "DF-AUTH-001",
+      "name": "Credential verification and key activation",
+      "source": "Owner credential input",
+      "sink": "Authentication Service, Key Broker and CE data providers",
+      "steps": [
+        "trusted UI collects credential",
+        "Authentication verifies and provides BFU/AFU/interactive state",
+        "Key Broker independently authorizes key operation",
+        "approved CE data path becomes available without raw key export"
+      ],
+      "data_classes": [
+        "D2",
+        "D3"
+      ],
+      "trust_boundaries": [
+        "TB-03",
+        "TB-04",
+        "TB-05",
+        "TB-06"
+      ],
+      "related_threats": [
+        "THR-IPC-001",
+        "THR-DATA-001"
+      ],
+      "authorization": "Authentication verifies; Key Broker separately enforces purpose, caller, owner and lock policy.",
+      "ingress_validation": "Rate-limit; validate protocol/state; use protected verifier facilities when available.",
+      "persistence": "Credential verifier/key metadata in protected stores; keys remain protected.",
+      "logging_and_export": "Log coarse outcome only; never credential, verifier or key.",
+      "failure_behavior": "Unknown provider/auth state denies key activation; no silent downgrade.",
+      "applicability": "Hardware provider and credential model remain OPEN.",
+      "status": "ARCHITECTURE_ONLY",
+      "references": "SPEC/08-data-and-identity-architecture.md"
+    },
+    {
+      "id": "DF-SESSION-001",
+      "name": "Live caller/session authorization exchange",
+      "source": "Incoming D-Bus method call",
+      "sink": "Session Manager, Authentication and receiving service",
+      "steps": [
+        "receiver reads immutable unique sender",
+        "Session Manager independently binds live connection to active shell session",
+        "Authentication supplies current state and generation",
+        "receiver enforces its own authorization gate"
+      ],
+      "data_classes": [
+        "D1",
+        "D2"
+      ],
+      "trust_boundaries": [
+        "TB-04",
+        "TB-05",
+        "TB-06"
+      ],
+      "related_threats": [
+        "THR-IPC-001",
+        "THR-IPC-002"
+      ],
+      "authorization": "D-Bus policy, Unix credentials, SELinux, Session Manager binding and current auth snapshot.",
+      "ingress_validation": "Reject caller-supplied identity, stale generations and PID-only attribution.",
+      "persistence": "References are ephemeral correlation only, never bearer grants.",
+      "logging_and_export": "Record coarse decisions/error class; no owner secrets.",
+      "failure_behavior": "Any missing/stale/contradictory authority denies protected call.",
+      "applicability": "Wire contract proposed; runtime not implemented.",
+      "status": "ARCHITECTURE_ONLY",
+      "references": "interfaces/dbus/identity-profile-authorization.md"
+    },
+    {
+      "id": "DF-PREF-001",
+      "name": "Owner profile preference API",
+      "source": "Trusted system-shell Settings client",
+      "sink": "Identity & Profile Service preference API/store",
+      "steps": [
+        "Get/Set/Reset request",
+        "authorize actual sender, AFU/unlocked state and store readiness",
+        "validate fixed key/value and expected revision",
+        "commit and return revision"
+      ],
+      "data_classes": [
+        "D1",
+        "D2"
+      ],
+      "trust_boundaries": [
+        "TB-05",
+        "TB-06"
+      ],
+      "related_threats": [
+        "THR-IPC-001",
+        "THR-IPC-002"
+      ],
+      "authorization": "Unique sender, D-Bus/SELinux, AFU + UNLOCKED, active shell and READY store.",
+      "ingress_validation": "Authorize before key/value validation or profile disclosure; fixed allow-list and CAS.",
+      "persistence": "Identity & Profile is sole owner; success only after local commit.",
+      "logging_and_export": "Log result/revision only, not preference contents.",
+      "failure_behavior": "BFU/locked/unavailable/conflict denies or returns typed error; no speculative success.",
+      "applicability": "Existing XML contract is static, not runtime evidence.",
+      "status": "ARCHITECTURE_ONLY",
+      "references": "interfaces/dbus/README.md"
+    },
+    {
+      "id": "DF-APPDIST-001",
+      "name": "Application package trust and installation",
+      "source": "Trusted app repository or package source",
+      "sink": "Application Catalog/Manager, verified package store and lifecycle manager",
+      "steps": [
+        "fetch catalog/package",
+        "verify repository and package signer",
+        "validate manifest/runtime/capabilities",
+        "bind installed package identity to sandbox and grants"
+      ],
+      "data_classes": [
+        "D0",
+        "D1",
+        "D2"
+      ],
+      "trust_boundaries": [
+        "TB-07",
+        "TB-10",
+        "TB-12"
+      ],
+      "related_threats": [
+        "THR-APP-001",
+        "THR-SUPPLY-001"
+      ],
+      "authorization": "Configured repository signing trust and explicit owner/install policy.",
+      "ingress_validation": "Bound manifest parsing; validate package ID, publisher, version, runtime, capability declarations.",
+      "persistence": "Package immutable where appropriate; grants and app-private data owned separately.",
+      "logging_and_export": "Record package/version/signer ID/result, not private signing secrets.",
+      "failure_behavior": "Reject unsigned, untrusted, malformed or privilege-expanding package.",
+      "applicability": "Flatpak baseline accepted; integration and remotes not implemented.",
+      "status": "ARCHITECTURE_ONLY",
+      "references": "SPEC/09-application-architecture.md"
+    },
+    {
+      "id": "DF-APPEXEC-001",
+      "name": "Application execution and sandbox",
+      "source": "Installable app process",
+      "sink": "Kernel, app runtime, compositor, session bus and app-private storage",
+      "steps": [
+        "verified package starts in sandbox",
+        "kernel and runtime apply namespaces/seccomp/cgroups/SELinux",
+        "compositor and session IPC expose limited interaction",
+        "lifecycle manager bounds background and termination"
+      ],
+      "data_classes": [
+        "D1",
+        "D2"
+      ],
+      "trust_boundaries": [
+        "TB-04",
+        "TB-06",
+        "TB-07"
+      ],
+      "related_threats": [
+        "THR-APP-001",
+        "THR-SVC-001",
+        "THR-KERN-001"
+      ],
+      "authorization": "OS sandbox identity and policy; first-party status never bypasses broker rules.",
+      "ingress_validation": "Validate runtime identity, inherited descriptors, namespace, syscall and resource restrictions.",
+      "persistence": "Private data scoped to app identity; no direct owner DB access.",
+      "logging_and_export": "Minimized app lifecycle/status only.",
+      "failure_behavior": "Sandbox failure prevents production app launch under intended policy.",
+      "applicability": "UID/domain/runtime mapping not implemented.",
+      "status": "ARCHITECTURE_ONLY",
+      "references": "SPEC/09-application-architecture.md"
+    },
+    {
+      "id": "DF-PORTAL-001",
+      "name": "Application capability request",
+      "source": "Untrusted application",
+      "sink": "Portal Frontend, Permission & Portal Broker and domain service",
+      "steps": [
+        "app invokes session portal",
+        "frontend binds actual package/publisher identity",
+        "broker evaluates grant/scope/duration/lock",
+        "domain owner independently authorizes and returns minimal data/handle"
+      ],
+      "data_classes": [
+        "D1",
+        "D2"
+      ],
+      "trust_boundaries": [
+        "TB-05",
+        "TB-06",
+        "TB-07",
+        "TB-13"
+      ],
+      "related_threats": [
+        "THR-APP-001",
+        "THR-APP-002",
+        "THR-IPC-001"
+      ],
+      "authorization": "Actual app identity, owner grant and domain-service authorization; session connection alone is insufficient.",
+      "ingress_validation": "Validate type, size, resource scope, requested capability, duration and current state.",
+      "persistence": "Return scoped handle/result only; never raw database, key or device node.",
+      "logging_and_export": "Privacy history records capability metadata, not payload.",
+      "failure_behavior": "Fail closed if broker/domain state is missing; default deny.",
+      "applicability": "Portal API details remain partly OPEN.",
+      "status": "ARCHITECTURE_ONLY",
+      "references": "SPEC/09-application-architecture.md"
+    },
+    {
+      "id": "DF-CONTENT-001",
+      "name": "Contacts, documents and owner files",
+      "source": "Owner UI or authorized app",
+      "sink": "Contacts Service / Document & Storage Broker and CE storage",
+      "steps": [
+        "portal request with selected resource",
+        "bind caller and grant",
+        "data owner applies query/resource policy",
+        "return selected item or scoped handle"
+      ],
+      "data_classes": [
+        "D2"
+      ],
+      "trust_boundaries": [
+        "TB-05",
+        "TB-07",
+        "TB-12"
+      ],
+      "related_threats": [
+        "THR-APP-001",
+        "THR-DATA-001"
+      ],
+      "authorization": "Owner grant, authenticated app and selected-resource scope.",
+      "ingress_validation": "Validate identifiers, query size, file path/handle lifetime and imported content.",
+      "persistence": "Contacts owned by Contacts Service; file data stays in owner storage; copy policy explicit.",
+      "logging_and_export": "Record access type/result, not contact or document payload.",
+      "failure_behavior": "Lock/revoke invalidates future access according to domain teardown contract.",
+      "applicability": "Service API implementation remains OPEN.",
+      "status": "ARCHITECTURE_ONLY",
+      "references": "SPEC/10-system-services-architecture.md"
+    },
+    {
+      "id": "DF-MSG-001",
+      "name": "Incoming/outgoing message",
+      "source": "Mobile network and local owner/app request",
+      "sink": "Modem, Telephony Service, Messaging Service, Notification Service and CE store",
+      "steps": [
+        "modem delivers untrusted protocol indication/payload",
+        "adapter parses and normalizes",
+        "Messaging Service validates and commits record",
+        "Notification Service applies lock/BFU redaction before shell display"
+      ],
+      "data_classes": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "trust_boundaries": [
+        "TB-05",
+        "TB-06",
+        "TB-08",
+        "TB-09",
+        "TB-12"
+      ],
+      "related_threats": [
+        "THR-MODEM-001",
+        "THR-DATA-001",
+        "THR-PRIV-001"
+      ],
+      "authorization": "Telephony policy for transport; owner auth/grants for content access.",
+      "ingress_validation": "Bound parser size, encoding, attachments, retries and state; network/modem input is hostile.",
+      "persistence": "Messaging Service sole owner of durable message records; notifications carry separate redaction metadata.",
+      "logging_and_export": "Never log body, attachments, SIM secrets or full personal content.",
+      "failure_behavior": "Malformed data rejected; failure never reveals content or forges delivery state.",
+      "applicability": "Modem/operator support OPEN.",
+      "status": "ARCHITECTURE_ONLY",
+      "references": "SPEC/10-system-services-architecture.md"
+    },
+    {
+      "id": "DF-CALL-001",
+      "name": "Call control and live audio",
+      "source": "Remote caller/network and trusted dialer surface",
+      "sink": "Telephony Service, Audio Policy, PipeWire and audio hardware",
+      "steps": [
+        "call signaling crosses modem boundary",
+        "Telephony owns call state",
+        "Audio Policy sets route/focus/mute",
+        "ALSA/PipeWire carries microphone/speaker streams",
+        "system shell receives minimized call state"
+      ],
+      "data_classes": [
+        "D1",
+        "D2"
+      ],
+      "trust_boundaries": [
+        "TB-05",
+        "TB-06",
+        "TB-08",
+        "TB-09",
+        "TB-13"
+      ],
+      "related_threats": [
+        "THR-MODEM-001",
+        "THR-PRIV-001"
+      ],
+      "authorization": "Trusted telephony and audio policy; app capture permission distinct from emergency/system call path.",
+      "ingress_validation": "Validate call transitions, stream identity, route/mute and accessory state.",
+      "persistence": "Call history separate from transient audio; no recording unless explicit approved path.",
+      "logging_and_export": "No audio payload; call metadata minimized.",
+      "failure_behavior": "Uncertain mute/route reported degraded, never falsely confirmed.",
+      "applicability": "Audio and modem hardware paths OPEN.",
+      "status": "ARCHITECTURE_ONLY",
+      "references": "SPEC/10-system-services-architecture.md"
+    },
+    {
+      "id": "DF-MODEM-001",
+      "name": "Modem control and unsolicited indications",
+      "source": "Vendor baseband over selected host transport",
+      "sink": "ModemManager and privileged Telephony/Connectivity adapters",
+      "steps": [
+        "candidate USB/PCIe/UART/shared-memory/SDIO transport carries messages",
+        "dedicated adapter receives indications",
+        "bounded parser normalizes and forwards typed state",
+        "service controls reset and recovery"
+      ],
+      "data_classes": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "trust_boundaries": [
+        "TB-04",
+        "TB-05",
+        "TB-08"
+      ],
+      "related_threats": [
+        "THR-MODEM-001",
+        "THR-SVC-001"
+      ],
+      "authorization": "Dedicated privileged host adapter; modem never invokes app/system APIs directly.",
+      "ingress_validation": "Bound lengths/rates/timeouts; validate state; review DMA/IOMMU where applicable.",
+      "persistence": "SIM secrets remain modem/SIM domain where possible; host stores minimum authorized metadata.",
+      "logging_and_export": "Never log raw protocol payload, IMSI/ICCID, PIN/PUK or binary blobs.",
+      "failure_behavior": "Fault isolates modem and triggers bounded recovery; unknown state cannot grant access.",
+      "applicability": "Transport/protocol not selected.",
+      "status": "ARCHITECTURE_ONLY",
+      "references": "SPEC/04-hardware-architecture.md"
+    },
+    {
+      "id": "DF-CELLNET-001",
+      "name": "Cellular IP data",
+      "source": "Remote network through baseband data interface",
+      "sink": "Kernel network stack, firewall/resolver/VPN and app sockets",
+      "steps": [
+        "network interface appears through modem backend",
+        "Connectivity configures connection",
+        "kernel filtering/routing applies",
+        "permitted app traffic traverses network policy"
+      ],
+      "data_classes": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "trust_boundaries": [
+        "TB-04",
+        "TB-07",
+        "TB-08",
+        "TB-09"
+      ],
+      "related_threats": [
+        "THR-NET-001",
+        "THR-MODEM-001"
+      ],
+      "authorization": "Connectivity and firewall; app network grant explicit but coarse unless finer enforcement is implemented.",
+      "ingress_validation": "Treat packets as hostile; no public listeners by default; validate TLS peer at endpoint.",
+      "persistence": "No packet payload stored by default; credentials protected.",
+      "logging_and_export": "No payload/full URL/credentials in logs.",
+      "failure_behavior": "Deny unsolicited inbound by default; VPN/DNS failures follow explicit policy.",
+      "applicability": "Per-app enforcement beyond Flatpak coarse network grant OPEN.",
+      "status": "ARCHITECTURE_ONLY",
+      "references": "SPEC/20-connectivity-and-network-security-architecture.md"
+    },
+    {
+      "id": "DF-WIFI-001",
+      "name": "Wi-Fi association and local network",
+      "source": "Access point, DHCP/RA, captive portal and LAN peers",
+      "sink": "Driver/supplicant/NetworkManager and Connectivity Service",
+      "steps": [
+        "radio receives frames",
+        "supplicant negotiates link security and addressing",
+        "Connectivity classifies network and applies route/firewall/DNS policy",
+        "apps use permitted network APIs"
+      ],
+      "data_classes": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "trust_boundaries": [
+        "TB-04",
+        "TB-07",
+        "TB-09"
+      ],
+      "related_threats": [
+        "THR-NET-001"
+      ],
+      "authorization": "Owner auto-join/trust policy; saved credentials restricted to system services.",
+      "ingress_validation": "Treat beacons, SSID, DHCP/RA, portal and peer data as untrusted; validate security and server identity.",
+      "persistence": "Saved credentials protected; avoid unnecessary scan history.",
+      "logging_and_export": "No PSKs, private keys, payloads, full URLs or unnecessary location metadata.",
+      "failure_behavior": "Unknown/open network clearly labelled; portal cannot silently modify trust policy.",
+      "applicability": "Wi-Fi product scope/provider OPEN.",
+      "status": "ARCHITECTURE_ONLY",
+      "references": "SPEC/15-connectivity-radio-and-rf-architecture.md"
+    },
+    {
+      "id": "DF-BT-001",
+      "name": "Bluetooth pairing and accessory data",
+      "source": "Nearby accessory",
+      "sink": "Bluetooth stack/service, audio integration and approved clients",
+      "steps": [
+        "discovery/HCI events enter Bluetooth stack",
+        "pairing and profile state validated",
+        "owner confirms trust as required",
+        "approved profile exposes scoped accessory data"
+      ],
+      "data_classes": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "trust_boundaries": [
+        "TB-05",
+        "TB-07",
+        "TB-09",
+        "TB-13"
+      ],
+      "related_threats": [
+        "THR-NET-001",
+        "THR-APP-001"
+      ],
+      "authorization": "Explicit pairing/authorization and profile API scope.",
+      "ingress_validation": "Validate protocol state, identity, lengths, reconnect and profile permissions.",
+      "persistence": "Bonding secrets protected; app owns only selected content.",
+      "logging_and_export": "No link keys, PINs or detailed accessory history in normal logs.",
+      "failure_behavior": "Unknown profile/device not trusted; revoke removes access.",
+      "applicability": "Bluetooth scope/stack/hardware OPEN.",
+      "status": "ARCHITECTURE_ONLY",
+      "references": "SPEC/15-connectivity-radio-and-rf-architecture.md"
+    },
+    {
+      "id": "DF-NFC-001",
+      "name": "NFC tag/peer and secure-element request",
+      "source": "External NFC tag/card/peer",
+      "sink": "NFC service/trusted broker and authorized client",
+      "steps": [
+        "field detects tag/peer",
+        "trusted system path parses protocol",
+        "policy checks action and explicit user intent",
+        "client receives minimal record or SE operation"
+      ],
+      "data_classes": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "trust_boundaries": [
+        "TB-03",
+        "TB-05",
+        "TB-07",
+        "TB-09"
+      ],
+      "related_threats": [
+        "THR-APP-001",
+        "THR-NET-001"
+      ],
+      "authorization": "Explicit owner action and operation-scoped grant; SE calls via trusted broker.",
+      "ingress_validation": "Treat NDEF/URI/protocol content as hostile; validate scheme, length and operation.",
+      "persistence": "No automatic credentials/trust-store changes; persist only by explicit action.",
+      "logging_and_export": "No sensitive tag or credential content in logs.",
+      "failure_behavior": "Reject malformed/unrecognized data; do not launch privileged action silently.",
+      "applicability": "NFC/SE optional and unselected.",
+      "status": "ARCHITECTURE_ONLY",
+      "references": "SPEC/15-connectivity-radio-and-rf-architecture.md"
+    },
+    {
+      "id": "DF-LOCATION-001",
+      "name": "GNSS/network/fused location",
+      "source": "GNSS, modem, Wi-Fi/network or sensor-assisted provider",
+      "sink": "Location Service and authorized requester",
+      "steps": [
+        "provider emits fix/measurement/assistance",
+        "adapter validates time, provenance, units and uncertainty",
+        "Location Service applies permission, precision, rate and source policy",
+        "requester receives normalized result"
+      ],
+      "data_classes": [
+        "D1",
+        "D2"
+      ],
+      "trust_boundaries": [
+        "TB-05",
+        "TB-07",
+        "TB-08",
+        "TB-09",
+        "TB-13"
+      ],
+      "related_threats": [
+        "THR-MODEM-001",
+        "THR-APP-002",
+        "THR-PRIV-001"
+      ],
+      "authorization": "Permission Broker + Location Service; emergency caller location is separate system path.",
+      "ingress_validation": "Reject stale/invalid fixes and fabricated accuracy; preserve source and clock metadata.",
+      "persistence": "No location history by default; CE if user feature explicitly persists.",
+      "logging_and_export": "No coordinates/raw GNSS in logs; privacy events contain access metadata only.",
+      "failure_behavior": "Provider unavailable/stale is reported as such; no fabricated current fix.",
+      "applicability": "Provider/fusion topology OPEN.",
+      "status": "ARCHITECTURE_ONLY",
+      "references": "SPEC/18-location-and-sensor-architecture.md"
+    },
+    {
+      "id": "DF-SENSOR-001",
+      "name": "Physical sensor sampling",
+      "source": "Selected physical sensor",
+      "sink": "Kernel IIO/input, Sensor Service and approved client",
+      "steps": [
+        "sensor produces raw samples/events",
+        "kernel driver exposes typed channel or event",
+        "Sensor Service normalizes units/time/frame and arbitrates subscriptions",
+        "authorized client receives bounded stream"
+      ],
+      "data_classes": [
+        "D1",
+        "D2"
+      ],
+      "trust_boundaries": [
+        "TB-04",
+        "TB-05",
+        "TB-07",
+        "TB-13"
+      ],
+      "related_threats": [
+        "THR-APP-002",
+        "THR-PRIV-001"
+      ],
+      "authorization": "Sensor Service and Permission Broker; raw device nodes private.",
+      "ingress_validation": "Validate channel layout, units, timestamps, rates, batch size, buffer overflow and validity.",
+      "persistence": "Transient bounded buffers; persistence requires explicit product policy.",
+      "logging_and_export": "No raw sample stream in diagnostics; privacy metadata only.",
+      "failure_behavior": "Unknown calibration/provider state is marked unavailable/degraded; revoke releases active sampling.",
+      "applicability": "Sensor list and IIO/input path hardware-dependent.",
+      "status": "ARCHITECTURE_ONLY",
+      "references": "SPEC/18-location-and-sensor-architecture.md"
+    },
+    {
+      "id": "DF-CAMERA-001",
+      "name": "Camera capture and media save",
+      "source": "Camera sensor and ISP",
+      "sink": "Kernel media/V4L2, libcamera candidate, Camera Service and app",
+      "steps": [
+        "sensor/ISP emits frames and metadata",
+        "kernel/userspace pipeline manages buffers",
+        "Camera Service verifies app, grant and lock state",
+        "authorized app consumes stream",
+        "Media Library/storage persists explicit output"
+      ],
+      "data_classes": [
+        "D1",
+        "D2"
+      ],
+      "trust_boundaries": [
+        "TB-04",
+        "TB-05",
+        "TB-07",
+        "TB-13"
+      ],
+      "related_threats": [
+        "THR-APP-002",
+        "THR-KERN-001",
+        "THR-PRIV-001"
+      ],
+      "authorization": "Camera Service + Permission Broker; active-use status is distinct from grant.",
+      "ingress_validation": "Validate buffer lifetime/size, metadata, format, cancellation and DMA-BUF sharing.",
+      "persistence": "Frames transient; saved media is owner data under storage policy.",
+      "logging_and_export": "No frame/preview/metadata payload in logs; access metadata only.",
+      "failure_behavior": "Lock/revoke/crash stops session and releases buffers; unknown state not shown as safe.",
+      "applicability": "Camera/ISP/libcamera are conditional.",
+      "status": "ARCHITECTURE_ONLY",
+      "references": "SPEC/17-camera-and-imaging-architecture.md"
+    },
+    {
+      "id": "DF-AUDIO-001",
+      "name": "Microphone and audio output",
+      "source": "Microphone/codec/accessory and app/system audio request",
+      "sink": "ALSA, PipeWire/WirePlumber and Audio Policy Service",
+      "steps": [
+        "capture reaches ALSA PCM",
+        "PipeWire mediates stream graph/client access",
+        "Audio Policy authorizes route, mute and privacy state",
+        "approved consumer receives live stream; output route controlled"
+      ],
+      "data_classes": [
+        "D1",
+        "D2"
+      ],
+      "trust_boundaries": [
+        "TB-04",
+        "TB-05",
+        "TB-07",
+        "TB-13"
+      ],
+      "related_threats": [
+        "THR-APP-002",
+        "THR-PRIV-001"
+      ],
+      "authorization": "Audio Policy + Permission Broker for app capture; separate telephony/emergency path.",
+      "ingress_validation": "Validate stream identity, client authorization, route, mute, buffer and unplug events.",
+      "persistence": "Audio transient by default; save only by explicit recording action.",
+      "logging_and_export": "Never log/capture PCM payload; indicator tracks active capture.",
+      "failure_behavior": "Unknown authority denies app capture; mute not claimed unless confirmed.",
+      "applicability": "Codec and call interfaces OPEN.",
+      "status": "ARCHITECTURE_ONLY",
+      "references": "SPEC/16-audio-and-acoustic-architecture.md"
+    },
+    {
+      "id": "DF-NOTIFY-001",
+      "name": "Notification and lock-screen redaction",
+      "source": "App/system event",
+      "sink": "Notification Service and trusted shell",
+      "steps": [
+        "typed notification request enters service",
+        "service binds true origin and applies policy",
+        "lock/BFU state determines redaction",
+        "shell renders trusted notification"
+      ],
+      "data_classes": [
+        "D1",
+        "D2"
+      ],
+      "trust_boundaries": [
+        "TB-05",
+        "TB-06",
+        "TB-07"
+      ],
+      "related_threats": [
+        "THR-APP-001",
+        "THR-PRIV-001"
+      ],
+      "authorization": "Notification Service authority and fresh lock state; shell is presentation client.",
+      "ingress_validation": "Validate origin, payload size/category, actions, rate and system-priority claims.",
+      "persistence": "Notification records owned by service; lock content redaction before surface.",
+      "logging_and_export": "No hidden full-content duplication into diagnostics.",
+      "failure_behavior": "Unknown lock state redacts conservatively; stale actions rejected.",
+      "applicability": "UI/runtime implementation pending.",
+      "status": "ARCHITECTURE_ONLY",
+      "references": "SPEC/08-data-and-identity-architecture.md"
+    },
+    {
+      "id": "DF-CLIP-001",
+      "name": "Clipboard cross-app handoff",
+      "source": "Source application and owner UI",
+      "sink": "Compositor/Clipboard Broker if implemented and destination app",
+      "steps": [
+        "source offers formats and payload",
+        "trusted clipboard component stores bounded content/lifetime",
+        "destination read checked against focus/permission policy",
+        "scoped data delivered"
+      ],
+      "data_classes": [
+        "D2",
+        "D3"
+      ],
+      "trust_boundaries": [
+        "TB-05",
+        "TB-06",
+        "TB-07"
+      ],
+      "related_threats": [
+        "THR-APP-001",
+        "THR-PRIV-001"
+      ],
+      "authorization": "Compositor/portal policy and source/destination identity; write does not authorize later read.",
+      "ingress_validation": "Validate MIME, size, owner, lifetime and format conversion.",
+      "persistence": "Volatile/time-bounded; sensitive expiry semantics OPEN.",
+      "logging_and_export": "Clipboard content excluded from logs, traces, notifications and access history.",
+      "failure_behavior": "Unknown cross-app policy denies read; explicit paste operation not corrupted.",
+      "applicability": "Clipboard Broker/protocol is proposed, not selected.",
+      "status": "ARCHITECTURE_ONLY",
+      "references": "SPEC/21-privacy-controls-permissions-and-security-transparency.md"
+    },
+    {
+      "id": "DF-INPUT-001",
+      "name": "Touch and physical input routing",
+      "source": "Touch controller, keys and switches",
+      "sink": "Kernel input subsystem, Wayland compositor, shell/focused app",
+      "steps": [
+        "controller reports normalized events",
+        "kernel input driver forwards events",
+        "compositor routes by seat/focus/system gesture policy",
+        "only focused authorized surface receives logical events"
+      ],
+      "data_classes": [
+        "D1",
+        "D2"
+      ],
+      "trust_boundaries": [
+        "TB-04",
+        "TB-06",
+        "TB-07",
+        "TB-13"
+      ],
+      "related_threats": [
+        "THR-PHYS-001",
+        "THR-APP-001",
+        "THR-KERN-001"
+      ],
+      "authorization": "Kernel node access policy and compositor routing authority.",
+      "ingress_validation": "Validate device/event sequence, coordinate, focus, cancellation and timing; protect auth UI surfaces.",
+      "persistence": "Raw traces not retained in production diagnostics absent explicit test action.",
+      "logging_and_export": "Never log touch traces or keystrokes.",
+      "failure_behavior": "Driver/compositor failure does not expose raw events to arbitrary apps.",
+      "applicability": "Controller bus/protocol and secure input path OPEN.",
+      "status": "ARCHITECTURE_ONLY",
+      "references": "SPEC/12-display-and-input-architecture.md"
+    },
+    {
+      "id": "DF-USB-001",
+      "name": "USB-C power, data and accessory roles",
+      "source": "Physical USB-C charger/host/device/accessory",
+      "sink": "PD controller and independent protection; kernel USB; scoped services",
+      "steps": [
+        "PD controller handles power negotiation",
+        "kernel enumerates data role/device",
+        "trusted service exposes approved function",
+        "tether/storage/debug policy is applied separately"
+      ],
+      "data_classes": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "trust_boundaries": [
+        "TB-04",
+        "TB-09",
+        "TB-11",
+        "TB-13"
+      ],
+      "related_threats": [
+        "THR-PHYS-001",
+        "THR-NET-001",
+        "THR-FACTORY-001"
+      ],
+      "authorization": "Hardware electrical safety; explicit data role and authenticated debug policy.",
+      "ingress_validation": "Validate descriptors, protocol state, PD messages, class policy and role transitions.",
+      "persistence": "Do not auto-trust storage or accessory content; import through Document Broker.",
+      "logging_and_export": "No payload, secret or unnecessary serial in logs.",
+      "failure_behavior": "Hardware protection remains authoritative; unknown device data untrusted.",
+      "applicability": "USB/PD roles and profiles OPEN.",
+      "status": "ARCHITECTURE_ONLY",
+      "references": "SPEC/04-hardware-architecture.md"
+    },
+    {
+      "id": "DF-POWER-001",
+      "name": "Battery/charger/thermal telemetry",
+      "source": "Fuel gauge, PMIC, charger and thermal sensors",
+      "sink": "Kernel power-supply/thermal drivers, Power Manager and UI",
+      "steps": [
+        "hardware reports measurements/protection",
+        "kernel exports normalized telemetry",
+        "Power Manager applies product policy and suspend coordination",
+        "UI/services get coarse state; hardware protection remains independent"
+      ],
+      "data_classes": [
+        "D1"
+      ],
+      "trust_boundaries": [
+        "TB-04",
+        "TB-05",
+        "TB-13"
+      ],
+      "related_threats": [
+        "THR-SVC-001"
+      ],
+      "authorization": "Power Manager controls product policy; electrical protection overrides software.",
+      "ingress_validation": "Validate units, range, freshness and sensor fault behavior.",
+      "persistence": "Bounded telemetry history only where justified.",
+      "logging_and_export": "Coarse status and faults, not high-frequency raw stream.",
+      "failure_behavior": "Fault invokes conservative power policy; userspace cannot bypass protection.",
+      "applicability": "PMIC/battery/gauge models OPEN.",
+      "status": "ARCHITECTURE_ONLY",
+      "references": "SPEC/06-power-architecture.md"
+    },
+    {
+      "id": "DF-STORE-001",
+      "name": "Authoritative data commit",
+      "source": "Authorized caller/domain request",
+      "sink": "Single logical data-owner service and persistent store",
+      "steps": [
+        "authenticate caller and validate request",
+        "domain owner validates schema and operation",
+        "local transaction commits at owner",
+        "success is returned after documented commit point"
+      ],
+      "data_classes": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "trust_boundaries": [
+        "TB-04",
+        "TB-05",
+        "TB-12"
+      ],
+      "related_threats": [
+        "THR-DATA-001",
+        "THR-DATA-002"
+      ],
+      "authorization": "Each owner authorizes its own mutations; shared storage does not merge policy ownership.",
+      "ingress_validation": "Validate schema, bounds, operation ID, fingerprint and expected revision.",
+      "persistence": "Each dataset has one authoritative owner; CE/DE and DB choice remain per data class.",
+      "logging_and_export": "No payload/key/credential logs; durability events separate.",
+      "failure_behavior": "Unknown commit reconciled against authoritative state; never infer success from lost reply.",
+      "applicability": "Filesystem/DB engine/flash OPEN.",
+      "status": "ARCHITECTURE_ONLY",
+      "references": "SPEC/08-data-and-identity-architecture.md"
+    },
+    {
+      "id": "DF-UPDATE-001",
+      "name": "Signed system update",
+      "source": "Remote/local update source",
+      "sink": "Update & Recovery Manager, inactive slot and boot chain",
+      "steps": [
+        "download/import artifact over untrusted channel",
+        "verify signature, compatibility and freshness",
+        "write and verify inactive slot",
+        "select candidate slot and require boot health success"
+      ],
+      "data_classes": [
+        "D0",
+        "D1"
+      ],
+      "trust_boundaries": [
+        "TB-02",
+        "TB-09",
+        "TB-10",
+        "TB-12"
+      ],
+      "related_threats": [
+        "THR-BOOT-002",
+        "THR-UPDATE-001",
+        "THR-UPDATE-002"
+      ],
+      "authorization": "Update Manager and production trust store; apps cannot write boot metadata.",
+      "ingress_validation": "Bound archive/manifest parsing; verify signer, device, version, dependencies and anti-rollback.",
+      "persistence": "Inactive slot and boot metadata under A/B transaction; user data migration separate.",
+      "logging_and_export": "Record digest/version/signer key ID/result, no private signer key.",
+      "failure_behavior": "Failure retains trusted slot or authenticated recovery; no silent activation.",
+      "applicability": "RAUC/A-B selected direction; integration OPEN.",
+      "status": "ARCHITECTURE_ONLY",
+      "references": "SPEC/07-security-architecture.md"
+    },
+    {
+      "id": "DF-RECOVERY-001",
+      "name": "Recovery and repair authorization",
+      "source": "Recovery image and authenticated owner/service action",
+      "sink": "Recovery environment and Device Setup & Lifecycle coordinator",
+      "steps": [
+        "boot chain authenticates recovery",
+        "recovery verifies image compatibility and policy",
+        "owner/service role authorizes scoped action",
+        "only permitted repair/update/reset executes"
+      ],
+      "data_classes": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "trust_boundaries": [
+        "TB-02",
+        "TB-03",
+        "TB-11",
+        "TB-12"
+      ],
+      "related_threats": [
+        "THR-REC-001",
+        "THR-PHYS-001"
+      ],
+      "authorization": "Separate authenticated maintenance role; no universal factory credential.",
+      "ingress_validation": "Verify signature, freshness, hardware compatibility, operator and action scope.",
+      "persistence": "Recovery reads/writes only explicit partitions/data classes; CE remains protected.",
+      "logging_and_export": "Record mode, action, artifact digest and result; no owner data by default.",
+      "failure_behavior": "Unknown role/image/state denies sensitive operation.",
+      "applicability": "Recovery image and maintenance API OPEN.",
+      "status": "ARCHITECTURE_ONLY",
+      "references": "SPEC/07-security-architecture.md"
+    },
+    {
+      "id": "DF-RESET-001",
+      "name": "Owner reset, transfer and retirement",
+      "source": "Owner-confirmed lifecycle request or authorized service action",
+      "sink": "Lifecycle coordinator and individual data/key/grant owners",
+      "steps": [
+        "distinguish reset/transfer/retirement request",
+        "authorize each purpose-bound operation",
+        "owners revoke grants and invalidate keys/data",
+        "coordinator reconciles partial results"
+      ],
+      "data_classes": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "trust_boundaries": [
+        "TB-03",
+        "TB-05",
+        "TB-11",
+        "TB-12"
+      ],
+      "related_threats": [
+        "THR-DATA-001",
+        "THR-DATA-002",
+        "THR-REC-001",
+        "THR-FACTORY-001"
+      ],
+      "authorization": "Owner or approved service role; every replay/recovery reauthorized.",
+      "ingress_validation": "Validate lifecycle state, idempotency fingerprint, target and expected revisions.",
+      "persistence": "Each owner commits its invalidation; immutable platform trust anchors remain separate.",
+      "logging_and_export": "Record per-owner outcomes only; no personal content or secret values.",
+      "failure_behavior": "Partial state remains explicit and resumable; never claim erase without device evidence.",
+      "applicability": "Secure erase depends on selected storage and key provider.",
+      "status": "ARCHITECTURE_ONLY",
+      "references": "SPEC/08-data-and-identity-architecture.md"
+    },
+    {
+      "id": "DF-LOG-001",
+      "name": "Operational signals to local diagnostics",
+      "source": "Kernel, systemd, services and authorized providers",
+      "sink": "journald and Diagnostics Service",
+      "steps": [
+        "producer emits minimized structured event",
+        "local transport accepts bounded fields",
+        "diagnostics applies access, rate, retention policy",
+        "owner/support receives approved summary"
+      ],
+      "data_classes": [
+        "D1"
+      ],
+      "trust_boundaries": [
+        "TB-04",
+        "TB-05"
+      ],
+      "related_threats": [
+        "THR-PRIV-001"
+      ],
+      "authorization": "Service identity and diagnostics role; apps cannot read system logs.",
+      "ingress_validation": "Validate schema/classification and source-side redaction; cap size/rate.",
+      "persistence": "Bounded local storage; exact retention OPEN.",
+      "logging_and_export": "No credentials, keys, owner payload, precise location or raw sensor stream.",
+      "failure_behavior": "Logging loss never blocks critical operations; report degraded diagnostics.",
+      "applicability": "journald initial integration, not validated on product image.",
+      "status": "ARCHITECTURE_ONLY",
+      "references": "SPEC/27-observability-diagnostics-logging-and-crash-reporting.md"
+    },
+    {
+      "id": "DF-SEC-EVENT-001",
+      "name": "Security and privacy event history",
+      "source": "Permission Broker and authoritative domain services",
+      "sink": "Restricted event stores and owner dashboard",
+      "steps": [
+        "enforcing service observes grant/use/revoke/security event",
+        "producer emits minimized event with identity/capability/result",
+        "restricted collector applies integrity and BFU/AFU policy",
+        "shell displays source-backed summary"
+      ],
+      "data_classes": [
+        "D1",
+        "D2"
+      ],
+      "trust_boundaries": [
+        "TB-05",
+        "TB-06",
+        "TB-07",
+        "TB-13"
+      ],
+      "related_threats": [
+        "THR-PRIV-001",
+        "THR-APP-002"
+      ],
+      "authorization": "Only authoritative broker/domain producers can assert actual-use events.",
+      "ingress_validation": "Validate producer, schema, time/boot context and allowed fields.",
+      "persistence": "Privacy history separate from operational logs and analytics.",
+      "logging_and_export": "Capability/app/result/time metadata only; no payloads/secrets.",
+      "failure_behavior": "Missing provider evidence shown unavailable/unverified; no false certainty.",
+      "applicability": "Retention/event store implementation OPEN.",
+      "status": "ARCHITECTURE_ONLY",
+      "references": "SPEC/21-privacy-controls-permissions-and-security-transparency.md"
+    },
+    {
+      "id": "DF-DIAG-001",
+      "name": "Owner-authorized diagnostic export",
+      "source": "Local diagnostic records",
+      "sink": "Explicit owner-selected destination or authenticated repair endpoint",
+      "steps": [
+        "owner previews and authorizes bundle scope",
+        "coordinator selects permitted records",
+        "minimization and digest manifest generated",
+        "bundle transferred to selected destination"
+      ],
+      "data_classes": [
+        "D1",
+        "D2"
+      ],
+      "trust_boundaries": [
+        "TB-05",
+        "TB-06",
+        "TB-09",
+        "TB-11"
+      ],
+      "related_threats": [
+        "THR-PRIV-001",
+        "THR-PHYS-001"
+      ],
+      "authorization": "Owner-initiated, scope/time bounded; repair endpoint separately authenticated.",
+      "ingress_validation": "Allowlist fields/artifacts and inspect content/identifiers/secrets before export.",
+      "persistence": "Temporary staging protected and cleaned on expiry/completion.",
+      "logging_and_export": "Audit scope/digest/destination class, not payload contents.",
+      "failure_behavior": "Deny/reduce bundle on uncertain classification; no auto-upload.",
+      "applicability": "Remote exporter optional and unselected.",
+      "status": "ARCHITECTURE_ONLY",
+      "references": "SPEC/27-observability-diagnostics-logging-and-crash-reporting.md"
+    },
+    {
+      "id": "DF-HOTSPOT-001",
+      "name": "Hotspot/tethering ingress and isolation",
+      "source": "Untrusted LAN/Wi-Fi/USB/Bluetooth clients",
+      "sink": "Kernel firewall/NAT, Connectivity Service and upstream interface",
+      "steps": [
+        "owner enables sharing and selects allowed interface",
+        "Connectivity configures forwarding policy",
+        "client traffic enters interface-scoped firewall",
+        "only permitted upstream traffic forwarded"
+      ],
+      "data_classes": [
+        "D1",
+        "D2"
+      ],
+      "trust_boundaries": [
+        "TB-04",
+        "TB-07",
+        "TB-09",
+        "TB-13"
+      ],
+      "related_threats": [
+        "THR-NET-001"
+      ],
+      "authorization": "Explicit owner enablement and firewall policy; clients are untrusted.",
+      "ingress_validation": "Validate DHCP/RA, routes, interface binding, IPv4/IPv6 and peer isolation.",
+      "persistence": "No packet payload persistence; credentials protected.",
+      "logging_and_export": "Coarse lease/error metadata only.",
+      "failure_behavior": "Forwarding off by default; disable removes routes/rules; host control planes isolated.",
+      "applicability": "Hotspot product scope/backend OPEN.",
+      "status": "ARCHITECTURE_ONLY",
+      "references": "SPEC/20-connectivity-and-network-security-architecture.md"
+    },
+    {
+      "id": "DF-DNSVPN-001",
+      "name": "DNS and VPN policy path",
+      "source": "App requests, DHCP/RA data, imported profiles and VPN endpoints",
+      "sink": "Resolver, Connectivity Service, VPN and kernel routes/firewall",
+      "steps": [
+        "app uses system resolver policy",
+        "Connectivity configures per-link resolver",
+        "optional VPN routes traffic and DNS",
+        "firewall enforces kill-switch/downgrade behavior"
+      ],
+      "data_classes": [
+        "D1",
+        "D2",
+        "D3"
+      ],
+      "trust_boundaries": [
+        "TB-04",
+        "TB-05",
+        "TB-07",
+        "TB-09"
+      ],
+      "related_threats": [
+        "THR-NET-001"
+      ],
+      "authorization": "Connectivity policy; VPN import owner-authorized; credentials via Key Broker.",
+      "ingress_validation": "Validate profile schema, certificate/endpoint, routes, DNS changes and IPv4/IPv6 leak paths.",
+      "persistence": "VPN keys protected; query history not kept by default.",
+      "logging_and_export": "No DNS query names, full URLs, keys or payloads in normal logs.",
+      "failure_behavior": "Strict mode cannot silently downgrade; unavailability is explicit.",
+      "applicability": "Resolver/VPN enforcement choices OPEN.",
+      "status": "ARCHITECTURE_ONLY",
+      "references": "SPEC/20-connectivity-and-network-security-architecture.md"
+    },
+    {
+      "id": "DF-USB-IMPORT-001",
+      "name": "Removable-media import",
+      "source": "USB/removable storage and external files",
+      "sink": "Document & Storage Broker and selected owner destination",
+      "steps": [
+        "external device enumerated as untrusted",
+        "owner selects source and destination",
+        "broker validates path/type/size/archive",
+        "copy or scoped handle delivered into owner storage"
+      ],
+      "data_classes": [
+        "D1",
+        "D2"
+      ],
+      "trust_boundaries": [
+        "TB-07",
+        "TB-09",
+        "TB-11",
+        "TB-12"
+      ],
+      "related_threats": [
+        "THR-PHYS-001",
+        "THR-APP-001",
+        "THR-DATA-001"
+      ],
+      "authorization": "Explicit owner selection and scoped document grant.",
+      "ingress_validation": "Validate path traversal, symlinks, archive expansion, file type and resource bounds.",
+      "persistence": "Only selected data persisted with owner data protection.",
+      "logging_and_export": "Operation metadata only; no file payload or private content.",
+      "failure_behavior": "Reject/quarantine corrupt input; never execute imported content automatically.",
+      "applicability": "USB storage roles/filesystem support OPEN.",
+      "status": "ARCHITECTURE_ONLY",
+      "references": "SPEC/09-application-architecture.md"
+    }
+  ],
+  "attack_surface_register": [
+    {
+      "id": "ASURF-BOOT-001",
+      "name": "Boot ROM and first-stage handoff",
+      "ingress": "Power-on, boot media and firmware state",
+      "receiver": "SoC immutable boot stage and first mutable bootloader",
+      "trust": "Hardware trust assumption",
+      "data": [
+        "boot code",
+        "trust-anchor metadata"
+      ],
+      "boundaries": [
+        "TB-01",
+        "TB-02"
+      ],
+      "related_threats": [
+        "THR-BOOT-001",
+        "THR-BOOT-002"
+      ],
+      "required_controls": [
+        "authenticated first stage",
+        "separate production/development keys",
+        "anti-rollback"
+      ],
+      "planned_tests": [
+        "TC-FLOW-RT-001",
+        "TC-FLOW-RT-002"
+      ],
+      "open_items": "No candidate SoC selected.",
+      "status": "ARCHITECTURE_ONLY"
+    },
+    {
+      "id": "ASURF-BOOT-002",
+      "name": "Kernel, DTB, initramfs and root integrity metadata",
+      "ingress": "Bootloader-loaded artifacts and root hash",
+      "receiver": "Boot verifier and kernel integrity path",
+      "trust": "Signed input, must also be fresh and compatible",
+      "data": [
+        "kernel",
+        "DTB",
+        "initramfs",
+        "root hash",
+        "version metadata"
+      ],
+      "boundaries": [
+        "TB-02",
+        "TB-04"
+      ],
+      "related_threats": [
+        "THR-BOOT-001",
+        "THR-BOOT-002"
+      ],
+      "required_controls": [
+        "signature chain",
+        "authenticated root hash",
+        "rollback resistance"
+      ],
+      "planned_tests": [
+        "TC-FLOW-RT-001",
+        "TC-FLOW-RT-002"
+      ],
+      "open_items": "Partition/image format and root hash binding OPEN.",
+      "status": "ARCHITECTURE_ONLY"
+    },
+    {
+      "id": "ASURF-UPD-001",
+      "name": "Update bundle and manifest parser",
+      "ingress": "Network or removable-media update artifact",
+      "receiver": "Update Manager / RAUC integration",
+      "trust": "Untrusted until signature and compatibility verified",
+      "data": [
+        "archive",
+        "manifest",
+        "system image",
+        "version"
+      ],
+      "boundaries": [
+        "TB-09",
+        "TB-10",
+        "TB-12"
+      ],
+      "related_threats": [
+        "THR-UPDATE-001",
+        "THR-BOOT-002"
+      ],
+      "required_controls": [
+        "signature and variant check",
+        "parser size bounds",
+        "anti-rollback"
+      ],
+      "planned_tests": [
+        "TC-FLOW-RT-003"
+      ],
+      "open_items": "RAUC and bootloader integration not implemented.",
+      "status": "ARCHITECTURE_ONLY"
+    },
+    {
+      "id": "ASURF-REC-001",
+      "name": "Recovery image and service-entry path",
+      "ingress": "Boot selection, recovery media or service request",
+      "receiver": "Recovery environment and lifecycle coordinator",
+      "trust": "Potential bypass surface",
+      "data": [
+        "recovery image",
+        "repair command",
+        "partition selector",
+        "service identity"
+      ],
+      "boundaries": [
+        "TB-02",
+        "TB-11",
+        "TB-12"
+      ],
+      "related_threats": [
+        "THR-REC-001",
+        "THR-PHYS-001"
+      ],
+      "required_controls": [
+        "authenticated recovery",
+        "operator role/scope",
+        "BFU/AFU preservation"
+      ],
+      "planned_tests": [
+        "TC-FLOW-RT-016"
+      ],
+      "open_items": "Recovery image and service authorization OPEN.",
+      "status": "ARCHITECTURE_ONLY"
+    },
+    {
+      "id": "ASURF-PKG-001",
+      "name": "Application repository and package parser",
+      "ingress": "Catalog, package and manifest metadata",
+      "receiver": "Application Catalog/Manager and Flatpak install path",
+      "trust": "Untrusted until trust chain verifies",
+      "data": [
+        "package",
+        "capability declarations",
+        "publisher identity"
+      ],
+      "boundaries": [
+        "TB-07",
+        "TB-10",
+        "TB-12"
+      ],
+      "related_threats": [
+        "THR-APP-001",
+        "THR-SUPPLY-001"
+      ],
+      "required_controls": [
+        "signature",
+        "manifest validation",
+        "capability review"
+      ],
+      "planned_tests": [
+        "TC-FLOW-RT-004"
+      ],
+      "open_items": "Remote/runtime/signature implementation OPEN.",
+      "status": "ARCHITECTURE_ONLY"
+    },
+    {
+      "id": "ASURF-APP-001",
+      "name": "App process, descriptors and sandbox",
+      "ingress": "Launch environment, IPC, inherited FDs and app filesystem view",
+      "receiver": "Kernel, Flatpak runtime and SELinux",
+      "trust": "Untrusted code execution",
+      "data": [
+        "FDs",
+        "environment",
+        "IPC",
+        "app data"
+      ],
+      "boundaries": [
+        "TB-04",
+        "TB-07"
+      ],
+      "related_threats": [
+        "THR-APP-001",
+        "THR-KERN-001"
+      ],
+      "required_controls": [
+        "app identity",
+        "namespaces/seccomp/cgroups",
+        "SELinux",
+        "no direct system bus"
+      ],
+      "planned_tests": [
+        "TC-FLOW-RT-004",
+        "TC-FLOW-RT-007"
+      ],
+      "open_items": "UID/domain/seccomp details not implemented.",
+      "status": "ARCHITECTURE_ONLY"
+    },
+    {
+      "id": "ASURF-PORTAL-001",
+      "name": "Portal request and broker parameters",
+      "ingress": "App capability calls and selected resource references",
+      "receiver": "Portal Frontend, Permission Broker and domain owner",
+      "trust": "Untrusted request; actual caller context required",
+      "data": [
+        "app identity",
+        "capability",
+        "scope",
+        "resource ID"
+      ],
+      "boundaries": [
+        "TB-05",
+        "TB-07"
+      ],
+      "related_threats": [
+        "THR-APP-001",
+        "THR-APP-002",
+        "THR-IPC-001"
+      ],
+      "required_controls": [
+        "identity binding",
+        "grant/scope check",
+        "domain reauthorization"
+      ],
+      "planned_tests": [
+        "TC-FLOW-RT-004",
+        "TC-FLOW-RT-006"
+      ],
+      "open_items": "Portal API contracts incomplete.",
+      "status": "ARCHITECTURE_ONLY"
+    },
+    {
+      "id": "ASURF-DBUS-001",
+      "name": "Public and private D-Bus methods",
+      "ingress": "Method calls, properties, signals and errors",
+      "receiver": "D-Bus broker and service method handlers",
+      "trust": "Local IPC is not authorization",
+      "data": [
+        "typed inputs",
+        "sender unique name",
+        "interface/method"
+      ],
+      "boundaries": [
+        "TB-04",
+        "TB-05",
+        "TB-07"
+      ],
+      "related_threats": [
+        "THR-IPC-001",
+        "THR-SVC-001"
+      ],
+      "required_controls": [
+        "D-Bus policy",
+        "Unix credentials",
+        "SELinux",
+        "receiver-side auth"
+      ],
+      "planned_tests": [
+        "TC-FLOW-RT-005",
+        "TC-FLOW-RT-007"
+      ],
+      "open_items": "Only a narrow Identity preference API has static XML; runtime absent.",
+      "status": "ARCHITECTURE_ONLY"
+    },
+    {
+      "id": "ASURF-DBUS-002",
+      "name": "Session/Auth sender identity correlation",
+      "ingress": "Original sender header, bus credentials, pidfd and generation",
+      "receiver": "Session Manager, Authentication and Identity/Profile",
+      "trust": "Cross-service authority chain",
+      "data": [
+        "unique bus name",
+        "bus ID",
+        "credential metadata",
+        "generation"
+      ],
+      "boundaries": [
+        "TB-04",
+        "TB-05"
+      ],
+      "related_threats": [
+        "THR-IPC-001",
+        "THR-IPC-002"
+      ],
+      "required_controls": [
+        "original sender binding",
+        "direct credentials",
+        "fresh generation",
+        "fail closed"
+      ],
+      "planned_tests": [
+        "TC-FLOW-RT-005",
+        "TC-FLOW-RT-006"
+      ],
+      "open_items": "Private wire contract proposed; runtime not implemented.",
+      "status": "ARCHITECTURE_ONLY"
+    },
+    {
+      "id": "ASURF-IDENTITY-001",
+      "name": "Owner profile and preferences",
+      "ingress": "Owner setup and privileged profile calls",
+      "receiver": "Identity & Profile Service",
+      "trust": "Owner-sensitive authoritative data",
+      "data": [
+        "profile metadata",
+        "opaque identity",
+        "preferences"
+      ],
+      "boundaries": [
+        "TB-05",
+        "TB-12"
+      ],
+      "related_threats": [
+        "THR-DATA-001",
+        "THR-IPC-001"
+      ],
+      "required_controls": [
+        "single owner",
+        "authorization before schema disclosure",
+        "one data owner"
+      ],
+      "planned_tests": [
+        "TC-FLOW-RT-005",
+        "TC-FLOW-RT-008"
+      ],
+      "open_items": "Full owner APIs, CE layout and store OPEN.",
+      "status": "ARCHITECTURE_ONLY"
+    },
+    {
+      "id": "ASURF-AUTH-001",
+      "name": "Credential input and verification",
+      "ingress": "PIN/passphrase and retry/reset flows",
+      "receiver": "Trusted auth UI and Authentication Service",
+      "trust": "High sensitivity; full input path not proven",
+      "data": [
+        "credential",
+        "verifier",
+        "retry state",
+        "auth result"
+      ],
+      "boundaries": [
+        "TB-03",
+        "TB-05",
+        "TB-06"
+      ],
+      "related_threats": [
+        "THR-DATA-001",
+        "THR-IPC-001"
+      ],
+      "required_controls": [
+        "trusted input assessment",
+        "rate limit",
+        "no raw credential export"
+      ],
+      "planned_tests": [
+        "TC-FLOW-RT-008"
+      ],
+      "open_items": "Credential rules and protected input path OPEN.",
+      "status": "ARCHITECTURE_ONLY"
+    },
+    {
+      "id": "ASURF-KEY-001",
+      "name": "Key Broker and hardware key-provider API",
+      "ingress": "Purpose-bound cryptographic requests",
+      "receiver": "Key Broker and conditional TEE/SE/RPMB",
+      "trust": "Secret operation boundary",
+      "data": [
+        "device keys",
+        "owner keys",
+        "key metadata"
+      ],
+      "boundaries": [
+        "TB-03",
+        "TB-05"
+      ],
+      "related_threats": [
+        "THR-DATA-001",
+        "THR-REC-001"
+      ],
+      "required_controls": [
+        "non-exportable operations",
+        "purpose separation",
+        "no silent downgrade"
+      ],
+      "planned_tests": [
+        "TC-FLOW-RT-008",
+        "TC-FLOW-RT-016"
+      ],
+      "open_items": "TEE/SE/RPMB provider unselected.",
+      "status": "ARCHITECTURE_ONLY"
+    },
+    {
+      "id": "ASURF-MODEM-001",
+      "name": "Modem control and indication parser",
+      "ingress": "AT/QMI/MBIM/vendor messages and indications",
+      "receiver": "ModemManager and Telephony/Connectivity adapters",
+      "trust": "Vendor/baseband input untrusted",
+      "data": [
+        "control frames",
+        "SIM/call/SMS state",
+        "errors"
+      ],
+      "boundaries": [
+        "TB-04",
+        "TB-05",
+        "TB-08"
+      ],
+      "related_threats": [
+        "THR-MODEM-001",
+        "THR-SVC-001"
+      ],
+      "required_controls": [
+        "dedicated parser",
+        "bounded length/rate/timeout",
+        "reset isolation"
+      ],
+      "planned_tests": [
+        "TC-FLOW-RT-009"
+      ],
+      "open_items": "Transport/protocol/modem unknown.",
+      "status": "ARCHITECTURE_ONLY"
+    },
+    {
+      "id": "ASURF-MODEM-002",
+      "name": "Modem IP data interface",
+      "ingress": "IP packets routed from cellular network",
+      "receiver": "Kernel stack, firewall, apps",
+      "trust": "Untrusted network ingress",
+      "data": [
+        "packets",
+        "DNS responses",
+        "app traffic"
+      ],
+      "boundaries": [
+        "TB-04",
+        "TB-08",
+        "TB-09"
+      ],
+      "related_threats": [
+        "THR-NET-001",
+        "THR-MODEM-001"
+      ],
+      "required_controls": [
+        "interface firewall",
+        "no unnecessary listeners",
+        "TLS validation"
+      ],
+      "planned_tests": [
+        "TC-FLOW-RT-010",
+        "TC-FLOW-RT-011"
+      ],
+      "open_items": "Kernel/BSP/firewall configuration OPEN.",
+      "status": "ARCHITECTURE_ONLY"
+    },
+    {
+      "id": "ASURF-WIFI-001",
+      "name": "Wi-Fi management/data parser",
+      "ingress": "802.11 frames, DHCP/RA, local peers and portal content",
+      "receiver": "Driver/supplicant/NetworkManager/Connectivity",
+      "trust": "Untrusted AP and LAN peer",
+      "data": [
+        "frames",
+        "network config",
+        "portal payload"
+      ],
+      "boundaries": [
+        "TB-04",
+        "TB-09"
+      ],
+      "related_threats": [
+        "THR-NET-001"
+      ],
+      "required_controls": [
+        "maintained supplicant",
+        "network trust model",
+        "firewall/DNS policy"
+      ],
+      "planned_tests": [
+        "TC-FLOW-RT-010",
+        "TC-FLOW-RT-011"
+      ],
+      "open_items": "Chipset, driver and supplicant backend OPEN.",
+      "status": "ARCHITECTURE_ONLY"
+    },
+    {
+      "id": "ASURF-BT-001",
+      "name": "Bluetooth pairing/profile data",
+      "ingress": "Discovery, pairing, HCI events and accessory traffic",
+      "receiver": "Bluetooth stack/service and client brokers",
+      "trust": "Nearby device untrusted until approved",
+      "data": [
+        "device metadata",
+        "pairing",
+        "profile payload"
+      ],
+      "boundaries": [
+        "TB-05",
+        "TB-07",
+        "TB-09",
+        "TB-13"
+      ],
+      "related_threats": [
+        "THR-NET-001",
+        "THR-APP-001"
+      ],
+      "required_controls": [
+        "owner confirmation",
+        "profile allowlist",
+        "protocol validation"
+      ],
+      "planned_tests": [
+        "TC-FLOW-RT-009"
+      ],
+      "open_items": "Radio scope and BlueZ integration OPEN.",
+      "status": "ARCHITECTURE_ONLY"
+    },
+    {
+      "id": "ASURF-GNSS-001",
+      "name": "GNSS/location-provider data",
+      "ingress": "NMEA/vendor binary/provider IPC and assistance",
+      "receiver": "Location adapter and Location Service",
+      "trust": "Provider/external measurement untrusted",
+      "data": [
+        "fixes",
+        "timestamps",
+        "uncertainty",
+        "assistance"
+      ],
+      "boundaries": [
+        "TB-05",
+        "TB-08",
+        "TB-09",
+        "TB-13"
+      ],
+      "related_threats": [
+        "THR-MODEM-001",
+        "THR-PRIV-001"
+      ],
+      "required_controls": [
+        "adapter isolation",
+        "freshness/provenance",
+        "permission/rate"
+      ],
+      "planned_tests": [
+        "TC-FLOW-RT-015"
+      ],
+      "open_items": "Receiver/provider topology OPEN.",
+      "status": "ARCHITECTURE_ONLY"
+    },
+    {
+      "id": "ASURF-NFC-001",
+      "name": "NFC tag/peer and SE command",
+      "ingress": "NDEF/protocol messages and APDUs where selected",
+      "receiver": "NFC service and trusted SE broker",
+      "trust": "External tag/peer untrusted",
+      "data": [
+        "tag payload",
+        "URI",
+        "secure op parameters"
+      ],
+      "boundaries": [
+        "TB-03",
+        "TB-05",
+        "TB-07",
+        "TB-09"
+      ],
+      "related_threats": [
+        "THR-APP-001",
+        "THR-NET-001"
+      ],
+      "required_controls": [
+        "explicit action",
+        "URI/schema allowlist",
+        "scoped SE operations"
+      ],
+      "planned_tests": [
+        "TC-FLOW-RT-009"
+      ],
+      "open_items": "NFC and SE optional/unselected.",
+      "status": "ARCHITECTURE_ONLY"
+    },
+    {
+      "id": "ASURF-CAMERA-001",
+      "name": "Camera sensor/ISP/media graph/DMA buffers",
+      "ingress": "Frames, metadata, controls and buffer descriptors",
+      "receiver": "Kernel media, libcamera candidate and Camera Service",
+      "trust": "Sensitive data and privileged DMA/driver surface",
+      "data": [
+        "frames",
+        "timestamps",
+        "metadata",
+        "DMA-BUF"
+      ],
+      "boundaries": [
+        "TB-04",
+        "TB-05",
+        "TB-07",
+        "TB-13"
+      ],
+      "related_threats": [
+        "THR-KERN-001",
+        "THR-APP-002",
+        "THR-PRIV-001"
+      ],
+      "required_controls": [
+        "Camera Service authority",
+        "buffer lifetime/isolation",
+        "revocation/indicator"
+      ],
+      "planned_tests": [
+        "TC-FLOW-RT-006",
+        "TC-FLOW-RT-022"
+      ],
+      "open_items": "Camera, ISP, handler and IOMMU support OPEN.",
+      "status": "ARCHITECTURE_ONLY"
+    },
+    {
+      "id": "ASURF-AUDIO-001",
+      "name": "Microphone/codec/ALSA/PipeWire graph",
+      "ingress": "PCM, stream metadata, mute and route controls",
+      "receiver": "Kernel ALSA, PipeWire and Audio Policy",
+      "trust": "Live sensitive capture path",
+      "data": [
+        "audio frames",
+        "route/mute",
+        "client identity"
+      ],
+      "boundaries": [
+        "TB-04",
+        "TB-05",
+        "TB-07",
+        "TB-13"
+      ],
+      "related_threats": [
+        "THR-APP-002",
+        "THR-PRIV-001"
+      ],
+      "required_controls": [
+        "policy authorization",
+        "client permission",
+        "active-use reporting"
+      ],
+      "planned_tests": [
+        "TC-FLOW-RT-006",
+        "TC-FLOW-RT-022"
+      ],
+      "open_items": "Codec, DSP and telephony audio interface OPEN.",
+      "status": "ARCHITECTURE_ONLY"
+    },
+    {
+      "id": "ASURF-IIO-001",
+      "name": "IIO/input nodes and sensor hub",
+      "ingress": "Raw measurements, timestamp and buffers",
+      "receiver": "Kernel driver and Sensor Service",
+      "trust": "Physical/provider data; app access prohibited",
+      "data": [
+        "samples",
+        "calibration",
+        "time/frame",
+        "batch"
+      ],
+      "boundaries": [
+        "TB-04",
+        "TB-05",
+        "TB-07",
+        "TB-13"
+      ],
+      "related_threats": [
+        "THR-APP-002",
+        "THR-PRIV-001"
+      ],
+      "required_controls": [
+        "raw nodes private",
+        "normalized metadata",
+        "rate/buffer quotas"
+      ],
+      "planned_tests": [
+        "TC-FLOW-RT-015"
+      ],
+      "open_items": "Sensor inventory and hub topology OPEN.",
+      "status": "ARCHITECTURE_ONLY"
+    },
+    {
+      "id": "ASURF-INPUT-001",
+      "name": "Touch/physical key/display compositor",
+      "ingress": "Coordinates, events, gestures, focus and auth UI interactions",
+      "receiver": "Kernel input and Wayland compositor",
+      "trust": "Physical input; UI authenticity sensitive",
+      "data": [
+        "input events",
+        "coordinates",
+        "gesture state"
+      ],
+      "boundaries": [
+        "TB-04",
+        "TB-06",
+        "TB-07",
+        "TB-13"
+      ],
+      "related_threats": [
+        "THR-PHYS-001",
+        "THR-APP-001"
+      ],
+      "required_controls": [
+        "raw node restriction",
+        "compositor routing",
+        "trusted surface assessment"
+      ],
+      "planned_tests": [
+        "TC-FLOW-RT-018"
+      ],
+      "open_items": "Controller and trusted input path OPEN.",
+      "status": "ARCHITECTURE_ONLY"
+    },
+    {
+      "id": "ASURF-USB-001",
+      "name": "USB-C PD, USB role, accessory and removable media",
+      "ingress": "PD messages, descriptors, class protocols and storage contents",
+      "receiver": "PD controller, kernel USB and import broker",
+      "trust": "Power/data planes distinct; data device untrusted",
+      "data": [
+        "power negotiation",
+        "descriptors",
+        "files",
+        "accessory commands"
+      ],
+      "boundaries": [
+        "TB-04",
+        "TB-09",
+        "TB-11",
+        "TB-13"
+      ],
+      "related_threats": [
+        "THR-PHYS-001",
+        "THR-NET-001",
+        "THR-FACTORY-001"
+      ],
+      "required_controls": [
+        "hardware safety",
+        "role/class policy",
+        "no auto-execute",
+        "authenticated debug"
+      ],
+      "planned_tests": [
+        "TC-FLOW-RT-018"
+      ],
+      "open_items": "USB role, PD and accessory model OPEN.",
+      "status": "ARCHITECTURE_ONLY"
+    },
+    {
+      "id": "ASURF-POWER-001",
+      "name": "PMIC, charger, fuel gauge and thermal",
+      "ingress": "Voltage/current/temp/status signals",
+      "receiver": "Kernel power-supply/thermal and Power Manager",
+      "trust": "Hardware telemetry; may be faulty",
+      "data": [
+        "measurements",
+        "protection",
+        "state"
+      ],
+      "boundaries": [
+        "TB-04",
+        "TB-13"
+      ],
+      "related_threats": [
+        "THR-SVC-001"
+      ],
+      "required_controls": [
+        "range/freshness checks",
+        "independent hardware protection",
+        "conservative fault"
+      ],
+      "planned_tests": [
+        "TC-FLOW-RT-018"
+      ],
+      "open_items": "PMIC/battery/gauge models OPEN.",
+      "status": "ARCHITECTURE_ONLY"
+    },
+    {
+      "id": "ASURF-STORAGE-001",
+      "name": "Filesystem, imports, databases and recovery journal",
+      "ingress": "Paths, serialized records, pages, transaction metadata",
+      "receiver": "Domain stores, filesystem and block layer",
+      "trust": "Mixed owner and untrusted imported data",
+      "data": [
+        "owner records",
+        "files",
+        "journals",
+        "metadata"
+      ],
+      "boundaries": [
+        "TB-04",
+        "TB-05",
+        "TB-07",
+        "TB-12"
+      ],
+      "related_threats": [
+        "THR-DATA-001",
+        "THR-DATA-002",
+        "THR-APP-001"
+      ],
+      "required_controls": [
+        "single data owner",
+        "schema/path bounds",
+        "atomic commit/reconcile"
+      ],
+      "planned_tests": [
+        "TC-FLOW-RT-008",
+        "TC-FLOW-RT-017"
+      ],
+      "open_items": "Filesystem, database engine, encryption and flash OPEN.",
+      "status": "ARCHITECTURE_ONLY"
+    },
+    {
+      "id": "ASURF-DNSVPN-001",
+      "name": "Resolver/VPN/profile/network policy configuration",
+      "ingress": "DHCP/RA, imported profiles, CA material, VPN endpoint",
+      "receiver": "Connectivity, resolver, VPN and firewall",
+      "trust": "External config and user import untrusted until validated",
+      "data": [
+        "DNS",
+        "certificates",
+        "VPN keys/routes",
+        "firewall state"
+      ],
+      "boundaries": [
+        "TB-04",
+        "TB-05",
+        "TB-07",
+        "TB-09"
+      ],
+      "related_threats": [
+        "THR-NET-001"
+      ],
+      "required_controls": [
+        "owner approval",
+        "config validation",
+        "protected credentials",
+        "kill-switch"
+      ],
+      "planned_tests": [
+        "TC-FLOW-RT-011"
+      ],
+      "open_items": "Resolver/VPN/finer per-app enforcement OPEN.",
+      "status": "ARCHITECTURE_ONLY"
+    },
+    {
+      "id": "ASURF-DIAG-001",
+      "name": "Logs, traces, crash records and diagnostic exporter",
+      "ingress": "Producer fields, crash metadata and export request/destination",
+      "receiver": "journald, Diagnostics Service and exporter",
+      "trust": "Mixed sensitivity; restricted by default",
+      "data": [
+        "service state",
+        "operation metadata",
+        "crash metadata"
+      ],
+      "boundaries": [
+        "TB-05",
+        "TB-09",
+        "TB-11"
+      ],
+      "related_threats": [
+        "THR-PRIV-001",
+        "THR-SUPPLY-002"
+      ],
+      "required_controls": [
+        "source minimization",
+        "allowlist",
+        "role-limited access",
+        "owner export"
+      ],
+      "planned_tests": [
+        "TC-FLOW-RT-015",
+        "TC-FLOW-RT-018"
+      ],
+      "open_items": "Store/exporter, retention and core-dump settings OPEN.",
+      "status": "ARCHITECTURE_ONLY"
+    },
+    {
+      "id": "ASURF-FACTORY-001",
+      "name": "Factory programming/JTAG/UART/boot/debug",
+      "ingress": "Physical access, debug commands, programming and test fixtures",
+      "receiver": "Boot chain, factory tooling and service firmware",
+      "trust": "High-risk physical/insider boundary",
+      "data": [
+        "firmware",
+        "device credentials",
+        "debug memory"
+      ],
+      "boundaries": [
+        "TB-01",
+        "TB-10",
+        "TB-11",
+        "TB-13"
+      ],
+      "related_threats": [
+        "THR-PHYS-001",
+        "THR-FACTORY-001",
+        "THR-REC-001"
+      ],
+      "required_controls": [
+        "production lockdown",
+        "authenticated temporary service",
+        "separate factory credentials",
+        "audit/quarantine"
+      ],
+      "planned_tests": [
+        "TC-FLOW-RT-014",
+        "TC-FLOW-RT-016"
+      ],
+      "open_items": "Board test pads, fuses and service roles OPEN.",
+      "status": "ARCHITECTURE_ONLY"
+    }
+  ],
+  "assurance_policy": {
+    "levels": [
+      "ARCHITECTURE_MAPPED",
+      "STATIC_CONSISTENCY_CHECKED",
+      "IMPLEMENTATION_INSPECTED",
+      "RUNTIME_TESTED",
+      "TARGET_HARDWARE_VALIDATED",
+      "INDEPENDENTLY_ASSESSED"
+    ],
+    "rule": "A mapped path is not an implemented or verified control. Execution evidence identifies exact build digest, hardware/firmware, setup, inputs, expected/observed results, artifact, limitations and residual risks.",
+    "minimum_per_surface": "Record ingress, receiver/parser, data type, trust boundary, authorization point, size/rate/time bounds, persistence/logging, failure behavior and negative test.",
+    "feature_handling": "Optional interfaces must be explicitly closed as selected or not applicable after product scope and hardware are decided."
+  },
+  "planned_runtime_scenarios": [
+    "TC-FLOW-RT-001: tampered boot stages and unauthenticated root-integrity metadata are rejected.",
+    "TC-FLOW-RT-002: downgrade of independently versioned boot/recovery/trusted components is rejected.",
+    "TC-FLOW-RT-003: unsigned, malformed, wrong-device, oversized and interrupted update bundles do not become active.",
+    "TC-FLOW-RT-004: malicious app cannot reach direct system bus, peer app data, raw device nodes or unapproved portals.",
+    "TC-FLOW-RT-005: D-Bus sender/owner/session spoofing, stale name reuse and PID identity races are denied.",
+    "TC-FLOW-RT-006: lock and permission revocation races stop or deny profile, camera, microphone and location operations.",
+    "TC-FLOW-RT-007: one compromised service identity cannot access peer stores or undeclared devices.",
+    "TC-FLOW-RT-008: offline storage, CE/BFU state, backups, logs and crash paths do not disclose owner secrets.",
+    "TC-FLOW-RT-009: fuzz modem/Bluetooth/NFC/GNSS parsers for malformed, oversized and replayed inputs when selected.",
+    "TC-FLOW-RT-010: IPv4/IPv6 unsolicited inbound policy is verified on each supported interface.",
+    "TC-FLOW-RT-011: DNS/TLS/VPN/captive portal failures do not silently downgrade or leak routes.",
+    "TC-FLOW-RT-012: compromised untrusted build workers cannot access production signing/provisioning credentials.",
+    "TC-FLOW-RT-013: factory provisioning uniqueness and quarantine of failed devices are verified.",
+    "TC-FLOW-RT-014: production JTAG/UART/USB boot/bootloader/debug access is disabled or authenticated.",
+    "TC-FLOW-RT-015: privacy indicators and event history match authoritative capability state during failure/restart.",
+    "TC-FLOW-RT-016: recovery cannot bypass image trust, owner authentication, BFU/AFU or key policy.",
+    "TC-FLOW-RT-017: crash/power-loss/storage-full/replay at commit points preserve explicit outcomes without duplicate side effects.",
+    "TC-FLOW-RT-018: selected touch, USB, PMIC, input and diagnostic hardware boundaries are validated.",
+    "TC-FLOW-RT-019: imported files, archives, notifications and clipboard are tested for parser abuse and unintended persistence.",
+    "TC-FLOW-RT-020: app network policy, hotspot isolation, resolver/VPN policy and credential secrecy are verified.",
+    "TC-FLOW-RT-021: BFU/locked notifications remain redacted with missing or restarted authorities.",
+    "TC-FLOW-RT-022: DMA/audio/camera/sensor buffer lifetime is safe across cancellation, crash and restart.",
+    "TC-FLOW-RT-023: owner reset/transfer invalidates grants and keys even when interrupted.",
+    "TC-FLOW-RT-024: independent reviewer examines residual hardware, firmware and supply-chain assumptions."
+  ],
+  "open_decisions": [
+    "Candidate SoC, boot ROM, secure boot, rollback, IOMMU/DMA topology and debug fuses.",
+    "Actual modem module, host transport, protocol family, DMA reachability and firmware lifecycle.",
+    "Wi-Fi/Bluetooth/NFC/GNSS/camera/audio/sensor/battery/USB controller inventory and driver/API.",
+    "Final service process map, Unix identities, SELinux types, D-Bus policy and public/private API signatures.",
+    "Flatpak/portal UID/domain mapping, namespace, seccomp, cgroups and filesystem implementation.",
+    "Credential verifier, CE/DE placement, filesystem/database engines and protected key provider.",
+    "Resolver, firewall, VPN and per-app network enforcement implementation.",
+    "Clipboard protocol; camera/audio/sensor revocation and teardown semantics; event provenance.",
+    "Diagnostic retention, crash dump handling, support export roles and destination policy.",
+    "Per-domain backup, data retention, migration and secure-erasure evidence.",
+    "Threat/flow-specific owners and approval authority require formal project assignment."
+  ],
+  "references": [
+    "SPEC/03-system-architecture.md",
+    "SPEC/04-hardware-architecture.md",
+    "SPEC/05-software-architecture.md",
+    "SPEC/07-security-architecture.md",
+    "SPEC/08-data-and-identity-architecture.md",
+    "SPEC/09-application-architecture.md",
+    "SPEC/10-system-services-architecture.md",
+    "SPEC/12-display-and-input-architecture.md",
+    "SPEC/14-battery-charging-and-energy-storage-architecture.md",
+    "SPEC/15-connectivity-radio-and-rf-architecture.md",
+    "SPEC/16-audio-and-acoustic-architecture.md",
+    "SPEC/17-camera-and-imaging-architecture.md",
+    "SPEC/18-location-and-sensor-architecture.md",
+    "SPEC/20-connectivity-and-network-security-architecture.md",
+    "SPEC/21-privacy-controls-permissions-and-security-transparency.md",
+    "SPEC/24-device-setup-provisioning-and-lifecycle.md",
+    "SPEC/25-build-system-ci-cd-reproducible-builds-and-release-engineering.md",
+    "SPEC/27-observability-diagnostics-logging-and-crash-reporting.md",
+    "SPEC/28-system-reliability-fault-tolerance-and-recovery-engineering.md",
+    "SPEC/30-storage-persistence-and-data-integrity-architecture.md",
+    "SPEC/system-security-threat-model.json",
+    "interfaces/dbus/identity-profile-authorization.md",
+    "interfaces/dbus/internal-session-auth-wire-contract.md",
+    "interfaces/dbus/cross-service-recovery-contract.md"
+  ]
+}
