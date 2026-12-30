@@ -104,8 +104,11 @@ The proposed coordinator is Session Manager because it owns interactive-session 
 3. Session Manager calls `DrainInteractiveProfileOperations`. Identity & Profile Service atomically closes its local admission gate. Every profile method must register as in-flight under the same gate before asynchronous authorization/storage/transaction work begins.
 4. Identity returns DRAINED only when no admitted operation can still commit or disclose an interactive result. If the deadline expires while work remains, it returns PENDING and leaves the gate closed.
 5. Session Manager may retry Drain with the same transition ID and a later deadline. It must not call Complete while the result is PENDING or UNAVAILABLE.
-6. Only after DRAINED for the exact transition ID, session reference and generations does Session Manager call `CompleteInteractiveLock`.
-7. Authentication Service changes LOCKING to LOCKED. Only then may Session Manager acknowledge lock completion as complete.
+6. Before completing, Session Manager records the actual unique D-Bus sender from the DRAINED reply and calls `org.freedesktop.DBus.GetNameOwner("org.talken.Identity1")`. The current owner must still equal the replying sender. If Identity & Profile Service has restarted, discard the acknowledgement and drain the current service instance again; the new instance starts with its gate closed.
+7. Session Manager calls `CompleteInteractiveLock` only with the `authentication_service_instance_id` returned by `BeginInteractiveLock`. Authentication Service compares it with its own current process-incarnation ID and rejects stale completion after restart.
+8. Authentication Service changes LOCKING to LOCKED. Only then may Session Manager acknowledge lock completion as complete.
+
+A DRAINED reply is scoped to the Identity & Profile Service instance that produced it. That service must not detach transaction/disclosure workers outside its managed lifetime; a restart is a safe drain boundary only after the previous instance and every worker capable of commit/disclosure have terminated. If an authority instance changes during LOCKING, remain LOCKING, invalidate old acknowledgements, establish current service instances and repeat Begin/Drain. Never infer DRAINED or LOCKED from timeout or service disappearance alone.
 
 The lock overlay may be presented during LOCKING, but LOCKING is not reported as LOCKED. If drain cannot be proven, fail closed and keep the transition pending; never silently treat timeout as DRAINED.
 
