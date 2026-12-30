@@ -12,6 +12,8 @@ XML_PATH = INTERFACE_DIR / "org.talken.Identity1.ProfilePreferences.xml"
 DOC_PATH = INTERFACE_DIR / "README.md"
 AUTH_DOC_PATH = INTERFACE_DIR / "identity-profile-authorization.md"
 AUTH_MATRIX_PATH = INTERFACE_DIR / "profile-preference-authorization-matrix.json"
+EXCHANGE_DOC_PATH = INTERFACE_DIR / "identity-session-auth-exchange.md"
+EXCHANGE_CONTRACT_PATH = INTERFACE_DIR / "identity-session-auth-exchange.json"
 
 
 class IdentityProfileDbusContractTests(unittest.TestCase):
@@ -21,6 +23,8 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         cls.documentation = DOC_PATH.read_text(encoding="utf-8")
         cls.authorization = AUTH_DOC_PATH.read_text(encoding="utf-8")
         cls.authorization_matrix = json.loads(AUTH_MATRIX_PATH.read_text(encoding="utf-8"))
+        cls.exchange_document = EXCHANGE_DOC_PATH.read_text(encoding="utf-8")
+        cls.exchange = json.loads(EXCHANGE_CONTRACT_PATH.read_text(encoding="utf-8"))
         cls.interface = cls.root.find("./interface")
 
     def test_xml_is_well_formed_and_uses_versioned_address(self) -> None:
@@ -312,6 +316,154 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         self.assertEqual(boundary["runtime_scenarios"], "TC-AUTH-001..TC-AUTH-012")
         self.assertEqual(boundary["runtime_scenarios_status"], "planned-not-executed")
         self.assertIn("test plans, not reported executions", self.authorization.lower())
+
+
+    def test_internal_exchange_is_proposed_semantics_not_a_wire_api(self) -> None:
+        exchange = self.exchange
+        self.assertEqual(exchange["contract_status"], "PROPOSED")
+        self.assertEqual(exchange["wire_contract_status"], "OPEN")
+        self.assertFalse(exchange["evidence_boundary"]["runtime_implementation_claimed"])
+        self.assertEqual(
+            exchange["evidence_boundary"]["production_dbus_names_methods_signatures"],
+            "not-selected",
+        )
+        self.assertIn("does not select D-Bus method names", self.exchange_document)
+        self.assertIn("not implemented or validated", self.exchange_document.lower())
+
+    def test_session_manager_authentication_and_identity_authorities_are_separate(self) -> None:
+        authorities = self.exchange["authorities"]
+        self.assertIn(
+            "binding a live D-Bus connection to the active trusted system-shell session",
+            authorities["session_manager"]["owns"],
+        )
+        self.assertIn(
+            "BFU/AFU state",
+            authorities["authentication_service"]["owns"],
+        )
+        self.assertIn(
+            "final authorization enforcement for its own profile APIs",
+            authorities["identity_profile_service"]["owns"],
+        )
+        self.assertIn(
+            "credential verification",
+            authorities["session_manager"]["does_not_own"],
+        )
+        self.assertIn(
+            "D-Bus caller identity",
+            authorities["authentication_service"]["does_not_own"],
+        )
+        self.assertIn(
+            "credential verification",
+            authorities["identity_profile_service"]["does_not_own"],
+        )
+
+    def test_session_binding_uses_the_live_invocation_and_fails_closed(self) -> None:
+        binding = self.exchange["session_binding_exchange"]
+        self.assertIn(
+            "actual unique D-Bus sender name",
+            binding["request_semantics"]["connection_reference"],
+        )
+        self.assertTrue(binding["request_semantics"]["caller_claims_accepted"] is False)
+        self.assertEqual(
+            set(binding["response"]["binding_result"]),
+            {"BOUND", "NOT_BOUND", "UNAVAILABLE", "CONTRADICTORY"},
+        )
+        self.assertIn("TRUSTED_SYSTEM_SHELL", binding["allow_candidate_conditions"])
+        self.assertIn("exact live invocation connection", binding["allow_candidate_conditions"][-1])
+        self.assertIn("all other results fail closed", self.exchange_document.lower())
+
+    def test_internal_session_reference_is_not_a_bearer_or_profile_identifier(self) -> None:
+        reference = self.exchange["session_binding_exchange"]["response"]["internal_session_reference"]
+        for phrase in ("correlation", "non-transferable", "not an authorization capability"):
+            self.assertIn(phrase, reference)
+        self.assertTrue(
+            self.exchange["privacy_and_observability"]["session_reference_handling"].startswith("Do not log")
+        )
+        self.assertIn("not a bearer grant", self.exchange_document)
+
+    def test_authentication_snapshot_is_bound_to_the_same_session_generation(self) -> None:
+        auth = self.exchange["authentication_state_exchange"]
+        self.assertTrue(auth["request_semantics"]["no_credential_material"])
+        self.assertTrue(auth["request_semantics"]["no_key_material"])
+        self.assertIn("AFU", auth["allow_candidate_conditions"])
+        self.assertIn("UNLOCKED", auth["allow_candidate_conditions"])
+        self.assertIn(
+            "session_binding_generation_observed equals the generation supplied by Identity & Profile Service",
+            auth["allow_candidate_conditions"],
+        )
+        self.assertIn("binding-generation mismatch", auth["deny_conditions"])
+
+    def test_combined_authorization_requires_every_independent_prerequisite(self) -> None:
+        combined = self.exchange["combined_decision"]
+        required = set(combined["conditions_all_required"])
+        self.assertTrue(combined["no_single_source_is_sufficient"])
+        self.assertIn("D-Bus policy allows the live invocation", required)
+        self.assertIn("SELinux allows the live caller/security domain", required)
+        self.assertTrue(any("Session Manager" in value for value in required))
+        self.assertTrue(any("Authentication Service" in value for value in required))
+        self.assertTrue(any("protected owner store is READY" in value for value in required))
+        self.assertIn("the lock barrier admits the operation", required)
+
+    def test_generations_and_notifications_prevent_stale_authorization(self) -> None:
+        freshness = self.exchange["freshness_and_resynchronization"]
+        self.assertIn("for every interactive profile operation", freshness["authoritative_exchange_per_operation"])
+        self.assertIn("generation", freshness["generations"])
+        self.assertIn("invalidation hints only", freshness["events"])
+        self.assertIn("fresh authoritative snapshots", freshness["missed_events"])
+        self.assertIn("invalidates", freshness["service_restart"])
+        self.assertIn("arbitrary time-to-live", freshness["no_arbitrary_ttl"])
+
+    def test_cross_service_lock_protocol_closes_admission_before_completion(self) -> None:
+        lock = self.exchange["lock_transition_protocol"]
+        self.assertEqual(lock["status"], "REQUIRED_SEMANTICS_COORDINATOR_OPEN")
+        self.assertIn("LOCKING", lock["initiator"])
+        self.assertIn("LOCKING", lock["authentication_action"])
+        self.assertTrue(any("stops admitting" in item.lower() for item in lock["identity_profile_action"]))
+        self.assertTrue(any("No admitted operation can still commit" in item for item in lock["completion_conditions"]))
+        self.assertIn("LOCKED", lock["completion_order"])
+        self.assertGreaterEqual(len(lock["implementation_open_items"]), 4)
+
+    def test_unlock_protocol_keeps_credential_verification_with_authentication_service(self) -> None:
+        unlock = self.exchange["unlock_transition_protocol"]
+        self.assertEqual(unlock["credential_verification_authority"], "Authentication Service")
+        self.assertEqual(unlock["session_activation_authority"], "Session Manager")
+        self.assertIn(
+            "Authentication Service alone verifies the credential",
+            self.exchange_document,
+        )
+        self.assertIn("Identity & Profile Service obtains fresh binding", unlock["required_order"][-1])
+
+    def test_contradictions_and_dependency_failures_deny_at_profile_api_boundary(self) -> None:
+        cases = self.exchange["contradiction_matrix"]
+        for key in (
+            "session_active_auth_locked",
+            "session_locking_auth_unlocked",
+            "session_ending_auth_unlocked",
+            "binding_generation_mismatch",
+            "authority_service_unavailable",
+            "protected_store_not_ready",
+        ):
+            self.assertIn("DENY", cases[key])
+        self.assertIn("ServiceNotReady", cases["authority_service_unavailable"])
+        self.assertIn("StorageUnavailable", cases["protected_store_not_ready"])
+
+    def test_internal_exchange_excludes_secrets_and_owner_profile_data(self) -> None:
+        privacy = self.exchange["privacy_and_observability"]
+        forbidden = set(privacy["forbidden_cross_service_payloads"])
+        self.assertIn("raw credentials", forbidden)
+        self.assertIn("raw owner encryption keys", forbidden)
+        self.assertIn("preference values", forbidden)
+        self.assertIn("owner profile contents", forbidden)
+        self.assertIn("caller-supplied owner/profile identifiers", forbidden)
+
+    def test_internal_exchange_registers_twelve_unimplemented_runtime_scenarios(self) -> None:
+        scenarios = self.exchange["required_runtime_scenarios"]
+        self.assertEqual(len(scenarios), 12)
+        for index in range(1, 13):
+            self.assertTrue(
+                any(item.startswith(f"TC-XAUTH-{index:03d}:") for item in scenarios)
+            )
+        self.assertEqual(self.exchange["evidence_boundary"]["runtime_tests"], "not-implemented")
 
 
 if __name__ == "__main__":
