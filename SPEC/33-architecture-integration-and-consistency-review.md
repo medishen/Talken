@@ -247,3 +247,10 @@ It does not authorize hardware design freeze, production release, regulatory con
 - Issues: #162–#163, #23, #34, #143, #146 and #157–#161.
 - Canonical records: SPEC/README.md and SPEC/decisions/README.md.
 - Next: SPEC/34 — Prototype Readiness and Architecture Baseline.
+
+
+## 13. Open-decision accountability
+
+The complete initial decision register, responsible role, evidence needed and target prototype gate is maintained in [34 — Prototype Readiness](34-prototype-readiness-and-architecture-baseline.md), Section 13. The architecture review shall not close a decision merely because its issue exists. In particular, P0 software work can proceed now, while market/operator assumptions, platform qualification, key hardware, battery safety and integrated RF/telephony remain evidence-gated.
+
+At this baseline, the consistency/index work is represented by Issues [#162](https://github.com/medishen/Talken/issues/162), [#163](https://github.com/medishen/Talken/issues/163) and [#165](https://github.com/medishen/Talken/issues/165). These remain OPEN until reviewed and accepted; this document is not a completed independent external architecture audit.
