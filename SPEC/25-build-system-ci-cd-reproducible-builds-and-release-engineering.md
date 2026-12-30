@@ -675,3 +675,12 @@ No test in this plan has been performed merely by approving this specification.
 - [SLSA — Build Provenance](https://slsa.dev/spec/v1.1/build-provenance)
 - [RAUC — Using and Signing Bundles](https://rauc.readthedocs.io/en/latest/using.html)
 - [RAUC — Basics](https://rauc.readthedocs.io/en/latest/basic.html)
+
+
+## 24. Test execution and release evidence integration (Stage 26)
+
+Stage 25 defines how CI builds, stores, signs and promotes artifacts. Stage 26 defines the test portfolio and evidence required by those workflows.
+
+Build outputs SHOULD be tested through the appropriate stages: unit/component and metadata checks, Yocto package/image tests, kernel tests, QEMU integration, subsystem HIL and production qualification. Each result must identify the source commit, locked build manifest, artifact digest, target/board and execution environment. Missing or blocked hardware tests remain visible and cannot be reported as passed.
+
+Release promotion requires the test matrix and accepted exceptions for the exact release candidate. Emulator and host-test passes do not replace physical radio, power, thermal, acoustics, battery safety, recovery or regulatory qualification. See [26 — Testing Strategy, Quality Assurance and Verification Engineering](26-testing-strategy-quality-assurance-and-verification-engineering.md), ADR-0023 (PROPOSED), and TST-001..TST-040.
