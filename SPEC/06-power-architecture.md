@@ -364,3 +364,10 @@ Logging, metrics, tracing and profiling are workloads subject to the same power 
 The Power Manager may provide power-state context and coordinate when noncritical diagnostic work is paused, batched or deferred. It does not own log content or diagnostic authorization. Thermal and electrical protection always take precedence. Critical safety/security events must not be silently suppressed, but their recording path must remain bounded.
 
 Diagnostic mode MUST have an explicit purpose, authorization, duration and resource budget and must end automatically on expiry/reboot or invalid authorization. Power overhead must be measured on target hardware. See [27 — Observability, Diagnostics, Logging and Crash Reporting](27-observability-diagnostics-logging-and-crash-reporting.md); OBS-015..OBS-027, OBS-036 and OBS-038.
+
+
+## Reliability, resource budgets and safety integration
+
+Power policy must coordinate with [28 — System Reliability](28-system-reliability-fault-tolerance-and-recovery-engineering.md) for brownout, shutdown and recovery behavior, and [29 — Performance and Resource Budgets](29-performance-responsiveness-and-resource-budget-architecture.md) for workload-based CPU, memory, storage, wakeup, energy and thermal budgets. Safety authority and independent protection are governed by [32 — Product Safety and Regulatory Readiness](32-product-safety-regulatory-and-compliance-readiness.md); platform runtime-PM and suspend claims require evidence under [31 — Hardware/Software Platform Integration Readiness](31-hardware-software-platform-integration-readiness.md).
+
+No numerical energy or battery-life target is introduced by these links. Targets require representative workload and hardware evidence.
