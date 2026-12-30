@@ -461,3 +461,12 @@ This architecture is ready to enter component trade studies when:
 - libinput device support: https://wayland.freedesktop.org/libinput/doc/latest/what-is-libinput.html
 
 External references explain upstream interfaces; they do not prove that a future TALKEN hardware platform has complete drivers or suitable performance.
+
+
+## 18. Accessibility and alternative input integration (Stage 22)
+
+The input architecture MUST support semantic alternatives to precision touch and complex gestures. Essential navigation and confirmation actions SHOULD be reachable through keyboard and switch-style navigation where supported. Focus state MUST remain visible and logically ordered. Text scaling and reduced-motion behavior must not make controls unreachable.
+
+Haptic feedback is optional, configurable and never the sole carrier of critical information. External switches, keyboards, pointing devices and Braille peripherals remain subject to driver, transport and target-platform validation; this document does not select a device or physical control layout.
+
+See [22 — Accessibility, Assistive Technology and Inclusive Interaction](22-accessibility-assistive-technology-and-inclusive-interaction.md) for normative accessibility requirements and workflow validation.
