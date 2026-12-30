@@ -360,3 +360,97 @@ The following register is the initial accountable backlog at the 2026-12-30 docu
 - **Do not start P2** until G1 platform/market assumptions and safety design review are approved.
 
 The accountable role must be assigned in GitHub before a work item is treated as actively owned. If the role is not staffed, record that as an explicit project risk rather than assigning a fictitious owner.
+
+
+## 14. Decision accountability, authority and disposition protocol
+
+- Status: **PROPOSED — requires project-owner approval**
+- Scope: OPN-001..OPN-018 and G0 accountability
+- Current baseline: role-level responsibility is documented; individual staffing and decision authority are not yet ratified.
+
+This section turns the open-decision register into an executable ownership and decision process. It does not appoint people, accept product risks, approve ADRs, or change G0 status.
+
+### 14.1 Role, assignee, reviewer and approver are different
+
+TALKEN shall distinguish four responsibilities:
+
+1. **Accountable role:** the engineering or product discipline responsible for producing a decision and its evidence. This is what the current OPN register identifies.
+2. **Named assignee:** the actual maintainer accountable for moving the canonical GitHub issue, coordinating contributors and publishing the result. A role label alone is not an assignee.
+3. **Technical reviewer:** a competent reviewer who checks the evidence, assumptions, alternatives, cross-domain effects and verification limits.
+4. **Decision approver:** the person or explicitly delegated authority permitted to accept the product trade-off or approve the relevant ADR/gate.
+
+One individual may cover more than one role only when capacity and conflict-of-interest implications are explicit. Safety, regulatory and security-critical decisions MUST receive review appropriate to their risk; a person merely implementing a subsystem must not be treated as independent qualification evidence.
+
+### 14.2 Proposed decision-authority model
+
+The following separation is proposed and remains non-binding until accepted by the project owner.
+
+| Decision class | Proposal/evidence lead | Required review | Approval authority proposed |
+|---|---|---|---|
+| Product direction, v1 scope, market, user priorities | Product/market owner | Architecture and relevant domain owners | TALKEN Product Owner |
+| Cross-domain architecture, service/API boundaries, requirement ownership | Architecture maintainer | Affected domain owners and QA | TALKEN Architecture Decision Authority |
+| SoC, BSP, kernel, firmware and platform experiment | Platform integration owner | Security, power, display, connectivity and build owners as applicable | Product Owner after architecture and evidence review |
+| Modem, RF, operator and emergency-call capability | Connectivity/RF owner | Platform, safety/compliance and qualified operator/lab parties | Product Owner for product scope; external/market approval where legally required |
+| Battery, charging, thermal, electrical and mechanical safety | Power/battery/mechanical owner | Qualified safety reviewer, supplier evidence and approved lab as applicable | Product Owner may accept product scope only; cannot waive law or replace required conformity assessment |
+| Trusted boot, key custody, BFU/AFU and security boundaries | Security/platform owner | Independent security review and platform evidence | Security decision authority designated by project; product approval for residual product risk |
+| Verification plan, test evidence, release gate | QA/verification owner | Relevant subsystem owner and independent review for critical claims | Named gate authority under the approved prototype charter |
+| Regulatory applicability, conformity and post-market obligations | Product compliance owner | Qualified legal/regulatory specialist and notified/approved lab where applicable | Manufacturer/economic-operator authority as determined for the target market |
+
+The roles TALKEN Product Owner, TALKEN Architecture Decision Authority, security decision authority and named gate authority have not yet been assigned to named people. Their existence in this proposal is not evidence that these authorities are staffed.
+
+### 14.3 OPN dependency, impact and closure map
+
+| OPN | Accountable role from Section 13 | Critical prerequisite / dependency | Impact while unresolved | Closure trigger and required evidence |
+|---|---|---|---|---|
+| OPN-001 | Product/market owner | Explicit v1 product scope, intended launch markets, manufacturer/economic-operator role | Radio/operator, legal, emergency-calling and product-qualification assumptions cannot be finalized | Product Owner records market/SKU/manufacturer assumptions; compliance review provides dated applicability and operator capability evidence |
+| OPN-002 | Platform integration owner | OPN-001 experiment/market assumptions; supportable candidate board and vendor BSP evidence | P1 cannot select a defensible development platform | Completed E0–E6 platform matrix, kernel/BSP maintenance record, driver/firmware/licensing evidence and approved experiment ADR |
+| OPN-003 | Connectivity/RF owner | OPN-001 market/operator requirements and OPN-002 platform/modem interfaces | Commercial cellular/voice capability, antenna design and RF validation remain unproven | Modem control/voice path evidence, band/operator matrix, RF/antenna plan and approved lab/operator test procedures |
+| OPN-004 | Security/platform owner | OPN-002 SoC boot-chain capabilities; provisioning and manufacturing model | Production trust, hardware-backed key storage and device lifecycle claims remain open | Boot-chain and rollback evidence, key hierarchy, provisioning/RMA/revocation analysis and security review |
+| OPN-005 | Display/input owner | OPN-002 SoC GPU/display/input support and candidate panel/controller | Physical UI responsiveness, touch and accessibility cannot be qualified | Maintained driver/firmware evidence and integrated compositor/input/power/accessibility test results on the named board |
+| OPN-006 | Power/battery/mechanical owner | Candidate board power tree, battery/charger/PMIC supplier data, enclosure and thermal constraints | Safe charging, battery life, thermal limits and physical serviceability remain unproven | Protection and charging analyses, approved cell/pack evidence, power-path/thermal tests, mechanical/service review and applicable market evidence |
+| OPN-007 | Storage/platform owner | OPN-002 storage controller/media; OPN-004 key custody and encryption interfaces | Durability, encryption, recovery and update persistence cannot be claimed | Candidate-media/controller characterization, flush/power-cut/endurance/repair tests, mount/encryption and recovery evidence |
+| OPN-008 | System-services/data owners | OPN-007 persistence semantics and authoritative service/data ownership contracts | Contacts, messages, call history and other persistent records may not meet durability/migration expectations | Per-domain store/schema/transaction contracts, crash-interruption/idempotency/migration tests and owner-reviewed recovery behavior |
+| OPN-009 | Audio/telephony owner | OPN-002 SoC/codec/BSP; OPN-003 modem call-audio path | Voice calling cannot be demonstrated as an end-to-end usable phone workflow | Host/modem audio transport evidence, ASoC/codec integration, acoustics, privacy, power and call workflow tests |
+| OPN-010 | Camera owner | OPN-002 ISP/driver support and selected camera sensor/optics | Camera feature scope and image quality/power claims remain unverified | Exact sensor/ISP/driver/firmware support and capture pipeline tests, with privacy, thermal and power evidence |
+| OPN-011 | Sensor/location owner | OPN-002 supported IIO/GNSS paths, selected sensors and antenna placement | Location, sensor availability, accuracy and suspend/power behavior remain unverified | Provider and hardware inventory, provenance/calibration evidence, permissions and suspend/energy tests |
+| OPN-012 | Performance/power owner | Representative product workloads, OPN-002 hardware and OPN-006 thermal/power envelope | Numeric RAM, latency, responsiveness, battery and thermal budgets cannot be approved | Reproducible workload suite, measured distributions/uncertainty, thermal and power data, and explicit Product Owner approval of thresholds |
+| OPN-013 | Reliability/platform owner | P0 service supervision first; hardware watchdog/reset semantics require OPN-002 | Software recovery policy can be prototyped, but hardware reset guarantees remain unknown | Service/boot-loop/fault-injection evidence in P0, then target watchdog driver/reset/RAUC health evidence on P1 hardware |
+| OPN-014 | Reliability/QA owner | P0 test harness, OPN-008 persistence, OPN-013 supervision and security/lifecycle contracts | End-to-end recovery and data integrity claims remain unverified | Versioned test cases covering service/provider/storage/update/BFU-AFU/power failure, executed results and retained evidence for each target level |
+| OPN-015 | UX/accessibility owner | UI shell, locale/font/IME direction, permission/service APIs and target input hardware | Core workflows may be inaccessible or incomplete on the integrated device | Semantic UI and assistive-technology tests, RTL/localization/IME, alternative input, permission UX and representative workflow evidence |
+| OPN-016 | Security/product compliance owner | OPN-001 market/manufacturer role, supplier commitments, security support policy | Support-period, vulnerability-reporting, repair and post-market claims cannot be set | Market/date-specific legal review, incident/disclosure process, supplier/support commitments and approved repair information |
+| OPN-017 | Build/release owner | Host build environment and pinned upstream/layer inputs; production signing remains isolated | P0 cannot produce a reproducible, traceable software image or trustworthy release artifacts | Pinned manifest/layers/source mirrors, repeatable build evidence, SBOM/provenance, license records and protected signing/promotion design |
+| OPN-018 | Architecture/QA owner | SPEC/33 audit; active validator; P0 test portfolio for meaningful test traceability | Structural checks are active, but full requirement-to-test verification coverage is not established | Validator and issue URL checks remain green; each applicable requirement gains a real test/analysis mapping or reviewed deferred/not-applicable disposition with evidence |
+
+### 14.4 Assignment protocol
+
+For every canonical issue linked from OPN-001..OPN-018:
+
+- Assign one named accountable maintainer before treating the work as actively staffed. Contributors may be added without diluting the single accountable owner.
+- Record the actual assignee in GitHub; keep the OPN role in this specification as the responsibility boundary.
+- If no qualified maintainer is available, mark the item **UNSTAFFED** in its issue and identify the impact, blocking gate, required competence and escalation/acceptance authority. Do not silently leave a role label as if it were a person.
+- Set a review trigger based on a dependency or milestone (for example, before G1 platform selection), not an invented calendar deadline.
+- Record the decision, rejected alternatives, evidence and residual risk in the canonical ADR/specification. Close the issue only when its acceptance criteria and evidence are met.
+- Changes to an accepted ADR require the repository's normal superseding-ADR/change-control process; assignment or issue closure does not itself approve a technical decision.
+
+### 14.5 G0 accountability disposition
+
+| Gate finding | Current state | Required action |
+|---|---|---|
+| G0-001 — duplicate requirement ownership | RESOLVED | Keep one canonical definition per requirement ID |
+| G0-002 — local documentation links | PASS in the audited set; automated on relevant changes | Maintain the structural CI check |
+| G0-003 — ADR file/index/status consistency | PASS in the audited set; automated | Keep ADR status/index changes in the same reviewed change |
+| G0-004 — prototype charter approval | BLOCKED | Product Owner must explicitly approve or revise ADR-0031 / #164 |
+| G0-005 — actual human ownership | BLOCKED | Name the Product Owner/decision authorities and assign named maintainers to canonical issues, or record accepted UNSTAFFED risks |
+| G0-006 — validator and traceability | PARTIAL | Structural/Issue URL validation is active; current test registry is 0/768 mapped and must be populated with real evidence as tests are built |
+| G0-007 — P0 execution evidence | NOT STARTED | Begin #166 only after G0 entry authority and milestone boundary are approved |
+
+**G0 remains NOT PASSED.** This section provides a proposed accountability mechanism, not the missing human assignments or product-owner approval. No individual is assigned by this document.
+
+### 14.6 Immediate execution order
+
+1. The project owner names the Product Owner and the architecture/ADR decision authority.
+2. The Product Owner approves or revises ADR-0031 and #164; record the exact scope and any deviations.
+3. Maintainers are assigned to OPN-001, OPN-002, OPN-017, OPN-018 and the P0-critical test/build/service work before P0 is declared staffed.
+4. Hardware/market-dependent OPN items remain evidence-gated for G1–G4; do not force premature component choices.
+5. Update the OPN register and issue assignees together, then re-evaluate G0 using the G0 table above.
+
