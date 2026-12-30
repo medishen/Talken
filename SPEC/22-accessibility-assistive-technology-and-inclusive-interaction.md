@@ -254,3 +254,8 @@ No validation is claimed by this document.
 - [06 — Power Architecture](06-power-architecture.md)
 - [07 — Security Architecture](07-security-architecture.md)
 - [ADR-0019 — Accessibility and Inclusive Interaction](decisions/ADR-0019-accessibility-and-inclusive-interaction.md)
+
+
+## Localization and accessibility integration (Stage 23)
+
+Accessible names, roles, announcements, focus order and error messages MUST follow the active UI language and preserve correct bidirectional rendering. Locale changes MUST NOT break semantic relationships or focus. Screen-reader language/voice selection SHOULD follow the relevant content language where the provider supports it, without assuming one voice is available for every locale. See Stage 23 for normative requirements.
