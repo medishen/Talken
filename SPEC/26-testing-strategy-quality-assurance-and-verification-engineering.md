@@ -115,6 +115,15 @@ The traceability system must track applicability by:
 
 An optional feature that is not selected for a product build may be marked not applicable for that build, but its architecture decision and exclusion must remain documented.
 
+### 5.4 Unmapped requirement inventory and review workflow
+
+The current canonical inventory contains 768 requirement definitions. The canonical `tests/traceability.csv` maps 16 unique requirement IDs; the remaining 752 are recorded in the [Requirement Traceability Gap Analysis](requirement-traceability-gap-analysis.md) and [machine-readable gap register](../tests/traceability-gap-register.csv).
+
+The gap register preserves each unmapped requirement's exact source line, source section and candidate verification route. Its method, level, phase and owner-role fields are **heuristic review suggestions**, not approved test plans or actual assignments. The register intentionally contains no test-case IDs, execution states, pass results or evidence references. `tests/test_traceability_gap_register.py` checks that it remains exactly the canonical requirement set minus IDs in `tests/traceability.csv`.
+
+For every row, the domain owner and Verification/QA must confirm applicability, testability, acceptance criteria, target level, dependencies and evidence requirements. A real test or approved analysis/inspection record is added to the canonical traceability CSV only after that record exists. Pre-G0 work is limited to document analysis, inspection and review; the register does not authorize product build, QEMU execution, P0 implementation or hardware testing.
+
+
 ## 6. Test case and execution record
 
 ### 6.1 Minimum test case definition
