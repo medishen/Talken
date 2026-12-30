@@ -461,3 +461,12 @@ The companion [Security Control Allocation and Verification Matrix](security-con
 The matrix does not duplicate or replace SEC/TRUST/KEY/domain requirements. It does not promote a documented control to an implemented or verified state. All 24 controls remain `NOT_IMPLEMENTED` and `NOT_RUN`; approval remains `AWAITING_FORMAL_REVIEW`. Its static consistency test is `tests/test_security_control_allocation.py`, mapped as `TC-CTRL-001` to SEC-022/TST-035/TST-040. Planned runtime tests remain sourced from the threat model and flow map; they are not executed by this stage.
 
 GATE-SEC-01 allocation is documented but formal approval remains blocked by G0. GATE-SEC-02..05 have not started. G0 remains BLOCKED, ADR-0031 remains PROPOSED and P0 remains NOT STARTED.
+
+
+## 28. Security implementation roadmap and gate-controlled execution
+
+The companion [Security Implementation Roadmap](security-implementation-roadmap.md) decomposes the 24 allocated security controls into 17 work packages with canonical issue links, dependency order, entry gates, activities, Definition of Done and evidence requirements. It distinguishes G0 preparation, P0 host/QEMU, P1 candidate-board, P2 integrated-handset and P3 production-intent work.
+
+The roadmap is planning only. G0 remains BLOCKED pending #164/#165; ADR-0031 remains PROPOSED and P0 remains NOT STARTED. Before G0, only documentation, architecture review, dependency preparation and static consistency work are permitted. Product builds, runnable product images and P0 qualification must not start. Work-package owners remain role-level and UNASSIGNED until actual maintainers and authorities are recorded.
+
+Its static consistency test is `tests/test_security_implementation_roadmap.py`, mapped as `TC-ROADMAP-001` to SEC-022, PROT-028, PROT-032 and PROT-033. This verifies the planning graph and traceability; it does not implement or verify security controls.
