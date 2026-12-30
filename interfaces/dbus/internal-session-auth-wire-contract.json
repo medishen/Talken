@@ -127,7 +127,7 @@
           "semantics": [
             "Read-only and idempotent for the same live sender and current bus instance.",
             "Session Manager queries org.freedesktop.DBus.GetId and GetConnectionCredentials directly.",
-            "Required Linux production credentials: UnixUserID, LinuxSecurityLabel and race-resistant process-lifetime proof. Prefer ProcessFD; PID alone is insufficient.",
+            "Required Linux production credentials: UnixUserID, LinuxSecurityLabel and race-resistant process-lifetime proof. Prefer ProcessFD; ProcessID alone is insufficient.",
             "Session Manager maps the verified connection to exactly one active trusted system-shell session.",
             "Caller-supplied UID, PID, owner/profile/session IDs, security label or authenticated Boolean are not accepted.",
             "No owner ID, raw credentials, profile data or key material is returned.",
