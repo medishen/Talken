@@ -1003,7 +1003,7 @@
         "SPEC/07 §11",
         "SEC-018",
         "SPEC/19 §11",
-        "TRUST-016..TRUST-020"
+        "TRUST-015..TRUST-018"
       ],
       "validation": [
         "production interface inventory and lockdown inspection",
