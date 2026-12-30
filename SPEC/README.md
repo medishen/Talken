@@ -114,3 +114,13 @@ Identifiers should remain stable when wording changes. Retired requirements shou
 ## Change control
 
 Changes that affect product direction, system boundaries, major technology choices, safety, security, or compatibility SHOULD be recorded as an ADR in [decisions/](decisions/README.md).
+
+
+## Automated specification validation
+
+Run the standard-library validator and its unit tests from the repository root:
+
+    python3 tools/validate_spec.py
+    python3 -m unittest discover -s tests -v
+
+The validator checks numbered specification and ADR indexes, local relative Markdown paths, registered requirement namespaces, duplicate requirement definitions, and ADR status agreement. It is a structural check only; it does not prove semantic correctness, test execution, hardware behavior, or regulatory compliance. Remaining automation scope is tracked in [Issue #163](https://github.com/medishen/Talken/issues/163).
