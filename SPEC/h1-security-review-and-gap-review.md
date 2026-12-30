@@ -5,6 +5,7 @@
 - Input queue: [requirement review priority queue](../tests/requirement-review-priority-queue.csv)
 - Row-level crosswalk: [H1 security review crosswalk](../tests/h1-security-review-crosswalk.csv)
 - Machine-readable summary: [h1-security-review-crosswalk.json](h1-security-review-crosswalk.json)
+- Review tracker: [#170 — H1 security requirement/control mapping review](https://github.com/medishen/Talken/issues/170)
 - Normative security requirements: [SPEC/07](07-security-architecture.md) and applicable domain specifications
 
 ## 1. Scope and result
