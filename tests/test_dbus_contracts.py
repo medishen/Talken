@@ -487,5 +487,17 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         self.assertTrue(any("credential dictionary keys" in item.lower() for item in self.exchange["explicitly_open"]))
 
 
+    def test_internal_exchange_calls_are_authenticated_as_trusted_services(self) -> None:
+        exchange = self.exchange["service_to_service_authentication"]
+        self.assertEqual(exchange["allowed_requester"], "Identity & Profile Service only, for the narrowly scoped profile authorization decision.")
+        self.assertTrue(any("actual D-Bus sender" in item for item in exchange["channel_controls"]))
+        self.assertTrue(any("D-Bus policy and SELinux" in item for item in exchange["channel_controls"]))
+        self.assertTrue(any("application or UI" in item for item in exchange["channel_controls"]))
+        self.assertIn("current Session Manager instance", exchange["session_reference_validation"])
+        self.assertIn("never authorization", exchange["session_reference_validation"])
+        self.assertIn("not broadcast", exchange["response_routing"])
+        self.assertIn("fail-closed denial", exchange["failure"])
+
+
 if __name__ == "__main__":
     unittest.main()
