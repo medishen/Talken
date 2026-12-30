@@ -844,7 +844,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
             self.assertTrue(profile["ready_conditions"], msg=service)
             self.assertTrue(profile["admission"], msg=service)
         self.assertIn("fresh AFU/interactive-state authority", profiles["identity-profile"]["mandatory_dependencies"][2])
-        self.assertIn("conservatively", " ".join(profiles["authentication"]["ready_conditions"]).lower())
+        self.assertIn("conservative locked/unavailable state", " ".join(profiles["authentication"]["ready_conditions"]).lower())
 
     def test_lifecycle_deadlines_and_shutdown_preserve_lock_barrier(self) -> None:
         model = json.loads(
