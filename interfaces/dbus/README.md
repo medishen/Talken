@@ -53,6 +53,10 @@ A successful system-bus connection alone is not authorization. Identity & Profil
 
 The exact Unix service account names, SELinux type names and D-Bus policy file are implementation outputs of the pinned platform/build work. They must be explicit, least-privilege and tested together; this interface document does not invent those platform-specific identifiers.
 
+## Caller binding and interactive lock barrier
+
+The owner/profile session authorization and lock-race semantics are defined in [identity-profile-authorization.md](identity-profile-authorization.md). That companion contract is normative for implementation review: it distinguishes BFU/AFU from interactive lock state, binds the actual D-Bus sender through Session Manager and Authentication Service, and requires a lock barrier so no interactive profile operation commits or discloses data after lock completion. Its 12 AUTH scenarios are planned runtime tests, not executed results.
+
 ## Owner-data and BFU/AFU boundary
 
 Profile preferences are owner-private data and follow the owner-data protection policy. They are unavailable in BFU after boot/reboot until successful local owner authentication, and the interactive Settings methods also require an unlocked owner session. A screen lock prevents interactive Settings access even where AFU background services retain separately approved access to other owner data.
