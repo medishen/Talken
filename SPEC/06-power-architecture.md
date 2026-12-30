@@ -346,3 +346,12 @@ Network security policy and requirements are defined in [20 — Connectivity and
 ## Accessibility workload policy
 
 Accessibility workloads MUST be included in power, thermal and responsiveness validation. Power policy may coordinate speech/provider resource use, but MUST NOT silently disable an explicitly enabled critical assistive function. Suspend/resume must restore configured accessibility state. Any resource-related degradation must be surfaced accessibly where possible. See [22 — Accessibility, Assistive Technology and Inclusive Interaction](22-accessibility-assistive-technology-and-inclusive-interaction.md).
+
+
+## 20. Verification and energy-regression integration (Stage 26)
+
+Power and energy claims must follow the common test/evidence rules in [26 — Testing Strategy, Quality Assurance and Verification Engineering](26-testing-strategy-quality-assurance-and-verification-engineering.md).
+
+Each power benchmark must record the exact hardware/software revision, workload, system/radio/display state, battery condition, temperature, RF/network environment, instrument identity/calibration and sampling method. Average energy and peak/transient current must be treated as different metrics. Power traces SHOULD be correlated with wake reasons, CPU/device residency, radio activity, service state and suspend/resume transitions.
+
+Host or QEMU measurements cannot establish physical handset battery life, transient current, real suspend-to-RAM residency or thermal behavior. Hardware-dependent power gates remain blocked until a suitable board and measurement fixture exist. Numeric targets and regression tolerances must come from accepted requirements and measured baselines, not arbitrary values. See Issues #26 and #132 and ADR-0023 (PROPOSED).
