@@ -109,6 +109,17 @@ Requirements use stable identifiers:
 - `ARCH-xxx`: cross-spec ownership, invariants, ADR authority, requirement/test traceability, dependency and architecture-review requirements (ARCH-001..ARCH-035).
 - `PROT-xxx`: P0–P3 prototype levels, G0–G5 entry/exit gates, evidence package, blockers and prototype change-control requirements (PROT-001..PROT-035).
 
+- `TRUST-xxx`: trusted hardware, hardware roots of trust, boot-chain trust and platform assurance requirements (TRUST-001..TRUST-018).
+- `KEY-xxx`: key hierarchy, key custody, provisioning, rotation, revocation and secure key-service requirements (KEY-001..KEY-012).
+- `NET-xxx`: host firewall, network policy and connectivity security requirements (NET-001..NET-008).
+- `APPNET-xxx`: per-application network authorization and sandbox network-access requirements (APPNET-001..APPNET-006).
+- `DNS-xxx`: resolver selection, DNS privacy, encrypted transport and downgrade behavior requirements (DNS-001..DNS-007).
+- `VPN-xxx`: VPN lifecycle, routing, kill-switch and failure behavior requirements (VPN-001..VPN-006).
+- `WIFI-xxx`: Wi-Fi trust, auto-join, hotspot and client-isolation requirements (WIFI-001..WIFI-005).
+- `PRIVNET-xxx`: network metadata minimization and connectivity privacy requirements (PRIVNET-001..PRIVNET-005).
+- `A11Y-xxx`: accessibility, assistive technology, alternative input and inclusive workflow requirements (A11Y-001..A11Y-024).
+- `L10N-xxx`: internationalization, localization, Unicode, bidirectional text, formatting and input-method requirements (L10N-001..L10N-030).
+
 Identifiers should remain stable when wording changes. Retired requirements should be marked as such rather than having their identifiers reused.
 
 ## Change control
