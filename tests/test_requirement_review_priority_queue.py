@@ -43,6 +43,19 @@ class RequirementReviewPriorityQueueTests(unittest.TestCase):
         self.assertEqual(result["risk_flags"], "NONE_DETECTED")
         self.assertEqual(result["risk_review_tier"], "H3_STANDARD_REVIEW")
 
+    def test_power_and_connectivity_are_not_safety_by_themselves(self) -> None:
+        base = {
+            "requirement_id": "DEMO-003",
+            "domain": "Hardware/platform/security integration",
+            "earliest_candidate_phase": "P1_CANDIDATE_BOARD_OR_LATER",
+        }
+        power = builder.classify({**base, "requirement_definition": "Device power consumption MUST be measured.", "source_section": "Power"})
+        radio = builder.classify({**base, "requirement_definition": "Radio capability MUST be documented.", "source_section": "Connectivity"})
+        self.assertEqual(power["risk_flags"], "POWER_PERFORMANCE")
+        self.assertEqual(power["risk_review_tier"], "H2_ELEVATED_REVIEW")
+        self.assertEqual(radio["risk_flags"], "CONNECTIVITY")
+        self.assertEqual(radio["risk_review_tier"], "H2_ELEVATED_REVIEW")
+
     def test_requirement_text_controls_security_signal(self) -> None:
         row = {
             "requirement_id": "DEMO-002",
