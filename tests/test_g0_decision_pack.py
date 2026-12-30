@@ -110,7 +110,7 @@ class G0DecisionPackTests(unittest.TestCase):
         for phrase in (
             "structural and static evidence only",
             "does not prove a product build",
-            "does not authorize P0",
+            "does not authorize a product build, runnable image, p0 implementation or p0 qualification",
         ):
             self.assertIn(phrase, self.doc.lower())
 
