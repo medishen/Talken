@@ -345,7 +345,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
             authorities["identity_profile_service"]["owns"],
         )
         self.assertTrue(any("credential verification" in item for item in authorities["session_manager"]["does_not_own"]))
-        self.assertTrue(any("D-Bus caller identity" in item for item in authorities["authentication_service"]["does_not_own"]))
+        self.assertTrue(any("D-Bus connection identity" in item for item in authorities["authentication_service"]["does_not_own"]))
         self.assertTrue(any("credential verification" in item for item in authorities["identity_profile_service"]["does_not_own"]))
 
     def test_session_binding_uses_the_live_invocation_and_fails_closed(self) -> None:
@@ -365,7 +365,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
 
     def test_internal_session_reference_is_not_a_bearer_or_profile_identifier(self) -> None:
         reference = self.exchange["session_binding_exchange"]["response"]["internal_session_reference"]
-        for phrase in ("correlation", "non-transferable", "not an authorization capability"):
+        for phrase in ("correlation", "non-transferable", "non-authorizing"):
             self.assertIn(phrase, reference)
         self.assertTrue(
             self.exchange["privacy_and_observability"]["session_reference_handling"].startswith("Do not log")
@@ -379,7 +379,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         self.assertTrue(any("first_unlock_state is AFU" in item for item in auth["allow_candidate_conditions"]))
         self.assertTrue(any("interactive_authorization_state is UNLOCKED" in item for item in auth["allow_candidate_conditions"]))
         self.assertIn(
-            "session_binding_generation_observed equals the generation supplied by Identity & Profile Service",
+            "session_binding_generation_observed equals the current binding generation",
             auth["allow_candidate_conditions"],
         )
         self.assertIn("binding-generation mismatch", auth["deny_conditions"])
@@ -400,7 +400,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         self.assertIn("Every interactive profile method", freshness["authoritative_exchange_per_operation"])
         self.assertIn("generation", freshness["generations"])
         self.assertIn("invalidation hints only", freshness["events"])
-        self.assertIn("fresh authoritative snapshots", freshness["missed_events"])
+        self.assertIn("fresh authoritative snapshot", freshness["missed_events"])
         self.assertIn("invalidates", freshness["service_restart"])
         self.assertIn("arbitrary time-to-live", freshness["no_arbitrary_ttl"])
 
@@ -477,7 +477,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         binding = self.exchange["session_binding_exchange"]
         self.assertIn("originating bus daemon", binding["response"]["bus_instance_id"])
         self.assertIn(
-            "changes on service restart",
+            "Changes on service restart",
             binding["response"]["session_manager_instance_generation"],
         )
         self.assertIn(
