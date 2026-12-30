@@ -695,3 +695,15 @@ Radio hardware, modem selection, RF and operator capability remain governed by t
 - Wi-Fi and cellular handover MUST preserve the active VPN, DNS and firewall policy or follow an explicit fail-closed state.
 - Airplane mode and radio-off policy remain owned by the connectivity/radio architecture; firewall rules MUST not be used as a substitute for actually disabling radios.
 - Hotspot and tethering forwarding MUST be separately authorized and MUST NOT be enabled by default.
+
+
+## Stage 32 — Regulatory timeline correction (reviewed 2026-12-30)
+
+The earlier regulatory timeline in this document must be read with the following update from [SPEC/32 — Product Safety, Regulatory and Compliance Readiness](32-product-safety-regulatory-and-compliance-readiness.md):
+
+- RED Delegated Regulation (EU) 2022/30 applied from 1 August 2025, but Commission Delegated Regulation (EU) 2026/339 repeals it with effect from **11 December 2027**.
+- CRA (EU) 2024/2847 Article 14 vulnerability-reporting obligations apply from **11 September 2026**; the main CRA application date is **11 December 2027**. The EU legal transition is date-dependent; do not describe the RED cybersecurity delegated act as permanently in force or as already repealed in 2026.
+- RED 2014/53/EU remains the core radio-equipment framework. Common-charger provisions for covered wired-charge handheld mobile phones have applied since **28 December 2024**.
+- Final applicability, exemptions, harmonised standards and conformity route must be verified for the exact TALKEN market, SKU and placing-on-market date.
+
+This correction is regulatory context only. It does not assert TALKEN conformity, select radio hardware or establish a target launch market. See SAFE-001..SAFE-003, SAFE-022..SAFE-028 and ADR-0029 (PROPOSED).
