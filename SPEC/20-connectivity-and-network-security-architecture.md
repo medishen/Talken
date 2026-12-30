@@ -288,3 +288,12 @@ This architecture is ready for implementation selection when:
 - [Flatpak sandbox permissions](https://docs.flatpak.org/en/latest/sandbox-permissions.html)
 
 These references describe upstream capabilities. They do not prove that the selected Yocto release, kernel, resolver, VPN provider or future hardware supports every feature or meets TALKEN's security requirements.
+
+
+## 18. Privacy Dashboard and network-access transparency
+
+Connectivity Service remains authoritative for app network grants and network policy; the firewall/resolver/VPN components enforce their respective mechanisms. The Privacy Dashboard may summarize an app's network authorization and relevant active connectivity/VPN state, but it MUST NOT imply destination-level visibility or per-app enforcement unless the selected implementation can reliably attribute and enforce it.
+
+Network access history MUST avoid payloads, full URLs, credentials and unnecessary stable identifiers. Packet capture remains a separate explicit diagnostic action under Stage 20 policy, not a background privacy-history feature.
+
+See [21 — Privacy Controls, Permissions and Security Transparency](21-privacy-controls-permissions-and-security-transparency.md). Network state presentation must preserve the limitations already documented for Flatpak's coarse network grant.
