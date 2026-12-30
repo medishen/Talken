@@ -807,5 +807,70 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         self.assertIn("Per-service CPU, memory, startup and idle-wakeup budgets remain OPEN", design)
 
 
+    def test_service_lifecycle_contract_keeps_proposal_and_evidence_boundary(self) -> None:
+        model = json.loads(
+            (INTERFACE_DIR / "service-lifecycle-readiness-contract.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(model["decision_status"], "PROPOSED")
+        self.assertFalse(model["evidence_boundary"]["implementation_present"])
+        self.assertFalse(model["evidence_boundary"]["systemd_units_present"])
+        self.assertEqual(model["evidence_boundary"]["g0"], "BLOCKED")
+        self.assertEqual(model["evidence_boundary"]["adr_0031"], "PROPOSED")
+        self.assertEqual(model["evidence_boundary"]["p0"], "NOT_STARTED")
+        self.assertEqual(set(model["scope"]), {"identity-profile", "session-manager", "authentication", "trusted-shell"})
+
+    def test_lifecycle_states_and_transitions_are_explicit_and_valid(self) -> None:
+        model = json.loads(
+            (INTERFACE_DIR / "service-lifecycle-readiness-contract.json").read_text(encoding="utf-8")
+        )
+        states = set(model["states"])
+        self.assertEqual(states, set(model["state_semantics"]))
+        for source, target in model["allowed_transitions"]:
+            self.assertIn(source, states)
+            self.assertIn(target, states)
+        self.assertIn(["READY", "QUIESCING"], model["allowed_transitions"])
+        self.assertIn(["QUIESCING", "STOPPING"], model["allowed_transitions"])
+        self.assertIn(["STOPPING", "STOPPED"], model["allowed_transitions"])
+        self.assertIn("not proof", " ".join(model["normative_principles"]).lower())
+
+    def test_each_critical_service_has_mandatory_readiness_and_fail_closed_admission(self) -> None:
+        model = json.loads(
+            (INTERFACE_DIR / "service-lifecycle-readiness-contract.json").read_text(encoding="utf-8")
+        )
+        profiles = {item["id"]: item for item in model["service_profiles"]}
+        self.assertEqual(set(profiles), set(model["scope"]))
+        for service, profile in profiles.items():
+            self.assertTrue(profile["mandatory_dependencies"], msg=service)
+            self.assertTrue(profile["ready_conditions"], msg=service)
+            self.assertTrue(profile["admission"], msg=service)
+        self.assertIn("fresh AFU/interactive-state authority", profiles["identity-profile"]["mandatory_dependencies"][2])
+        self.assertIn("conservatively", " ".join(profiles["authentication"]["ready_conditions"]).lower())
+
+    def test_lifecycle_deadlines_and_shutdown_preserve_lock_barrier(self) -> None:
+        model = json.loads(
+            (INTERFACE_DIR / "service-lifecycle-readiness-contract.json").read_text(encoding="utf-8")
+        )
+        timeout = model["timeout_policy"]
+        self.assertEqual(timeout["numeric_budgets"], "OPEN pending SPEC/29 target profile and measurement; no arbitrary universal timeout is specified.")
+        self.assertIn("never implies success", timeout["expiry"])
+        shutdown = " ".join(model["shutdown_protocol"])
+        for token in ("Begin", "Drain", "current-owner validation", "Complete"):
+            self.assertIn(token, shutdown)
+        self.assertIn("never synthesize", shutdown)
+
+    def test_lifecycle_restart_watchdog_health_and_runtime_scenarios_are_bounded(self) -> None:
+        model = json.loads(
+            (INTERFACE_DIR / "service-lifecycle-readiness-contract.json").read_text(encoding="utf-8")
+        )
+        self.assertIn("new service_instance_id", model["restart_policy"]["incarnation"])
+        self.assertIn("meaningful progress", model["watchdog_policy"]["principle"])
+        self.assertIn("not an authorization token", model["health_contract"]["authority"])
+        self.assertEqual(len(model["runtime_scenarios"]), 14)
+        self.assertTrue(all(item.startswith(f"TC-LIFE-{index:03d}:") for index, item in enumerate(model["runtime_scenarios"], 1)))
+        doc = (INTERFACE_DIR / "service-lifecycle-readiness-contract.md").read_text(encoding="utf-8")
+        self.assertIn("planned, not implemented or executed", doc)
+        self.assertIn("G0 BLOCKED", doc)
+
+
 if __name__ == "__main__":
     unittest.main()
