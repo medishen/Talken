@@ -490,3 +490,8 @@ Validation must be performed first in unit/integration environments and then rep
 - [Issue #39 — Owner data export, backup, reset and cryptographic erasure](https://github.com/medishen/Talken/issues/39)
 - [Issue #137 — First-run setup and owner enrollment](https://github.com/medishen/Talken/issues/137)
 - [Issue #138 — Data migration and import](https://github.com/medishen/Talken/issues/138)
+
+
+## Reliability and persistence integration
+
+First-run setup, owner enrollment, migration, reset, repair and retirement shall follow the transaction and durability contracts in [30 — Storage, Persistence and Data Integrity](30-storage-persistence-and-data-integrity-architecture.md) and the bounded, non-destructive recovery model in [28 — System Reliability](28-system-reliability-fault-tolerance-and-recovery-engineering.md). Prototype-specific entry/exit criteria and proof boundaries are defined by [34 — Prototype Readiness](34-prototype-readiness-and-architecture-baseline.md). Recovery must not bypass BFU/AFU, key custody or authenticated service access.
