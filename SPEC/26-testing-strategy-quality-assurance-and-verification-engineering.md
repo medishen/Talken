@@ -808,3 +808,14 @@ The first useful implementation milestone is not a vast device farm. It is a sma
 - [LAVA — Concepts and CI integration](https://lava.readthedocs.io/en/latest/introduction/concepts.html)
 - [labgrid — Documentation](https://labgrid.readthedocs.io/en/latest/)
 - [labgrid — pytest plugin usage](https://labgrid.readthedocs.io/en/latest/usage.html)
+
+
+## 34. Observability and diagnostic verification (Stage 27)
+
+Testing must verify that observability itself is private, bounded, reliable and useful.
+
+Required test classes include source-side secret/personal-data redaction; journal rate limits and storage exhaustion; app/system access separation; BFU/AFU behavior; service readiness and dependency health; low-cardinality metrics; trace context propagation and drop behavior; crash-storm handling; production raw-coredump suppression; exact-build symbolication; offline diagnostic collection; owner preview/consent/encryption; cancellation and expiry; service/RMA authorization; and CPU/RAM/storage/wakeup/power overhead.
+
+Diagnostic failures must not break emergency calling, authentication, safety controls, update/recovery or unrelated system services. Results map to OBS-001..OBS-040 and retain exact artifact/hardware/environment identity.
+
+Normative source: [27 — Observability, Diagnostics, Logging and Crash Reporting](27-observability-diagnostics-logging-and-crash-reporting.md), ADR-0024 (PROPOSED), Issues #148..#150.
