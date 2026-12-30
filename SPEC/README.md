@@ -134,4 +134,4 @@ Run the standard-library validator and its unit tests from the repository root:
     python3 tools/validate_spec.py
     python3 -m unittest discover -s tests -v
 
-The validator checks numbered specification and ADR indexes, local relative Markdown paths, registered requirement namespaces, duplicate requirement definitions, and ADR status agreement. It is a structural check only; it does not prove semantic correctness, test execution, hardware behavior, or regulatory compliance. Remaining automation scope is tracked in [Issue #163](https://github.com/medishen/Talken/issues/163).
+The validator runs locally and in `.github/workflows/spec-validation.yml`. It checks numbered specification and ADR indexes, local relative Markdown paths, registered requirement namespaces, duplicate requirement definitions, and ADR status agreement. A successful CI run is recorded in SPEC/33 §9.6. This is a structural check only; it does not prove semantic correctness, requirement-to-test execution, hardware behavior, or regulatory compliance. Remaining automation scope is tracked in [Issue #163](https://github.com/medishen/Talken/issues/163).
