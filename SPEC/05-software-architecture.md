@@ -324,3 +324,14 @@ The test architecture in [26 — Testing Strategy, Quality Assurance and Verific
 Every critical workflow and subsystem must cover normal operation, invalid/denied requests, boundary conditions, provider absence, service restart, interruption and recovery. Hardware-dependent requirements require evidence on the relevant board revision and fixtures. No numeric performance, power or latency target is introduced without product/hardware evidence.
 
 Stage 25 CI/CD is the orchestration and artifact/provenance layer; Stage 26 defines which tests run, what they prove, how results are classified and what blocks release. See ADR-0023 (PROPOSED).
+
+
+## 20. Observability and diagnostics integration (Stage 27)
+
+TALKEN uses local, bounded and privacy-preserving observability. systemd-journald is the initial system log integration point, subject to target Yocto validation. Critical system services expose versioned health/readiness contracts and compact metrics; readiness is distinct from process-running state.
+
+Operational logs, security events, owner-facing privacy history, metrics, traces, profiles, crash records and diagnostic bundles remain separate data classes with distinct owners, access and retention. Cross-service tracing and deep profiling are optional, sampled or explicitly enabled. OpenTelemetry semantic conventions may be adopted for interoperability, but a permanent on-device Collector/agent is not required.
+
+Production crash handling records bounded metadata and safe stack information. Raw core dumps are not persisted by default; sensitive services should disable raw core generation unless a narrow exception is approved. A Diagnostics Coordinator logically prepares owner-authorized, minimized bundles without owning security or domain data.
+
+All signals must remain useful offline, obey BFU/AFU and app/service security boundaries, and have bounded CPU, RAM, storage, wakeup and retention cost. See [27 — Observability, Diagnostics, Logging and Crash Reporting](27-observability-diagnostics-logging-and-crash-reporting.md), ADR-0024 (PROPOSED).
