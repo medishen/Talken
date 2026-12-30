@@ -278,6 +278,11 @@ Power regressions SHOULD be detectable in automated or repeatable hardware-in-th
 - **PWR-030:** USB-C/USB-PD behavior MUST meet applicable target-market charging requirements and preserve safe source/cable negotiation.
 - **PWR-031:** The prototype MUST permit reproducible measurement of battery, input, and major system power behavior.
 - **PWR-032:** Charging policy MUST reduce or stop charge as required by battery and system thermal limits.
+- **PWR-033:** Each selected radio MUST define idle, active, scan, low-power, suspend, wake, and fault power states.
+- **PWR-034:** Radio scanning, discovery, registration maintenance, GNSS tracking, and NFC polling MUST be bounded by documented purpose and energy policy.
+- **PWR-035:** Radio wake sources and periodic modem/network maintenance MUST be documented and measured against suspend and standby targets.
+- **PWR-036:** Power Manager MUST coordinate radio state with thermal, low-battery, airplane-mode, and emergency policies without bypassing radio safety/regulatory limits.
+- **PWR-037:** Concurrent-radio energy and peak-current workloads MUST be included in system power budgeting and battery-life validation.
 
 ## 16. Open decisions and required validation
 
