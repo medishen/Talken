@@ -559,3 +559,10 @@ The battery and charging architecture is ready to enter component trade studies 
 - IEC 62133-2:2017+A1:2021 — Safety requirements for portable sealed secondary lithium cells and batteries: https://webstore.iec.ch/en/publication/70017
 
 These references describe interfaces, standards, or legal requirements. They do not prove that a future TALKEN design has been tested, certified, or found compliant.
+
+
+## Platform, performance and regulatory integration
+
+Battery/charger/PMIC selection and integration must pass the complete platform evidence process in [31 — Hardware/Software Platform Integration Readiness](31-hardware-software-platform-integration-readiness.md). Workload-based battery, power and thermal measurements are defined in [29 — Performance and Resource Budgets](29-performance-responsiveness-and-resource-budget-architecture.md), while independent protection, hazard analysis, battery standards, repairability and market obligations are addressed in [32 — Product Safety and Regulatory Readiness](32-product-safety-regulatory-and-compliance-readiness.md).
+
+Cell chemistry, pack topology, charger/PMIC, capacity and replaceability strategy remain OPEN until candidate hardware and market-specific assessment provide evidence. A software power-management policy is not a substitute for independent battery protection.
