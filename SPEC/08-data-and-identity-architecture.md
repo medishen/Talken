@@ -362,3 +362,10 @@ The Privacy Dashboard and security-event architecture MUST preserve the existing
 Privacy access history, security events, diagnostics and analytics are distinct data classes with separate access controls, retention and deletion behavior. Event records MUST exclude resource payloads, clipboard contents, media/audio, message content, credentials and precise location samples. Storage MUST be bounded and protected from ordinary applications.
 
 See [21 — Privacy Controls, Permissions and Security Transparency](21-privacy-controls-permissions-and-security-transparency.md). Event schema, retention duration, quotas and narrowly scoped deletion exceptions remain OPEN.
+
+
+## Internationalized data semantics (Stage 23)
+
+Authoritative data services MUST preserve canonical semantic values independently of presentation locale. Dates/times, currency amounts, physical quantities and identifiers MUST NOT be stored solely as localized strings. Text MUST support Unicode while preserving original user-authored content; derived search indexes may use documented normalization without destructively rewriting source text. Locale-sensitive collation or case conversion MUST NOT be used for security identifiers or protocol tokens.
+
+See [23 — Internationalization, Localization and Regional Adaptation](23-internationalization-localization-and-regional-adaptation.md).
