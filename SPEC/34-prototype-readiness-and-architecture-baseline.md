@@ -494,7 +494,7 @@ P0 also does not by itself satisfy G3. G3 requires the core phone software verti
 | P0-WP-02 — automation and test substrate | Define trusted/untrusted CI boundaries, host/contract/image/QEMU test harness and machine-readable test/evidence records. Current documentation CI is not a product build workflow. Populate traceability only when real test cases exist. | #140, #143, #144 |
 | P0-WP-03 — service contract substrate | Establish the first canonical D-Bus XML contract, authorization policy, typed errors, readiness/restart/resync semantics and privacy-safe event/health schema. Start with only the service interfaces required by the vertical slice. | #41, #49, #54, #147 |
 | P0-WP-04 — session shell | Bring up a minimal Qt 6 / Qt Quick session shell over a documented Wayland compositor in the emulated image, with systemd/session lifecycle and a Settings entry. This is not a production UI or physical display qualification. | [#167 — Qt Quick session shell](https://github.com/medishen/Talken/issues/167) |
-| P0-WP-05 — owner Settings vertical slice | Demonstrate a synthetic development-owner session changing one low-risk setting through the shell and versioned D-Bus Settings Service, with service-owned persistence, restart/reboot resynchronization and failure-before/after-commit checks. | [#168 — owner Settings persistence slice](https://github.com/medishen/Talken/issues/168) |
+| P0-WP-05 — owner Settings vertical slice | Demonstrate a synthetic development-owner session changing one low-risk profile-scoped preference through the shell and the versioned Identity & Profile Service API; that service owns the preference record and its commit/recovery behavior. No separate Settings Service is introduced. | [#168 — owner Settings persistence slice](https://github.com/medishen/Talken/issues/168), [#35 — owner profile API](https://github.com/medishen/Talken/issues/35) |
 | P0-WP-06 — persistence and resilience evidence | Add scoped crash-consistency, failure-injection, restart and regression scenarios. Emulator results must be labeled as software/model evidence, not flash-controller or physical power-loss qualification. | #146, #156, #54, #144 |
 | P0-WP-07 — broader architecture experiments | Record bounded results for owner-enrollment state transitions, app identity/sandbox mapping, portal APIs and Flatpak/runtime compatibility. These experiments must not be silently treated as production security qualification; their full G3 requirements remain. | #37, #43, #137, #23 |
 
@@ -507,7 +507,8 @@ The minimum dependency order for the first vertical slice is:
 3. **Automation and evidence:** #140, #143 and #144 establish the pipeline/harness and test-result contract around the real build target.
 4. **Service contract:** #41, #49, #54 and #147 define the security, interface, lifecycle and health semantics used by the first service.
 5. **Session shell:** #167 consumes the build image, session lifecycle and canonical service contracts.
-6. **Vertical workflow:** #168 integrates shell, synthetic test-owner context, service API, persistence and recovery behavior.
+6. **Owner profile API:** #35 supplies the Identity & Profile Service owner/profile contract; #49 supplies its versioned introspection XML and authorization/compatibility rules.
+7. **Vertical workflow:** #168 integrates shell, synthetic test-owner context, Identity & Profile Service preference API, service-owned persistence and recovery behavior.
 7. **Resilience regression:** #146 and #156 verify failure boundaries and transaction recovery, with evidence typed to host/emulator limits.
 
 Packages may be designed in parallel. Their implementation dependencies must not be bypassed merely to make a demonstration appear earlier.
@@ -520,8 +521,8 @@ The first end-to-end proof is intentionally narrow:
 - systemd starts the declared D-Bus and graphical session components.
 - The TALKEN shell starts automatically and presents a system-owned Settings view.
 - A synthetic development-owner session is established using test-only identity material. It must not expose real personal data or production credentials.
-- The user changes one low-risk Settings value through a canonical, versioned D-Bus API.
-- The Settings Service is the sole logical owner/writer of that value and acknowledges success only after its documented commit point.
+- The user changes one low-risk owner-profile-scoped preference (for example a shell appearance preference) through the canonical, versioned Identity & Profile Service D-Bus API.
+- Identity & Profile Service is the sole logical owner/writer of that preference record and acknowledges success only after its documented commit point. Device Configuration Service remains responsible for device-wide configuration policy and device-level configuration state; it is not duplicated as a second profile-preference store.
 - The client resynchronizes after the service is restarted; after emulator reboot it observes the authoritative value within the documented virtual-storage model.
 - A failure injected before commit preserves the previous committed value. A failure after commit recovers the new committed value without a partial or duplicate update.
 - Logs, structured test results and evidence references identify the exact build, emulator configuration and test execution.
