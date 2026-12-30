@@ -335,3 +335,10 @@ Operational logs, security events, owner-facing privacy history, metrics, traces
 Production crash handling records bounded metadata and safe stack information. Raw core dumps are not persisted by default; sensitive services should disable raw core generation unless a narrow exception is approved. A Diagnostics Coordinator logically prepares owner-authorized, minimized bundles without owning security or domain data.
 
 All signals must remain useful offline, obey BFU/AFU and app/service security boundaries, and have bounded CPU, RAM, storage, wakeup and retention cost. See [27 — Observability, Diagnostics, Logging and Crash Reporting](27-observability-diagnostics-logging-and-crash-reporting.md), ADR-0024 (PROPOSED).
+
+
+## Reliability, persistence and prototype integration
+
+The accepted Linux/Yocto software direction is extended by the recovery model in [28 — System Reliability](28-system-reliability-fault-tolerance-and-recovery-engineering.md), the workload/resource budget model in [29 — Performance and Resource Budgets](29-performance-responsiveness-and-resource-budget-architecture.md), and per-domain durability contracts in [30 — Storage and Data Integrity](30-storage-persistence-and-data-integrity-architecture.md).
+
+The final platform/BSP and driver feasibility must pass [31 — Hardware/Software Platform Integration Readiness](31-hardware-software-platform-integration-readiness.md). Cross-domain ownership and dependency consistency are reviewed by [33 — Architecture Integration](33-architecture-integration-and-consistency-review.md). Implementation milestones and proof boundaries are defined in [34 — Prototype Readiness](34-prototype-readiness-and-architecture-baseline.md). Host/emulator integration must not be presented as hardware qualification.
