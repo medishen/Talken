@@ -149,6 +149,19 @@ Authentication and key release MUST be mediated by trusted system components.
 
 The exact service decomposition and D-Bus API are deferred to [Issue #35](https://github.com/medishen/Talken/issues/35).
 
+
+### 5.5 Interactive owner-data access and lock-transition authorization
+
+Authentication state, interactive lock state and protected-storage availability are independent security dimensions. For interactive owner-profile APIs, a trusted system component MUST establish all of the following: the platform is AFU, the active interactive owner session is UNLOCKED, the caller is bound to the trusted system-shell session, and the protected owner store is available. AFU alone MUST NOT authorize interactive access while the session is locked.
+
+The receiving service MUST derive the caller from the live D-Bus invocation and bus-supplied credentials, enforce D-Bus policy and SELinux, resolve the live connection through Session Manager, and consult authoritative Authentication Service state. It MUST NOT trust caller-supplied owner/profile/session identifiers or an authentication Boolean. Failures or contradictory authority state MUST deny access.
+
+Lock completion and in-flight owner-data operations MUST have a defined serialization barrier. After the system reports the interactive session LOCKED, no previously admitted interactive Settings operation may still commit or disclose owner-private profile data. An admitted operation either completes and settles before lock completion or is cancelled/rejected without commit. The exact coordinator/cancellation mechanism remains an implementation choice, but the ordering guarantee is mandatory.
+
+Identity & Profile Service MUST NOT verify credentials or release keys. Authentication Service owns credential and lock-state decisions; Key Broker controls key activation; Session Manager owns interactive session lifecycle. Screen lock may leave separately approved AFU background access intact, but it MUST block interactive Settings methods.
+
+The detailed caller-binding, failure, restart and lock-barrier contract is maintained in [interfaces/dbus/identity-profile-authorization.md](../interfaces/dbus/identity-profile-authorization.md). Its runtime enforcement and implementation remain open under Issues #35, #41, #49 and #54.
+
 ### 5.5 Recovery
 
 There MUST NOT be a universal vendor or factory credential that bypasses owner authentication.
