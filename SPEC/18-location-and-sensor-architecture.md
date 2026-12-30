@@ -284,3 +284,12 @@ Progress to platform implementation requires a justified sensor inventory and GN
 - [09 — Application Architecture](09-application-architecture.md)
 
 These references describe upstream interfaces and candidates. They do not prove that a future TALKEN board, sensor, GNSS receiver, antenna or provider is supported, accurate, power-efficient or compliant.
+
+
+## 19. Privacy Dashboard and active-use reporting
+
+Location Service and Sensor Service remain authoritative for active subscriptions, sampling sessions, requesting identity and provider state. They SHOULD expose privacy-preserving active-use metadata to the system dashboard without exposing measurement payloads. The UI MUST distinguish a standing permission from actual active location determination or sensor sampling.
+
+Background location, high-rate motion and derived activity access require clear attribution and capability-specific policy. Emergency caller-location remains a trusted Telephony/Location system path, separate from ordinary app grants.
+
+See [21 — Privacy Controls, Permissions and Security Transparency](21-privacy-controls-permissions-and-security-transparency.md). Provider-specific reporting fidelity must be validated on selected hardware; unavailable state must not be presented as confirmed inactivity.
