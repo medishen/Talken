@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<!--
+  TALKEN Identity & Profile Service — profile-scoped preferences API.
+  Canonical contract; see README.md in this directory for authorization,
+  data-classification, method-error and persistence semantics.
+-->
+<node name="/org/talken/Identity1/ProfilePreferences">
+  <interface name="org.talken.Identity1.ProfilePreferences">
+    <!--
+      Read one allow-listed preference for the caller's active owner profile.
+      The server derives the profile from trusted session state; no profile ID
+      is accepted from the caller.
+    -->
+    <method name="GetPreference">
+      <arg name="key" type="s" direction="in"/>
+      <arg name="value" type="v" direction="out"/>
+      <arg name="revision" type="t" direction="out"/>
+    </method>
+
+    <!--
+      Atomically replace one allow-listed preference if expected_revision
+      matches the current per-key revision. The reply follows local commit.
+    -->
+    <method name="SetPreference">
+      <arg name="key" type="s" direction="in"/>
+      <arg name="value" type="v" direction="in"/>
+      <arg name="expected_revision" type="t" direction="in"/>
+      <arg name="new_revision" type="t" direction="out"/>
+    </method>
+
+    <!-- Restore the schema default using the same compare-and-set semantics. -->
+    <method name="ResetPreference">
+      <arg name="key" type="s" direction="in"/>
+      <arg name="expected_revision" type="t" direction="in"/>
+      <arg name="new_revision" type="t" direction="out"/>
+    </method>
+  </interface>
+</node>
