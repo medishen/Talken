@@ -86,4 +86,5 @@ G0 remains BLOCKED; ADR-0031 remains PROPOSED; P0 remains NOT_STARTED. No Produc
 - [Requirement Traceability Gap Analysis](requirement-traceability-gap-analysis.md)
 - [Requirement Review Priority and Dependency Queue](requirement-review-priority-and-dependency-queue.md)
 - [Hardware-Domain H1 Gap Review and Assurance Routing](hardware-h1-subsystem-review-and-assurance-routing.md)
+- [Hardware-Domain H1 Gap Review and Assurance Routing](hardware-h1-subsystem-review-and-assurance-routing.md)
 - [tests/README.md](../tests/README.md)
