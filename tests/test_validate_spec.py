@@ -33,8 +33,17 @@ class ValidatorTests(unittest.TestCase):
 
     def test_namespace_registry(self) -> None:
         tick = chr(96)
-        readme = f"- {tick}HW-xxx{tick}: hardware.\n- {tick}PWR-xxx{tick}: power.\n"
-        self.assertEqual(validator.registered_namespaces(readme), {"HW", "PWR"})
+        readme = (
+            f"- {tick}HW-xxx{tick}: hardware.\n"
+            f"- {tick}PWR-xxx{tick}: power.\n"
+            f"- {tick}TRUST-xxx{tick}: trusted hardware.\n"
+            f"- {tick}APPNET-xxx{tick}: application network policy.\n"
+            f"- {tick}L10N-xxx{tick}: localization.\n"
+        )
+        self.assertEqual(
+            validator.registered_namespaces(readme),
+            {"HW", "PWR", "TRUST", "APPNET", "L10N"},
+        )
 
     def test_spec_and_adr_index_parsers(self) -> None:
         self.assertEqual(
