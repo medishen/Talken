@@ -139,6 +139,7 @@ The builder reads the safety-lane rows from `tests/hardware-h1-control-gap-revie
 
 ## 11. Related work
 
+- [Cross-System Hazard Review and Assurance Plan](cross-system-hazard-review-and-assurance-plan.md) — interaction extension linked to these subsystem-level parent scenarios.
 - [Issue #160 — product hazard log and safety verification case](https://github.com/medishen/Talken/issues/160)
 - [Hardware H1 assurance routing](hardware-h1-subsystem-review-and-assurance-routing.md)
 - [SPEC/32 — Product Safety, Regulatory and Compliance Readiness](32-product-safety-regulatory-and-compliance-readiness.md)
