@@ -684,3 +684,14 @@ Connectivity and RF architecture is ready to enter component trade studies when:
 - European Commission — CRA summary and applicability dates: https://digital-strategy.ec.europa.eu/en/policies/cra-summary
 
 These references describe upstream interfaces, industry specifications, and regulatory frameworks. They do not prove that a future TALKEN hardware configuration is supported, certified, interoperable, or compliant.
+
+
+## 22. Host network security integration
+
+Radio hardware, modem selection, RF and operator capability remain governed by this document. Host-side firewall, application network grants, DNS, VPN, Wi-Fi trust, hotspot and privacy policy are defined separately in [20 — Connectivity and Network Security Architecture](20-connectivity-and-network-security-architecture.md).
+
+- Radio adapters MUST report link/interface lifecycle to Connectivity Service so host firewall and route policy can be applied before traffic is permitted.
+- Cellular modem and baseband interfaces MUST NOT bypass host firewall policy or expose raw modem control to applications.
+- Wi-Fi and cellular handover MUST preserve the active VPN, DNS and firewall policy or follow an explicit fail-closed state.
+- Airplane mode and radio-off policy remain owned by the connectivity/radio architecture; firewall rules MUST not be used as a substitute for actually disabling radios.
+- Hotspot and tethering forwarding MUST be separately authorized and MUST NOT be enabled by default.
