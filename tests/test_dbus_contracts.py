@@ -291,6 +291,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
             "RevisionConflict",
             "StorageUnavailable",
             "CommitFailed",
+            "RevisionExhausted",
         }
         matrix = self.authorization_matrix
         discovered = set()
