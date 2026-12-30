@@ -390,3 +390,8 @@ Audio Policy Service remains authoritative for product-level capture policy and 
 User mute, hardware electrical mute (if later supported), capture suspension and backend unavailability must be represented as distinct states where the platform can verify them. Revocation must stop the app capture path and invalidate active stream access without disrupting unrelated trusted telephony paths.
 
 See [21 — Privacy Controls, Permissions and Security Transparency](21-privacy-controls-permissions-and-security-transparency.md). No hardware mute switch is selected.
+
+
+## Accessibility speech and multimodal feedback
+
+Speech output for assistive technology is a first-class audio workload. Audio Policy Service MUST coordinate speech routing and interruption with calls, alarms and notifications under an explicit policy; exact priority details require validation. Haptics and sounds MUST NOT be the only indication of critical state. Spoken content remains subject to BFU/AFU and lock-screen privacy restrictions. See Stage 22 for requirements and test cases.
