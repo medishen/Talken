@@ -71,7 +71,7 @@ Cellular communication is a separately managed subsystem, even when physically i
 
 The modem interface SHOULD be isolated behind a TALKEN telephony service. The application processor MUST NOT assume that the modem is always available or that its state changes synchronously.
 
-The service must normalize modem state, calls, messaging, data connectivity, SIM state, and errors without exposing raw vendor commands as the permanent application API.
+The service must normalize modem state, calls, messaging, data connectivity, SIM state, and errors without exposing raw vendor commands as the permanent application API. The full cellular, SIM/eSIM, multi-radio, RF, and regional compliance architecture is defined in [15 — Connectivity, Radio and RF Architecture](15-connectivity-radio-and-rf-architecture.md).
 
 ## 5. Data and control flows
 
