@@ -22,6 +22,7 @@ An ADR records not only the selected option, but also the context, constraints, 
 - [ADR-0014 — Brokered Camera Capture and Conditional libcamera Baseline](ADR-0014-brokered-camera-capture-and-libcamera.md) — ACCEPTED
 - [ADR-0015 — Brokered Location and Sensor Services with Linux IIO Baseline](ADR-0015-brokered-location-and-sensor-services.md) — ACCEPTED
 - [ADR-0016 — Hardware-Rooted Trust and Brokered Key Management](ADR-0016-trusted-hardware-and-key-management.md) — PROPOSED
+- [ADR-0017 — Brokered Connectivity Policy and Default-Deny Network Security](ADR-0017-connectivity-network-security.md) — PROPOSED
 
 ## When to create an ADR
 
