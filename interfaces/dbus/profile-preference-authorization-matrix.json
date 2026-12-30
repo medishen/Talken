@@ -85,7 +85,8 @@
         "stale_revision": "RevisionConflict",
         "unavailable_store": "StorageUnavailable",
         "failed_commit": "CommitFailed",
-        "unavailable_authority": "ServiceNotReady"
+        "unavailable_authority": "ServiceNotReady",
+        "revision_exhausted": "RevisionExhausted"
       }
     },
     "ResetPreference": {
@@ -100,7 +101,8 @@
         "stale_revision": "RevisionConflict",
         "unavailable_store": "StorageUnavailable",
         "failed_commit": "CommitFailed",
-        "unavailable_authority": "ServiceNotReady"
+        "unavailable_authority": "ServiceNotReady",
+        "revision_exhausted": "RevisionExhausted"
       }
     }
   }
