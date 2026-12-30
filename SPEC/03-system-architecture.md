@@ -85,6 +85,8 @@ The architecture must document at least:
 6. Update package → verification → installation → reboot/recovery.
 7. User data → storage service → filesystem/block device → physical storage.
 
+The detailed [System Data-Flow and Attack-Surface Map](system-data-flow-and-attack-surface-map.md) records 37 logical flows, sensitivity classes, untrusted ingress points, trust-boundary crossings, authorization owners, persistence/logging constraints and planned negative tests. Its JSON companion is the structured register. It is architecture-only, and hardware-dependent paths remain conditional.
+
 ## 6. Cross-cutting concerns
 
 ### Power
