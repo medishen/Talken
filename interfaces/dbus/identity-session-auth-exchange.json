@@ -96,7 +96,7 @@
         "UNAVAILABLE"
       ],
       "binding_generation": "Monotonically increasing generation for the binding/session lifecycle; scoped to the Session Manager service incarnation.",
-      "internal_session_reference": "Optional opaque correlation reference for trusted service-to-service use only; generation-bound, non-transferable, non-secret and not an authorization capability.",
+      "internal_session_reference": "Optional opaque correlation reference for trusted service-to-service use only; delivered only to the authorized Identity & Profile Service, generation-bound, non-transferable, non-secret and non-authorizing. It is not a profile identifier, bearer grant or authorization capability.",
       "session_manager_instance_generation": "Changes on service restart; prior references and snapshots become invalid.",
       "bus_instance_id": "Unique identifier obtained from the originating bus daemon; scopes the unique sender name and all binding generations/references."
     },
@@ -134,7 +134,9 @@
       "session_reference": "The generation-bound internal correlation reference supplied by Session Manager, never a caller-provided identity.",
       "binding_generation": "The exact generation associated with the resolved live connection.",
       "no_credential_material": true,
-      "no_key_material": true
+      "no_key_material": true,
+      "requester_authentication": "Authentication Service authenticates the actual internal D-Bus sender as the authorized Identity & Profile Service using D-Bus policy and SELinux; an application or UI cannot invoke this exchange.",
+      "reference_provenance": "Authentication Service validates that Session Manager issued the reference for the current binding generation and current service instance; the reference is correlation only, not a bearer grant."
     },
     "response": {
       "service_result": [
@@ -190,7 +192,8 @@
       "Identity & Profile Service is READY",
       "the protected owner store is READY",
       "the lock barrier admits the operation",
-      "Session Manager verified the original connection credentials with the bus daemon and bound the result to the current bus instance"
+      "Session Manager verified the original connection credentials with the bus daemon and bound the result to the current bus instance",
+      "The Session Manager and Authentication Service internal requests are themselves authenticated as authorized service-to-service calls"
     ],
     "no_single_source_is_sufficient": true,
     "authorization_precedes_key_and_value_validation": true,
@@ -278,7 +281,8 @@
     "protected-storage readiness provider and exact Key Broker integration",
     "exact required credential dictionary keys and SELinux label representation for the selected D-Bus daemon",
     "mechanism that prevents shell D-Bus connection file-descriptor inheritance, transfer or sharing",
-    "whether the pinned D-Bus daemon/kernel provide ProcessFD and, if not, the approved race-resistant process-lifetime verification alternative"
+    "whether the pinned D-Bus daemon/kernel provide ProcessFD and, if not, the approved race-resistant process-lifetime verification alternative",
+    "exact private D-Bus policy and SELinux identities for the three trusted services, or the reviewed in-process equivalent"
   ],
   "required_runtime_scenarios": [
     "TC-XAUTH-001: live shell connection resolves to exactly one current trusted shell session",
@@ -293,5 +297,16 @@
     "TC-XAUTH-010: contradictory states and unavailable authorities fail closed",
     "TC-XAUTH-011: no credentials, keys, owner IDs or profile data cross the internal exchange or enter diagnostics",
     "TC-XAUTH-012: unlock activation occurs only after Authentication Service verification and fresh state generations"
-  ]
+  ],
+  "service_to_service_authentication": {
+    "allowed_requester": "Identity & Profile Service only, for the narrowly scoped profile authorization decision.",
+    "channel_controls": [
+      "The actual D-Bus sender of each internal request must be authenticated independently by the receiving service.",
+      "D-Bus policy and SELinux must restrict the private exchange to the explicitly authorized system-service identities/security domains.",
+      "Session Manager and Authentication Service must not treat a reference or state claim forwarded by an application or UI as an internal request."
+    ],
+    "session_reference_validation": "Authentication Service must verify that the supplied internal session reference was issued by the current Session Manager instance for the same current binding generation; the reference alone is never authorization.",
+    "response_routing": "Binding and authentication snapshots are returned only to the authorized requesting system service; they are not broadcast to applications or unrelated bus subscribers.",
+    "failure": "Unknown internal sender, invalid service security label, reference provenance failure, stale service generation or unavailable authority causes fail-closed denial."
+  }
 }
