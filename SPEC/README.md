@@ -35,7 +35,8 @@ The specification defines what TALKEN is intended to be, the constraints that sh
 | [20 — Connectivity and Network Security Architecture](20-connectivity-and-network-security-architecture.md) | Host firewall, app network grants, DNS privacy, VPN, Wi-Fi trust, hotspot isolation, credentials, network metadata, and validation | Draft |
 | [21 — Privacy Controls, Permissions and Security Transparency](21-privacy-controls-permissions-and-security-transparency.md) | Privacy Dashboard, permission lifecycle, active-use indicators, clipboard controls, security events, BFU/AFU privacy surfaces, and validation | Draft |
 | [22 — Accessibility, Assistive Technology and Inclusive Interaction](22-accessibility-assistive-technology-and-inclusive-interaction.md) | Semantic UI, screen reading, speech, visual/motor accessibility, multimodal feedback, accessible phone workflows, and validation | Draft |
-| [23 — Internationalization, Localization and Regional Adaptation](23-internationalization-localization-and-regional-adaptation.md) | Language and locale model, Unicode, RTL/mixed text, formatting, translations, fonts, input methods, regional policy boundaries, and validation | Draft |\n| [24 — Device Setup, Provisioning and Lifecycle](24-device-setup-provisioning-and-lifecycle.md) | Manufacturing provisioning, first boot, owner enrollment, migration, reset, recovery, ownership transfer, repair and retirement | Draft |
+| [23 — Internationalization, Localization and Regional Adaptation](23-internationalization-localization-and-regional-adaptation.md) | Language and locale model, Unicode, RTL/mixed text, formatting, translations, fonts, input methods, regional policy boundaries, and validation | Draft |
+| [24 — Device Setup, Provisioning and Lifecycle](24-device-setup-provisioning-and-lifecycle.md) | Manufacturing provisioning, first boot, owner enrollment, migration, reset, recovery, ownership transfer, repair and retirement | Draft |
 | [Decisions](decisions/README.md) | Architecture Decision Records (ADRs) | Active |
 
 Additional electrical, power, mechanical, manufacturing, security, and validation specifications will be added as their requirements become sufficiently defined.
@@ -84,7 +85,8 @@ Requirements use stable identifiers:
 - `CAM-xxx`: camera hardware, imaging pipeline, capture, privacy, performance, and validation requirements CAM-001..CAM-024.
 - `SNS-xxx`: physical sensor interfaces, sampling, calibration, permissions, power, and validation requirements SNS-001..SNS-022.
 - `LOC-xxx`: GNSS, location providers, provenance, accuracy, permissions, emergency location, power, and validation requirements LOC-001..LOC-020.
-- `VAL-xxx`: verification and validation requirements.\n- `LIFE-xxx`: device lifecycle, manufacturing provisioning, first-run setup, migration, reset, recovery, ownership transfer, repair, retirement and lifecycle verification requirements (LIFE-001..LIFE-034).
+- `VAL-xxx`: verification and validation requirements.
+- `LIFE-xxx`: device lifecycle, manufacturing provisioning, first-run setup, migration, reset, recovery, ownership transfer, repair, retirement and lifecycle verification requirements (LIFE-001..LIFE-034).
 
 Identifiers should remain stable when wording changes. Retired requirements should be marked as such rather than having their identifiers reused.
 
