@@ -230,10 +230,9 @@ ASSIGNMENTS = {
 
 CSV_FIELDS = [
     "requirement_id", "source_spec", "requirement_definition", "candidate_phase",
-    "source_candidate_owner_role", "hazard_ids", "hazard_titles", "hazard_domains",
+    "source_candidate_owner_role", "hazard_ids", "hazard_titles",
     "market_applicability", "risk_severity", "risk_likelihood",
     "residual_risk_status", "evidence_status", "review_state",
-    "safety_review_owner_role", "required_human_review",
 ]
 
 
@@ -266,15 +265,12 @@ def build_outputs() -> tuple[list[dict[str, str]], dict[str, object]]:
             "source_candidate_owner_role": source["candidate_owner_role"],
             "hazard_ids": ";".join(hazard_ids),
             "hazard_titles": " || ".join(item["title"] for item in selected),
-            "hazard_domains": ";".join(item["domain"] for item in selected),
             "market_applicability": "OPEN_BY_SKU_AND_LAUNCH_MARKET",
             "risk_severity": "UNASSESSED",
             "risk_likelihood": "UNASSESSED",
             "residual_risk_status": "UNASSESSED_NOT_ACCEPTED",
             "evidence_status": "DOCUMENTATION_ONLY_NO_VERIFICATION",
             "review_state": "UNREVIEWED_HAZARD_IDENTIFICATION",
-            "safety_review_owner_role": " || ".join(dict.fromkeys(item["owner"] for item in selected)),
-            "required_human_review": " || ".join(item["review"] for item in selected),
         })
 
     linked_hazards = []
