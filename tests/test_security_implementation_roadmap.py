@@ -45,7 +45,7 @@ class SecurityImplementationRoadmapTests(unittest.TestCase):
   g=self.r["gate_model"];self.assertEqual([x["id"] for x in g],["G0","P0","G1","G2","G3","G4","G5"])
   self.assertEqual((g[0]["current_status"],g[1]["current_status"]),("BLOCKED","NOT_STARTED"))
   self.assertTrue(all(x["current_status"]=="NOT_PASSED" for x in g[2:]))
-  self.assertIn("G0: BLOCKED",self.doc);self.assertIn("P0: NOT STARTED",self.doc)
+  self.assertIn("G0: **BLOCKED**",self.doc);self.assertIn("P0: **NOT STARTED**",self.doc)
  def test_p0_host_does_not_claim_hardware_proof(self):
   p0=next(x for x in self.r["phases"] if x["id"]=="PH-01");self.assertIn("hardware-backed security claims"," ".join(p0["prohibited"]))
   w=next(x for x in self.r["work_packages"] if x["id"]=="SEC-RM-WP-11");self.assertEqual(w["phase"],"P1_CANDIDATE_BOARD");self.assertTrue(any("QEMU cannot prove" in x for x in w["non_goals"]))
