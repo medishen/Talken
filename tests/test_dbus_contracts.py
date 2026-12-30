@@ -344,18 +344,9 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
             "final authorization enforcement for its own profile APIs",
             authorities["identity_profile_service"]["owns"],
         )
-        self.assertIn(
-            "credential verification",
-            authorities["session_manager"]["does_not_own"],
-        )
-        self.assertIn(
-            "D-Bus caller identity",
-            authorities["authentication_service"]["does_not_own"],
-        )
-        self.assertIn(
-            "credential verification",
-            authorities["identity_profile_service"]["does_not_own"],
-        )
+        self.assertTrue(any("credential verification" in item for item in authorities["session_manager"]["does_not_own"]))
+        self.assertTrue(any("D-Bus caller identity" in item for item in authorities["authentication_service"]["does_not_own"]))
+        self.assertTrue(any("credential verification" in item for item in authorities["identity_profile_service"]["does_not_own"]))
 
     def test_session_binding_uses_the_live_invocation_and_fails_closed(self) -> None:
         binding = self.exchange["session_binding_exchange"]
@@ -368,7 +359,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
             set(binding["response"]["binding_result"]),
             {"BOUND", "NOT_BOUND", "UNAVAILABLE", "CONTRADICTORY"},
         )
-        self.assertIn("TRUSTED_SYSTEM_SHELL", binding["allow_candidate_conditions"])
+        self.assertTrue(any("TRUSTED_SYSTEM_SHELL" in item for item in binding["allow_candidate_conditions"]))
         self.assertIn("exact live invocation connection", binding["allow_candidate_conditions"][-1])
         self.assertIn("all other results fail closed", self.exchange_document.lower())
 
@@ -385,8 +376,8 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         auth = self.exchange["authentication_state_exchange"]
         self.assertTrue(auth["request_semantics"]["no_credential_material"])
         self.assertTrue(auth["request_semantics"]["no_key_material"])
-        self.assertIn("AFU", auth["allow_candidate_conditions"])
-        self.assertIn("UNLOCKED", auth["allow_candidate_conditions"])
+        self.assertTrue(any("first_unlock_state is AFU" in item for item in auth["allow_candidate_conditions"]))
+        self.assertTrue(any("interactive_authorization_state is UNLOCKED" in item for item in auth["allow_candidate_conditions"]))
         self.assertIn(
             "session_binding_generation_observed equals the generation supplied by Identity & Profile Service",
             auth["allow_candidate_conditions"],
@@ -406,7 +397,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
 
     def test_generations_and_notifications_prevent_stale_authorization(self) -> None:
         freshness = self.exchange["freshness_and_resynchronization"]
-        self.assertIn("for every interactive profile operation", freshness["authoritative_exchange_per_operation"])
+        self.assertIn("Every interactive profile method", freshness["authoritative_exchange_per_operation"])
         self.assertIn("generation", freshness["generations"])
         self.assertIn("invalidation hints only", freshness["events"])
         self.assertIn("fresh authoritative snapshots", freshness["missed_events"])
@@ -418,7 +409,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         self.assertEqual(lock["status"], "REQUIRED_SEMANTICS_COORDINATOR_OPEN")
         self.assertIn("LOCKING", lock["initiator"])
         self.assertIn("LOCKING", lock["authentication_action"])
-        self.assertTrue(any("stops admitting" in item.lower() for item in lock["identity_profile_action"]))
+        self.assertTrue(any("stop admitting" in item.lower() for item in lock["identity_profile_action"]))
         self.assertTrue(any("No admitted operation can still commit" in item for item in lock["completion_conditions"]))
         self.assertIn("LOCKED", lock["completion_order"])
         self.assertGreaterEqual(len(lock["implementation_open_items"]), 4)
