@@ -25,6 +25,7 @@ An ADR records not only the selected option, but also the context, constraints, 
 - [ADR-0017 — Brokered Connectivity Policy and Default-Deny Network Security](ADR-0017-connectivity-network-security.md) — PROPOSED
 - [ADR-0018 — Privacy Controls and Permission Transparency](ADR-0018-privacy-controls-and-permission-transparency.md) — PROPOSED
 - [ADR-0019 — Accessibility and Inclusive Interaction](ADR-0019-accessibility-and-inclusive-interaction.md) — PROPOSED
+- [ADR-0020 — Internationalization and Localization Baseline](ADR-0020-internationalization-localization.md) — PROPOSED
 
 ## When to create an ADR
 
