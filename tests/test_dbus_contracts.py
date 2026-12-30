@@ -481,16 +481,16 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
 
     def test_bus_daemon_and_service_instance_restarts_invalidate_binding_references(self) -> None:
         binding = self.exchange["session_binding_exchange"]
-        self.assertIn("bus-instance ID", binding["response"]["bus_instance_id"])
+        self.assertIn("originating bus daemon", binding["response"]["bus_instance_id"])
         self.assertIn(
-            "changes on Session Manager restart",
+            "changes on service restart",
             binding["response"]["session_manager_instance_generation"],
         )
         self.assertIn(
             "D-Bus daemon instance ID changes on restart",
             self.exchange["freshness_and_resynchronization"]["bus_restart"],
         )
-        self.assertTrue(any("bus daemon" in item.lower() for item in self.exchange["explicitly_open"]))
+        self.assertTrue(any("credential dictionary keys" in item.lower() for item in self.exchange["explicitly_open"]))
 
 
 if __name__ == "__main__":
