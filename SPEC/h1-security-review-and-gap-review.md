@@ -10,33 +10,33 @@
 
 ## 1. Scope and result
 
-This review takes the 570 requirements currently classified H1_REVIEW_FIRST by the keyword-based triage queue and cross-references them against explicit requirement references in the 24-control Security Control Allocation Matrix. It joins only through declared requirement IDs/ranges in each control's requirements field. It does not infer mappings from similar wording.
+This review takes the 414 requirements currently classified H1_REVIEW_FIRST by the corrected content-only triage queue and cross-references them against explicit requirement references in the 24-control Security Control Allocation Matrix. It joins only through declared requirement IDs/ranges in each control's requirements field. It does not infer mappings from similar wording.
 
 | Measure | Result |
 |---|---:|
-| H1 requirements in scope | 570 |
-| Requirements with an explicit SCA requirement reference | 341 |
-| Requirements without an explicit SCA requirement reference | 229 |
-| Explicit-reference rate | 59.8% |
+| H1 requirements in scope | 414 |
+| Requirements with an explicit SCA requirement reference | 268 |
+| Requirements without an explicit SCA requirement reference | 146 |
+| Explicit-reference rate | 64.7% |
 | Linked logical controls | 24 / 24 |
 | Linked threat scenarios | 20 / 20 |
 | Linked planned verification scenarios | 41 / 41 |
 | Linked data/control flows | 37 / 37 |
 | Linked attack surfaces | 30 / 30 |
 
-The 341 mapped requirements create 448 requirement-to-control links because some requirements are explicitly allocated to multiple controls. The 59.8% figure is only explicit-reference presence in this matrix; it is not a security coverage, implementation or verification percentage.
+The 268 mapped requirements create 370 requirement-to-control links because some requirements are explicitly allocated to multiple controls. The 64.7% figure is only explicit-reference presence in this matrix; it is not a security coverage, implementation or verification percentage.
 
 ## 2. Domain breakdown
 
 | Review domain | H1 total | Explicit control reference | No explicit reference |
 |---|---:|---:|---:|
-| Hardware/platform/security integration | 278 | 157 | 121 |
-| Build/verification/reliability/lifecycle | 80 | 57 | 23 |
-| Security/privacy/identity | 94 | 77 | 17 |
-| Software/system | 51 | 13 | 38 |
-| Network/connectivity security | 37 | 37 | 0 |
+| Hardware/platform/security integration | 145 | 97 | 48 |
+| Build/verification/reliability/lifecycle | 83 | 61 | 22 |
+| Security/privacy/identity | 90 | 73 | 17 |
+| Software/system | 39 | 10 | 29 |
+| Network/connectivity security | 27 | 27 | 0 |
 | UX/accessibility/localization | 30 | 0 | 30 |
-| **Total** | **570** | **341** | **229** |
+| **Total** | **414** | **268** | **146** |
 
 Zero explicit mappings in a domain means only that the current SCA matrix does not list those requirement IDs in a control requirement field. It is not proof that no security relevance exists. In particular, UX/accessibility and non-security software/hardware requirements may need other assurance structures as well as security-control references.
 
@@ -56,16 +56,20 @@ These rows are deliberately not mapped through keyword similarity. Each is assig
 
 The review should check requirement ownership, applicability, intended market/hardware scope, threats/hazards, failure consequence, interfaces, acceptance criteria and evidence level. A requirement should not be force-fitted into a security control merely because it was triaged H1.
 
-## 5. Priority for the next human review pass
+## 5. Hardware-domain gap review
 
-- First, review the 121 hardware/platform/security integration gaps. Separate genuine security-boundary and hardware-trust gaps from requirements that belong to electrical safety, RF compliance, power, mechanical, camera/audio or other subsystem assurance.
-- Second, review the 38 software/system gaps and 30 UX/accessibility/localization gaps. Decide which require explicit privacy/security controls and which need functional/accessibility acceptance criteria instead.
-- Third, resolve the 23 build/reliability/lifecycle and 17 identity gaps, ensuring provisioning, updates, restore, erasure and ownership-transfer requirements have clear control/evidence ownership.
+The corrected crosswalk leaves 48 hardware/platform/security-domain H1 rows without an explicit SCA matrix reference. The companion [Hardware-Domain H1 Gap Review and Assurance Routing](hardware-h1-subsystem-review-and-assurance-routing.md) breaks them into 15 security-control candidate reviews, 23 safety/regulatory/physical reviews, 8 functional-platform-integration reviews and 2 power/performance reviews. The 15 candidate SCA relationships are proposals only; the remaining requirements route to the appropriate SAFE/INTG/PWR/PERF assurance structure. This avoids treating every hardware gap as a cybersecurity defect.
+
+## 6. Priority for the next human review pass
+
+- First, review the 48 hardware/platform/security integration gaps. Separate genuine security-boundary and hardware-trust gaps from requirements that belong to electrical safety, RF compliance, power, mechanical, camera/audio or other subsystem assurance.
+- Second, review the 29 software/system gaps and 30 UX/accessibility/localization gaps. Decide which require explicit privacy/security controls and which need functional/accessibility acceptance criteria instead.
+- Third, resolve the 22 build/reliability/lifecycle and 17 identity gaps, ensuring provisioning, updates, restore, erasure and ownership-transfer requirements have clear control/evidence ownership.
 - Keep the 37 network/connectivity security H1 items as explicitly allocated, but still review whether each control's current scope and test cases are sufficient.
 
 This is a recommended review sequence based on the size of the unreferenced groups, not a severity ranking or assignment of staff.
 
-## 6. Governance and evidence boundaries
+## 7. Governance and evidence boundaries
 
 The crosswalk is regenerated by tools/build_h1_security_review_crosswalk.py from the current priority queue, control matrix, threat model and data-flow map. Tests verify exact H1 set preservation, explicit-only mapping, reference integrity, deterministic generation and unchanged control states.
 
@@ -73,7 +77,7 @@ Before G0, permitted work remains documentation review, architecture analysis, b
 
 G0 remains BLOCKED; ADR-0031 remains PROPOSED; P0 remains NOT_STARTED. No Product Owner approval, architecture authority appointment, maintainer assignment, risk acceptance, control implementation, runtime enforcement or independent security assessment is created by this review.
 
-## 7. References
+## 8. References
 
 - [System-wide Security Threat Model](system-security-threat-model.md)
 - [System Data-Flow and Attack-Surface Map](system-data-flow-and-attack-surface-map.md)
@@ -81,4 +85,5 @@ G0 remains BLOCKED; ADR-0031 remains PROPOSED; P0 remains NOT_STARTED. No Produc
 - [Security Implementation Roadmap](security-implementation-roadmap.md)
 - [Requirement Traceability Gap Analysis](requirement-traceability-gap-analysis.md)
 - [Requirement Review Priority and Dependency Queue](requirement-review-priority-and-dependency-queue.md)
+- [Hardware-Domain H1 Gap Review and Assurance Routing](hardware-h1-subsystem-review-and-assurance-routing.md)
 - [tests/README.md](../tests/README.md)
