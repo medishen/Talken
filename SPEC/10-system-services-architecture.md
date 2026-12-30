@@ -477,3 +477,14 @@ Every critical logical service contract must be validated for authorization, typ
 Fault-injection tests must confirm isolation: failure of an optional camera, media or sensor provider must not cascade into authentication, core telephony, recovery or unrelated services. Clients must not mistake stale cached properties for live authoritative state. Progress/operation handles must survive client disconnect and reconnect according to the API contract.
 
 Test procedures, execution metadata and release evidence follow [26 — Testing Strategy, Quality Assurance and Verification Engineering](26-testing-strategy-quality-assurance-and-verification-engineering.md). Issue #54 remains the canonical service readiness/restart/fault work item; ADR-0023 is PROPOSED.
+
+
+## 21. Health, metrics and diagnostics service contracts (Stage 27)
+
+Every critical logical service SHOULD publish compact, versioned health/readiness information through its existing authorized service contract. Health MUST distinguish process existence from readiness and represent critical dependency state, staleness and degraded/unavailable behavior.
+
+The Diagnostics Coordinator is a logical cross-service collection/export responsibility; it does not become the authoritative owner of service data, security events, privacy history, keys or permission decisions. It queries providers through approved APIs and handles bounded collection, redaction, bundle manifest, authorization, cancellation and expiry.
+
+Service logs use stable event codes and structured fields; metrics use documented units and low-cardinality dimensions. Trace context may cross asynchronous D-Bus operations where enabled, but is bounded and contains no identity or secret data. A telemetry/diagnostic backend failure must never block the service operation.
+
+See [27 — Observability, Diagnostics, Logging and Crash Reporting](27-observability-diagnostics-logging-and-crash-reporting.md), Issue #54 and ADR-0024 (PROPOSED).
