@@ -470,3 +470,10 @@ The input architecture MUST support semantic alternatives to precision touch and
 Haptic feedback is optional, configurable and never the sole carrier of critical information. External switches, keyboards, pointing devices and Braille peripherals remain subject to driver, transport and target-platform validation; this document does not select a device or physical control layout.
 
 See [22 — Accessibility, Assistive Technology and Inclusive Interaction](22-accessibility-assistive-technology-and-inclusive-interaction.md) for normative accessibility requirements and workflow validation.
+
+
+## Internationalized input and text direction (Stage 23)
+
+Input-method selection MUST be independent of UI language and locale. IME composition, candidate selection, commit/cancel and focus restoration must be handled through documented toolkit interfaces. RTL layout must not invalidate hit targets, navigation order or touch coordinate transforms; text direction is distinct from overall layout direction. Secure authentication fields must use trusted input paths and protect composition data.
+
+See [23 — Internationalization, Localization and Regional Adaptation](23-internationalization-localization-and-regional-adaptation.md).
