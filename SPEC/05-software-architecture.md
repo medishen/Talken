@@ -137,6 +137,8 @@ The service inventory, D-Bus contracts, data ownership, and portal boundary are 
 
 ## 8. Cellular and connectivity software
 
+The complete radio and RF architecture, including SIM/eSIM, Wi-Fi, Bluetooth, GNSS, NFC, baseband isolation, regional bands, coexistence, and compliance, is defined in [15 — Connectivity, Radio and RF Architecture](15-connectivity-radio-and-rf-architecture.md).
+
 ### 8.1 Network management
 
 NetworkManager is selected as the initial network connection manager for supported network interfaces.
