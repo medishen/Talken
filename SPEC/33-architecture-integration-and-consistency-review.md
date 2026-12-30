@@ -234,7 +234,7 @@ After the manual review, a deterministic Python-standard-library validator and u
 
 The first Actions run exposed ten requirement namespaces that were used by requirements but absent from the formal SPEC namespace registry: TRUST, KEY, NET, APPNET, DNS, VPN, WIFI, PRIVNET, A11Y and L10N. These were added to SPEC/README.md as explicit registrations, and the namespace test was expanded.
 
-The successful run for commit `c5779ededb8b8b723a159d69dd440f623d365469` reported:
+The latest successful run at this review point is [run #7](https://github.com/medishen/Talken/actions/runs/52734311546) for commit `fccd9ab0b59a102838bf654b2827ded91274e880`; it reported:
 
 | Check | Result |
 |---|---:|
