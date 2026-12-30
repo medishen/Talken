@@ -473,25 +473,17 @@ The exact legal and standards matrix remains OPEN until target markets, product 
 
 ## 15. Requirements
 
-### 15.1 Power-management requirements
+### 15.1 Power-management requirement ownership
 
-| ID | Requirement | Verification direction |
-|---|---|---|
-| PWR-018 | Battery safety protection MUST remain effective without Linux, user space, or a network connection. | Hardware fault and power-removal tests |
-| PWR-019 | Charging MUST follow the selected cell/pack chemistry and supplier limits. | Charger profile and cell-supplier review |
-| PWR-020 | The system MUST use a controlled power path between external input, system rails, and battery charging. | Power-path transition and load test |
-| PWR-021 | Input and battery charge current MUST respect the most restrictive source, cable, connector, charger, cell, thermal, and system limit. | Electrical and thermal characterization |
-| PWR-022 | Battery and external-source telemetry MUST be exposed through documented kernel-to-userspace interfaces. | Driver and power-supply ABI test |
-| PWR-023 | SoC, SoH, capacity, and cycle information MUST have documented definitions, accuracy, validity, and unknown-state behavior. | Gauge characterization |
-| PWR-024 | Battery charge/health information MUST be available through a trusted system API and user-facing surface. | API, privacy, and UI tests |
-| PWR-025 | Charging MUST remain safe in supported powered-off, suspend, recovery, and OS-failure states. | State-transition and fault-injection tests |
-| PWR-026 | If EU smartphone scope applies, the product MUST provide an optional user-selectable feature to terminate charging at 80% of full capacity. | Regulatory and user-setting test |
-| PWR-027 | If EU smartphone scope applies, once the battery is full the default power-management behavior MUST stop supplying further charge power until charge falls below 95% of maximum charge capacity. | Charging-policy test |
-| PWR-028 | If EU smartphone scope applies, required battery manufacture, first-use, full-cycle, and measured SoH information MUST be end-user accessible. | Data and Settings verification |
-| PWR-029 | Compatible replacement batteries MUST NOT be blocked by software part-pairing that impedes replacement, subject to legitimate safety compatibility checks and applicable law. | Replacement-pack and software authorization test |
-| PWR-030 | USB-C/USB-PD behavior MUST meet applicable target-market charging requirements and preserve safe source/cable negotiation. | Compatibility and regulatory test |
-| PWR-031 | The prototype MUST permit reproducible measurement of battery, input, and major system power behavior. | Instrumentation review and measurement test |
-| PWR-032 | Charging policy MUST reduce or stop charge as required by battery and system thermal limits. | Temperature-chamber and fault tests |
+The `PWR-xxx` namespace is normatively owned by [06 — Power Architecture](06-power-architecture.md). Its requirements MUST be defined exactly once in that canonical document; this battery specification MUST NOT redefine or duplicate them.
+
+The battery and charging design in this document implements and provides domain-specific verification detail for the following canonical requirements:
+
+- **PWR-018..PWR-025:** independent battery protection, chemistry-constrained charging, controlled power path, telemetry, health-data semantics, and safe behavior across powered-off, suspend, recovery, and operating-system failure states.
+- **PWR-026..PWR-029:** conditional EU smartphone charging-limit and battery-information obligations, plus replacement-battery compatibility.
+- **PWR-030..PWR-032:** USB-C/USB Power Delivery compliance, reproducible electrical measurement, and thermal charging policy.
+
+The statements and test procedures in Sections 6–14 and 17–19 of this document provide battery-domain design context; they do not create a second normative definition of those PWR identifiers. When a PWR requirement changes, update SPEC/06 as the source of truth and review this document for impact.
 
 ### 15.2 Battery and charging hardware requirements
 
