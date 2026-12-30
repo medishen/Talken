@@ -58,6 +58,16 @@ Only BOUND + TRUSTED_SYSTEM_SHELL + ACTIVE for the exact live invocation connect
 
 A D-Bus unique name is meaningful only in the lifetime of its originating bus connection. A PID or UID by itself is not a durable identity and must not be used to bind a request to a session.
 
+### Verifying the original bus connection
+
+Session Manager must not trust a UID, PID or security label simply because Identity & Profile Service forwarded it in an internal request. It must independently query the **originating system-bus daemon** for the exact unique sender name observed on the original method invocation, using the standard `org.freedesktop.DBus.GetConnectionCredentials` method. The method returns the credentials the bus can determine; the D-Bus specification explicitly allows credentials to be omitted when they cannot be determined. Consequently, the platform's required credential set must be documented, and absence of a required value means deny rather than silently downgrade.
+
+For the enforcing production profile, the required evidence must include the connection's Unix user identity, process identity and SELinux security label. The exact credential dictionary keys and supported security-label representation are platform-profile outputs; they must not be guessed from a successful call with a partial dictionary.
+
+Session Manager must also obtain the originating bus daemon's unique instance ID using `org.freedesktop.DBus.GetId`. The unique connection name is not reused during a single bus instance's lifetime, but a restarted daemon is a new naming domain. Every binding generation and internal session reference must therefore be scoped to the bus instance ID as well as the Session Manager instance generation.
+
+The trusted shell must exclusively control the D-Bus connection. Its connection file descriptor must not be inherited, transferred, proxied or shared with installable applications or another untrusted process. The exact process/FD enforcement mechanism remains OPEN. If the platform cannot establish that exclusivity boundary, the connection is not eligible for interactive profile authorization.
+
 ## 5. Authentication Service state result
 
 The Authentication Service response is associated with the generation-bound internal session reference and includes:
@@ -183,4 +193,5 @@ Resolve these through Issues #35, #41, #49 and #54 after the platform/build base
 - [D-Bus contracts overview](README.md)
 - [SPEC/08 — Data and Identity](../../SPEC/08-data-and-identity-architecture.md)
 - [SPEC/10 — System Services](../../SPEC/10-system-services-architecture.md)
+- [D-Bus Specification — GetConnectionCredentials, GetId and unique connection names](https://dbus.freedesktop.org/doc/dbus-specification.html)
 - Issues: #35, #41, #49, #54, #143, #166, #168
