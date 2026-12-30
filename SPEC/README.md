@@ -28,7 +28,7 @@ The specification defines what TALKEN is intended to be, the constraints that sh
 | [13 — Mechanical and Industrial Design Architecture](13-mechanical-and-industrial-design-architecture.md) | Enclosure, packaging, battery integration, RF/thermal/acoustic co-design, repairability, manufacturing, and mechanical verification | Draft |
 | [14 — Battery, Charging and Energy Storage Architecture](14-battery-charging-and-energy-storage-architecture.md) | Battery pack, independent protection, charger and power path, USB-C/PD, fuel gauge, charging policy, health, and validation | Draft |
 | [15 — Connectivity, Radio and RF Architecture](15-connectivity-radio-and-rf-architecture.md) | Cellular, SIM/eSIM, Wi-Fi, Bluetooth, GNSS, NFC, RF front-end, antennas, coexistence, privacy, and regional compliance | Draft |
-| [16 — Audio and Acoustic Architecture](16-audio-and-acoustic-architecture.md) | ALSA/ASoC, PipeWire/WirePlumber, call audio, routing policy, acoustic hardware, privacy, power, and validation | Draft |
+| [16 — Audio and Acoustic Architecture](16-audio-and-acoustic-architecture.md) | ALSA/ASoC, PipeWire/WirePlumber, call audio, routing policy, acoustic hardware, privacy, power, and validation | Draft |\n| [17 — Camera and Imaging Architecture](17-camera-and-imaging-architecture.md) | Sensors, optics, ISP, Linux camera pipeline, Camera Service, app permissions, image/video capture, privacy, power, thermal behavior, and validation | Draft |
 | [Decisions](decisions/README.md) | Architecture Decision Records (ADRs) | Active |
 
 Additional electrical, power, mechanical, manufacturing, security, and validation specifications will be added as their requirements become sufficiently defined.
@@ -62,13 +62,13 @@ Requirements use stable identifiers:
 - `HW-xxx`: hardware requirements, including display/input HW-070..HW-086, mechanical/industrial design HW-087..HW-112, battery/charging HW-113..HW-121, and radio/RF HW-122..HW-131.
 - `RAD-xxx`: radio, connectivity, baseband, SIM/eSIM, privacy, coexistence, and regulatory requirements RAD-001..RAD-024.
 - `SW-xxx`: software requirements.
-- `PWR-xxx`: power and energy-management requirements, including battery/charging policy PWR-018..PWR-037.
+- `PWR-xxx`: power and energy-management requirements, including battery/charging policy PWR-018..PWR-037, audio PWR-038..PWR-040, and camera PWR-041..PWR-043.
 - `UX-xxx`: user-experience requirements.
 - `SEC-xxx`: security and privacy requirements.
 - `IDN-xxx`: data, identity, and owner-account requirements.
-- `APP-xxx`: application platform, packaging, sandbox, permission, and lifecycle requirements.
-- `SRV-xxx`: system-service boundaries, APIs, authorization, and lifecycle requirements, including radio service contracts SRV-021..SRV-028 and audio policy contracts SRV-029..SRV-032.
-- `AUD-xxx`: audio, acoustics, telephony audio, privacy, routing, and acoustic validation requirements AUD-001..AUD-026.
+- `APP-xxx`: application platform, packaging, sandbox, permission, and lifecycle requirements, including camera access APP-024.
+- `SRV-xxx`: system-service boundaries, APIs, authorization, and lifecycle requirements, including radio service contracts SRV-021..SRV-028, audio policy contracts SRV-029..SRV-032, and camera service contracts SRV-033..SRV-038.
+- `AUD-xxx`: audio, acoustics, telephony audio, privacy, routing, and acoustic validation requirements AUD-001..AUD-026.\n- `CAM-xxx`: camera hardware, imaging pipeline, capture, privacy, performance, and validation requirements CAM-001..CAM-024.
 - `VAL-xxx`: verification and validation requirements.
 
 Identifiers should remain stable when wording changes. Retired requirements should be marked as such rather than having their identifiers reused.
