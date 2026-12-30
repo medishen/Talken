@@ -152,7 +152,7 @@ class SystemDataFlowMapTests(unittest.TestCase):
             "21-privacy-controls-permissions-and-security-transparency.md",
             "27-observability-diagnostics-logging-and-crash-reporting.md",
         ):
-            self.assertIn(name, self.model["references"])
+            self.assertIn(f"SPEC/{name}", self.model["references"])
 
 
 if __name__ == "__main__":
