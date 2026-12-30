@@ -299,3 +299,12 @@ The permission and dashboard experience MUST support localization, RTL layouts a
 - [20 — Connectivity and Network Security Architecture](20-connectivity-and-network-security-architecture.md)
 - [ADR-0018 — Privacy Controls and Permission Transparency](decisions/ADR-0018-privacy-controls-and-permission-transparency.md)
 - Issues #47, #101, #112 and the Stage 21 implementation/validation issues.
+
+
+## 19. Diagnostics and privacy-history separation (Stage 27)
+
+Owner-facing privacy access history remains distinct from operational logs, security-event records, metrics, traces and crash diagnostics. Camera/microphone/location/clipboard access history continues to be sourced from authoritative Permission/Portal Broker and domain-service state; general telemetry is not a substitute for that history.
+
+The diagnostics pipeline MUST NOT duplicate resource payloads, precise location samples, clipboard contents, messages, media or biometric/authentication material. A diagnostic bundle may include a minimized event reference or summary only where the owner explicitly selects it and policy permits it.
+
+Local diagnostics and bundle export are owner-controlled, previewed and protected. Remote telemetry remains disabled by default. See [27 — Observability, Diagnostics, Logging and Crash Reporting](27-observability-diagnostics-logging-and-crash-reporting.md), ADR-0024 (PROPOSED), and Issues #128 and #150.
