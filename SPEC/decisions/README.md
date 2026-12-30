@@ -17,6 +17,7 @@ An ADR records not only the selected option, but also the context, constraints, 
 - [ADR-0009 — Compositor-Centered Display and Input Pipeline](ADR-0009-display-input-pipeline.md) — PROPOSED
 - [ADR-0010 — Serviceable Modular Mechanical Architecture](ADR-0010-serviceable-mechanical-architecture.md) — PROPOSED
 - [ADR-0011 — Hardware-Enforced Battery Safety and System-Managed Energy Policy](ADR-0011-battery-safety-and-energy-policy.md) — PROPOSED
+- [ADR-0012 — Brokered Multi-Radio Architecture and Baseband Isolation](ADR-0012-brokered-radio-and-baseband-isolation.md) — PROPOSED
 
 ## When to create an ADR
 
