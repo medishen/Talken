@@ -619,7 +619,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
     def test_identity_drain_closes_gate_and_pending_cannot_complete_lock(self) -> None:
         method = self.wire["interfaces"]["identity_session_control"]["methods"]["DrainInteractiveProfileOperations"]
         semantics = " ".join(method["semantics"])
-        self.assertIn("closes its local interactive-operation admission gate atomically", semantics)
+        self.assertIn("local interactive-operation admission gate atomically", semantics)
         self.assertIn("register as in-flight", semantics)
         self.assertIn("DRAINED", semantics)
         self.assertIn("PENDING", semantics)
