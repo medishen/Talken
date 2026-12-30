@@ -247,7 +247,7 @@ A test status must be one of planned, implemented, executed, passed, failed, blo
 1. Close G0 review findings and register the remaining OPEN decisions.
 2. Select an experiment market/operator assumption and define the first essential phone workflows.
 3. Build the candidate-platform matrix and shortlist; reject unsupported mandatory paths early.
-4. Start P0 in parallel: pin the Yocto software baseline, build/test harness, service contracts and shell skeleton.
+4. Prepare the P0 backlog, work-package dependencies and evidence contracts while G0 is pending; begin P0 implementation only after the G0 baseline and entry authority are explicitly approved. After G0, P0 may run in parallel with G1 market/platform evidence work.
 5. Run P1 on candidate development hardware; prove the kernel/BSP and critical Linux subsystem paths.
 6. Update architecture requirements with measured hardware evidence; accept platform-specific ADRs.
 7. Design and review integrated PCB, RF, battery, enclosure, thermal and acoustic system.
@@ -255,7 +255,7 @@ A test status must be one of planned, implemented, executed, passed, failed, blo
 9. Revisit open decisions and product scope using prototype evidence.
 10. Only then plan P3 product qualification and production readiness.
 
-P0 work can start without waiting for SoC selection. P1 requires a selected experiment platform. P2 requires the integrated hardware/safety and regional assumptions. P3 requires production-intent design and a conformity plan.
+After G0 is accepted, P0 implementation can proceed without waiting for SoC selection. Before G0, only planning, specification and non-executing preparation are authorized. P0 host/emulator evidence does not satisfy G2: G2 explicitly requires repeatable boot on the exact candidate board revision. P1 requires an approved experiment platform. P2 requires integrated hardware/safety and regional assumptions. P3 requires production-intent design and a conformity plan.
 
 ## 9. Decision and change control
 
@@ -354,9 +354,10 @@ The following register is the initial accountable backlog at the 2026-12-30 docu
 
 ### Immediate work that can proceed now
 
-- **P0:** start the reproducible software integration, test harness, service contracts, shell and owner workflow through Issue #166 and the existing prototype Issue #23.
-- **In parallel:** establish the market/operator assumptions (OPN-001), complete platform evidence collection (OPN-002), and run the cross-spec/traceability G0 review (OPN-018).
-- **Do not block P0** on final modem, battery, display, camera, filesystem or SoC selection. Do not use P0 results to claim those hardware paths are validated.
+- **P0 planning:** prepare the work breakdown, review dependencies and specify test/evidence contracts through #166 and #23. This planning may proceed while G0 approval is pending; it does not authorize product builds, image execution or P0 test claims.
+- **G0 approval:** obtain explicit prototype-charter approval in #164 and named decision authority/maintainer disposition in #165. Only after G0 is recorded as passed may P0 implementation begin.
+- **After G0:** start the pinned build, harness, service-contract, shell and vertical-slice work packages in Section 15. This work does not wait for final SoC/modem/battery/display/camera selection.
+- **Evidence boundary:** P0 host/QEMU results do not prove physical display/input, RF, modem/voice, battery/charging, acoustic/audio, camera/ISP, GNSS, thermal, deep suspend or flash-controller durability. P0 does not pass G2, which requires boot on an exact candidate board revision.
 - **Do not start P2** until G1 platform/market assumptions and safety design review are approved.
 
 The accountable role must be assigned in GitHub before a work item is treated as actively owned. If the role is not staffed, record that as an explicit project risk rather than assigning a fictitious owner.
@@ -453,4 +454,118 @@ For every canonical issue linked from OPN-001..OPN-018:
 3. Maintainers are assigned to OPN-001, OPN-002, OPN-017, OPN-018 and the P0-critical test/build/service work before P0 is declared staffed.
 4. Hardware/market-dependent OPN items remain evidence-gated for G1–G4; do not force premature component choices.
 5. Update the OPN register and issue assignees together, then re-evaluate G0 using the G0 table above.
+
+
+## 15. P0 implementation breakdown and first vertical slice
+
+- Status: **PLANNING BASELINE — implementation is blocked until G0 is explicitly passed**
+- Parent work: [#166 — P0 reproducible software integration](https://github.com/medishen/Talken/issues/166)
+- Broad prototype integration: [#23](https://github.com/medishen/Talken/issues/23)
+- Charter/authority blockers: [#164](https://github.com/medishen/Talken/issues/164), [#165](https://github.com/medishen/Talken/issues/165)
+
+This section decomposes P0 into reviewable packages. It is an execution plan, not evidence that a build, emulator image, service or UI exists.
+
+### 15.1 P0 authorization boundary
+
+Before G0 passes, permitted work is limited to documentation, backlog preparation, architecture review, interface design and non-executing engineering planning. Do not begin a product Yocto build, create a runnable product image, execute P0 qualification tests or report P0 implementation progress as started.
+
+P0 implementation entry requires:
+- explicit approval or revision of ADR-0031 and the P0–P3/G0–G5 charter in #164;
+- a recorded G0 disposition showing the required approval authority and owner-accountability blockers addressed under #165;
+- named maintainers for the build, verification and software-integration work packages, or an explicitly accepted unstaffed-risk disposition;
+- development-only credentials/trust material and a clear separation from production signing, provisioning and owner secrets.
+
+Once G0 passes, P0 may proceed in parallel with G1 market and platform evidence collection. It does not require final handset SoC, modem, battery, display or enclosure selection.
+
+### 15.2 P0 evidence goal and limits
+
+P0 shall produce a repeatable **build → boot → interact → test → preserve evidence** software loop on a declared host/emulator configuration.
+
+P0 completion is not a pass of G2. The current G2 definition requires repeatable boot on an exact candidate board revision, in addition to the build, inventory, artifact, SBOM, provenance and recovery evidence. QEMU/host results are lower-level software evidence and must remain separately labeled.
+
+P0 also does not by itself satisfy G3. G3 requires the core phone software vertical path, including real owner enrollment/unlock and the relevant security boundaries, permission/portal contracts, app sandbox/runtime evidence, persistent-data transaction/restore behavior and workload/power-aware behavior at the evidence level applicable to that gate. A synthetic P0 test identity is not production owner enrollment.
+
+### 15.3 Work-package map
+
+| Package | Purpose and bounded output | Canonical work |
+|---|---|---|
+| P0-WP-00 — approval and staffing | Approve the charter, define decision authority, assign maintainers and document accepted unstaffed risks. No product implementation before completion. | #164, #165, #166 |
+| P0-WP-01 — locked build foundation | Evaluate/pin the initial Yocto/OpenEmbedded inputs, host environment, source mirrors, minimal TALKEN layer/image target and development-only artifact identity. Do not select target SoC/BSP through this work. | #139 |
+| P0-WP-02 — automation and test substrate | Define trusted/untrusted CI boundaries, host/contract/image/QEMU test harness and machine-readable test/evidence records. Current documentation CI is not a product build workflow. Populate traceability only when real test cases exist. | #140, #143, #144 |
+| P0-WP-03 — service contract substrate | Establish the first canonical D-Bus XML contract, authorization policy, typed errors, readiness/restart/resync semantics and privacy-safe event/health schema. Start with only the service interfaces required by the vertical slice. | #41, #49, #54, #147 |
+| P0-WP-04 — session shell | Bring up a minimal Qt 6 / Qt Quick session shell over a documented Wayland compositor in the emulated image, with systemd/session lifecycle and a Settings entry. This is not a production UI or physical display qualification. | [#167 — Qt Quick session shell](https://github.com/medishen/Talken/issues/167) |
+| P0-WP-05 — owner Settings vertical slice | Demonstrate a synthetic development-owner session changing one low-risk setting through the shell and versioned D-Bus Settings Service, with service-owned persistence, restart/reboot resynchronization and failure-before/after-commit checks. | [#168 — owner Settings persistence slice](https://github.com/medishen/Talken/issues/168) |
+| P0-WP-06 — persistence and resilience evidence | Add scoped crash-consistency, failure-injection, restart and regression scenarios. Emulator results must be labeled as software/model evidence, not flash-controller or physical power-loss qualification. | #146, #156, #54, #144 |
+| P0-WP-07 — broader architecture experiments | Record bounded results for owner-enrollment state transitions, app identity/sandbox mapping, portal APIs and Flatpak/runtime compatibility. These experiments must not be silently treated as production security qualification; their full G3 requirements remain. | #37, #43, #137, #23 |
+
+### 15.4 Dependency order
+
+The minimum dependency order for the first vertical slice is:
+
+1. **Governance:** #164 and #165 establish G0 approval, decision authority and staffed ownership.
+2. **Build inputs:** #139 defines the locked input set and minimal buildable image target.
+3. **Automation and evidence:** #140, #143 and #144 establish the pipeline/harness and test-result contract around the real build target.
+4. **Service contract:** #41, #49, #54 and #147 define the security, interface, lifecycle and health semantics used by the first service.
+5. **Session shell:** #167 consumes the build image, session lifecycle and canonical service contracts.
+6. **Vertical workflow:** #168 integrates shell, synthetic test-owner context, service API, persistence and recovery behavior.
+7. **Resilience regression:** #146 and #156 verify failure boundaries and transaction recovery, with evidence typed to host/emulator limits.
+
+Packages may be designed in parallel. Their implementation dependencies must not be bypassed merely to make a demonstration appear earlier.
+
+### 15.5 First P0 vertical slice — authoritative Settings workflow
+
+The first end-to-end proof is intentionally narrow:
+
+- The emulator boots an image whose exact source manifest, tool versions, configuration and artifact digest are recorded.
+- systemd starts the declared D-Bus and graphical session components.
+- The TALKEN shell starts automatically and presents a system-owned Settings view.
+- A synthetic development-owner session is established using test-only identity material. It must not expose real personal data or production credentials.
+- The user changes one low-risk Settings value through a canonical, versioned D-Bus API.
+- The Settings Service is the sole logical owner/writer of that value and acknowledges success only after its documented commit point.
+- The client resynchronizes after the service is restarted; after emulator reboot it observes the authoritative value within the documented virtual-storage model.
+- A failure injected before commit preserves the previous committed value. A failure after commit recovers the new committed value without a partial or duplicate update.
+- Logs, structured test results and evidence references identify the exact build, emulator configuration and test execution.
+
+The first setting and backing-store implementation are selected during implementation review. This prototype does not select the final product database, filesystem, storage medium or transaction engine.
+
+### 15.6 QEMU and architecture selection boundary
+
+The P0 emulator machine is a development/test target, not a product hardware decision. Evaluate available Yocto machine models (for example, x86-64 and AArch64 QEMU targets) against layer/toolchain support, Qt/Wayland behavior, test availability, build cost and relevance to software compatibility. Record the chosen target, alternatives, limitations and a migration/retest strategy.
+
+Do not infer a production CPU architecture, SoC, BSP, board, GPU, display controller or kernel vendor from the selected emulator target. A later P1 platform ADR must independently qualify the candidate board.
+
+### 15.7 Required P0 deliverables
+
+- Immutable build-input manifest and documented build environment.
+- Minimal development image and reproducible build instructions; reproducibility claims require independent clean-build comparison.
+- Emulator boot record with machine model, QEMU version, virtual devices and limitations.
+- Canonical D-Bus XML, authorization rules, generated client/build artifacts where used, and compatibility tests.
+- Minimal shell/session implementation and readiness diagnostics.
+- The completed Settings vertical-slice test cases and execution records.
+- Relevant SBOM, package/license inventory, source/build provenance and artifact digests.
+- Failure/restart/persistence test results with test IDs and retained evidence.
+- A requirement-to-test traceability update based only on real test cases; no fabricated pass status.
+- Updated risk register separating host/emulator-proven software behavior from all NOT VERIFIED hardware claims.
+
+### 15.8 P0 exclusions and NOT VERIFIED register
+
+P0 does not qualify or prove:
+- physical boot ROM, secure boot fuses, TEE/SE/RPMB, production key custody or anti-rollback hardware;
+- production owner enrollment, real biometric/PIN security, CE key availability or BFU/AFU guarantees on hardware;
+- production SELinux enforcement and per-app Flatpak isolation unless the exact image policy and adversarial tests demonstrate that specific claim;
+- physical display panel, touch controller, buttons, input latency, brightness or color behavior;
+- modem registration, SIM/eSIM, cellular voice/IMS, emergency calling, RF, antenna, SAR or operator acceptance;
+- codec, microphone, speaker, acoustic performance or physical call-audio path;
+- camera sensor, ISP, optics or capture quality;
+- GNSS RF, physical sensor accuracy or calibration;
+- PMIC, battery, charging safety, thermal design, electrical/mechanical safety or measured device energy;
+- physical suspend residency, wake sources, flash-controller endurance, physical power-cut durability or integrated RAUC rollback on target hardware.
+
+Any emulator representation of these capabilities must be labeled mock, virtual, unavailable or NOT VERIFIED as appropriate.
+
+### 15.9 P0 completion review
+
+Recommend P0 complete only when the required P0 deliverables exist, the Settings vertical slice and defined failure/restart/persistence tests have retained results, traceability rows reference actual test executions, and known limitations/risks are reviewed by the designated project authority.
+
+P0 completion is a software-integration milestone recommendation. It does not automatically pass G2 or G3, approve a hardware platform, close G1/G4/G5, or change any PROPOSED ADR to ACCEPTED.
 
