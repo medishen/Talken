@@ -30,6 +30,7 @@ The specification defines what TALKEN is intended to be, the constraints that sh
 | [15 — Connectivity, Radio and RF Architecture](15-connectivity-radio-and-rf-architecture.md) | Cellular, SIM/eSIM, Wi-Fi, Bluetooth, GNSS, NFC, RF front-end, antennas, coexistence, privacy, and regional compliance | Draft |
 | [16 — Audio and Acoustic Architecture](16-audio-and-acoustic-architecture.md) | ALSA/ASoC, PipeWire/WirePlumber, call audio, routing policy, acoustic hardware, privacy, power, and validation | Draft |
 | [17 — Camera and Imaging Architecture](17-camera-and-imaging-architecture.md) | Sensors, optics, ISP, Linux camera pipeline, Camera Service, app permissions, image/video capture, privacy, power, thermal behavior, and validation | Draft |
+| [18 — Location and Sensor Architecture](18-location-and-sensor-architecture.md) | GNSS, location providers, motion/environmental sensors, Linux IIO, Sensor and Location Services, permissions, fusion, privacy, power, calibration, and validation | Draft |
 | [Decisions](decisions/README.md) | Architecture Decision Records (ADRs) | Active |
 
 Additional electrical, power, mechanical, manufacturing, security, and validation specifications will be added as their requirements become sufficiently defined.
@@ -63,14 +64,16 @@ Requirements use stable identifiers:
 - `HW-xxx`: hardware requirements, including display/input HW-070..HW-086, mechanical/industrial design HW-087..HW-112, battery/charging HW-113..HW-121, and radio/RF HW-122..HW-131.
 - `RAD-xxx`: radio, connectivity, baseband, SIM/eSIM, privacy, coexistence, and regulatory requirements RAD-001..RAD-024.
 - `SW-xxx`: software requirements.
-- `PWR-xxx`: power and energy-management requirements, including battery/charging policy PWR-018..PWR-037, audio PWR-038..PWR-040, and camera PWR-041..PWR-043.
+- `PWR-xxx`: power and energy-management requirements, including battery/charging policy PWR-018..PWR-037, audio PWR-038..PWR-040, and camera PWR-041..PWR-043, and location/sensor PWR-044..PWR-046.
 - `UX-xxx`: user-experience requirements.
 - `SEC-xxx`: security and privacy requirements.
 - `IDN-xxx`: data, identity, and owner-account requirements.
-- `APP-xxx`: application platform, packaging, sandbox, permission, and lifecycle requirements, including camera access APP-024.
-- `SRV-xxx`: system-service boundaries, APIs, authorization, and lifecycle requirements, including radio service contracts SRV-021..SRV-028, audio policy contracts SRV-029..SRV-032, and camera service contracts SRV-033..SRV-038.
+- `APP-xxx`: application platform, packaging, sandbox, permission, and lifecycle requirements, including camera access APP-024 and location/sensor access APP-025.
+- `SRV-xxx`: system-service boundaries, APIs, authorization, and lifecycle requirements, including radio service contracts SRV-021..SRV-028, audio policy contracts SRV-029..SRV-032, camera service contracts SRV-033..SRV-038, and location/sensor service contracts SRV-039..SRV-044.
 - `AUD-xxx`: audio, acoustics, telephony audio, privacy, routing, and acoustic validation requirements AUD-001..AUD-026.
 - `CAM-xxx`: camera hardware, imaging pipeline, capture, privacy, performance, and validation requirements CAM-001..CAM-024.
+- `SNS-xxx`: physical sensor interfaces, sampling, calibration, permissions, power, and validation requirements SNS-001..SNS-022.
+- `LOC-xxx`: GNSS, location providers, provenance, accuracy, permissions, emergency location, power, and validation requirements LOC-001..LOC-020.
 - `VAL-xxx`: verification and validation requirements.
 
 Identifiers should remain stable when wording changes. Retired requirements should be marked as such rather than having their identifiers reused.
