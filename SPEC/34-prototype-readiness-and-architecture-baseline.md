@@ -458,6 +458,8 @@ For every canonical issue linked from OPN-001..OPN-018:
 
 The human decision, authority appointment, maintainer assignment and G0 re-evaluation mechanics are consolidated in the [G0 Decision and Sign-off Pack](g0-decision-and-signoff-pack.md), with a machine-readable companion. The pack is preparatory only: its approval fields remain blank, the G0 findings remain unchanged, and it does not authorize P0.
 
+The G0-006 requirement coverage gap is inventoried separately in the [Requirement Traceability Gap Analysis](requirement-traceability-gap-analysis.md) and [752-row gap register](../tests/traceability-gap-register.csv). These are planning artifacts with heuristic candidate routes; only domain-owner/QA-reviewed real test or analysis/inspection records may be added to `tests/traceability.csv`. No pre-G0 execution is authorized by this planning work.
+
 ## 15. P0 implementation breakdown and first vertical slice
 
 - Status: **PLANNING BASELINE — implementation is blocked until G0 is explicitly passed**
