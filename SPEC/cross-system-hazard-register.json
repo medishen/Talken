@@ -6,8 +6,8 @@
   "counts": {
     "cross_system_scenarios": 12,
     "linked_parent_hazard_ids": 11,
-    "requirements_with_unassessed_severity": 12,
-    "requirements_with_unassessed_likelihood": 12
+    "scenarios_with_unassessed_severity": 12,
+    "scenarios_with_unassessed_likelihood": 12
   },
   "phase_counts": {
     "P1_CANDIDATE_BOARD_OR_LATER": 10,
