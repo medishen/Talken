@@ -49,6 +49,7 @@ The specification defines what TALKEN is intended to be, the constraints that sh
 | [34 — Prototype Readiness and Architecture Baseline](34-prototype-readiness-and-architecture-baseline.md) | P0–P3 prototype tiers, G0–G5 gates, evidence packages, blockers and next implementation sequence | Draft |
 | [System-wide Security Threat Model](system-security-threat-model.md) | Companion asset inventory, trust-boundary map, STRIDE threat register, qualitative priorities, residual risks and verification plan; SPEC/07 remains normative | PROPOSED |\n| [Decisions](decisions/README.md) | Architecture Decision Records (ADRs) | Active |
 | [System Data-Flow and Attack-Surface Map](system-data-flow-and-attack-surface-map.md) | Companion logical flow register, sensitivity classes, untrusted ingress and attack-surface inventory; not observed runtime paths | PROPOSED |
+| [Security Control Allocation and Verification Matrix](security-control-allocation-and-verification-matrix.md) | Allocates all threat, data-flow and attack-surface records to logical controls, owners, requirements, verification scenarios and evidence; allocation is not implementation | PROPOSED |
 
 Additional electrical, power, mechanical, manufacturing, security, and validation specifications will be added as their requirements become sufficiently defined.
 
