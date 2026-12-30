@@ -54,6 +54,7 @@ The specification defines what TALKEN is intended to be, the constraints that sh
 | [G0 Decision and Sign-off Pack](g0-decision-and-signoff-pack.md) | Decision-ready human approval, authority appointment, maintainer staffing, UNSTAFFED risk disposition and G0 re-evaluation checklist; does not grant approval | PROPOSED — human decision required |
 | [Requirement Traceability Gap Analysis](requirement-traceability-gap-analysis.md) | Inventories the 752 unmapped requirement IDs with source text and heuristic verification routes for domain-owner/QA review; not test evidence | PROPOSED — planning only |
 | [Requirement Review Priority and Dependency Queue](requirement-review-priority-and-dependency-queue.md) | Heuristically orders the 752 unmapped requirements by consequence signals and earliest candidate evidence phase; requires domain-owner/QA review and does not authorize execution | PROPOSED — heuristic planning only |
+| [H1 Security Requirement Review and Control Crosswalk](h1-security-review-and-gap-review.md) | Cross-references the 570 H1 triage rows against explicit SCA control requirement ranges; identifies 229 rows without an explicit matrix reference; planning-only | PROPOSED — domain review required |
 
 Additional electrical, power, mechanical, manufacturing, security, and validation specifications will be added as their requirements become sufficiently defined.
 
