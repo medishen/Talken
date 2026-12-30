@@ -355,6 +355,12 @@ Production diagnostics MUST be exportable through an owner-authorized and privac
 - **SRV-036:** Loss or revocation of camera authorization MUST stop the affected capture session and revoke client access to active streams/buffers.
 - **SRV-037:** The system MUST expose active camera use through a system-owned indicator that applications cannot forge or suppress.
 - **SRV-038:** Camera Service MUST release capture resources and power references after sessions and isolate camera-provider failures from unrelated critical services.
+- **SRV-039:** Sensor Service MUST own physical sensor discovery, normalized measurement/event contracts, sampling arbitration, calibration metadata, and lifecycle.
+- **SRV-040:** Location Service MUST own normalized location requests, provider arbitration, source/quality metadata, permission enforcement, and provider lifecycle.
+- **SRV-041:** Applications MUST access sensor and location capabilities through versioned permission-mediated TALKEN portal APIs and MUST NOT access raw kernel/provider interfaces.
+- **SRV-042:** Sensor and location results MUST expose relevant units, coordinate frames, timestamps, validity, provenance, and accuracy/uncertainty metadata where supported.
+- **SRV-043:** Sensor Service MUST arbitrate concurrent sampling requests and enforce rate, duration, batching, background, and wakeup policy.
+- **SRV-044:** Location Service MUST distinguish GNSS, network-derived, assisted, and sensor-fused results and MUST NOT present stale or degraded results as fresh precise fixes.
 
 ## 13. Open decisions and required validation
 
