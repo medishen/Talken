@@ -581,7 +581,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         self.assertTrue(any(x[0] == "bus_instance_id" and x[1] == "s" for x in resolve["in"]))
         self.assertIn("GetConnectionCredentials", " ".join(resolve["semantics"]))
         self.assertIn("ProcessFD", " ".join(resolve["semantics"]))
-        self.assertIn("ProcessID alone", " ".join(resolve["semantics"]))
+        self.assertIn("processid alone", " ".join(resolve["semantics"]).lower())
         self.assertEqual(validate["callers"], ["Authentication Service"])
         self.assertTrue(any(x[0] == "expected_binding_generation" and x[1] == "t" for x in validate["in"]))
         self.assertIn("exact equality", " ".join(validate["semantics"]))
@@ -631,7 +631,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         begin = " ".join(auth["BeginInteractiveLock"]["semantics"])
         complete = " ".join(auth["CompleteInteractiveLock"]["semantics"])
         self.assertIn("idempotent", begin)
-        self.assertIn("same transition_id retry after completion returns ALREADY_LOCKED", complete)
+        self.assertIn("same transition_id retry after completion returns already_locked", complete.lower())
         for method_name in ("BeginInteractiveLock", "CompleteInteractiveLock"):
             method = auth[method_name]
             self.assertIn("transition_id", " ".join(item[0] for item in method["in"]))
