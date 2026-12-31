@@ -275,7 +275,7 @@ def assess_requirement(
         "REL-018": "Define retry/error classes, bounded budgets and terminal states from service criticality and workload evidence; explicitly protect safety-path availability.",
         "PROT-024": "Name the decision authority and define the risk vocabulary, evidence completeness rule and release-blocking workflow.",
         "SAFE-006": "Name the decision authority and define the risk vocabulary, evidence completeness rule and release-blocking workflow.",
-        "SAFE-035": "Name the decision authority and define the risk vocabulary, evidence completeness rule and release-blocking/claim approval workflow.",
+        "SAFE-035": "Name the decision authority and define the risk vocabulary, evidence completeness rule and release-blocking/claim-approval workflow.",
         "PWR-021": "Define deterministic limit precedence, arbitration, measurement points and behavior when source/cable/charger/cell/thermal inputs are missing or contradictory.",
         "PWR-025": "Enumerate supported powered-off, suspend, recovery and OS-failure states and prove autonomous charging/protection behavior for each.",
         "HW-097": "Identify component temperature limits, measurement locations, tolerances, ambient/load matrix and the battery heat-transfer acceptance rationale.",
