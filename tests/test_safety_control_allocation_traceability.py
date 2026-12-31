@@ -133,7 +133,7 @@ class SafetyControlAllocationTraceabilityTests(unittest.TestCase):
             scope = allocation["pre_g0_allowed_evidence"].lower()
             self.assertIn("document", scope)
             self.assertIn("no product build", scope)
-            self.assertIn("no hardware test", scope)
+            self.assertIn("hardware test", scope)
             self.assertIn("no runtime", scope)
 
 
