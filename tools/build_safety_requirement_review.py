@@ -273,7 +273,7 @@ def assess_requirement(
         "REL-009": "Define retry/error classes, bounded budgets and terminal states from service criticality and workload evidence; explicitly protect safety-path availability.",
         "REL-010": "Define retry/error classes, bounded budgets and terminal states from service criticality and workload evidence; explicitly protect safety-path availability.",
         "REL-018": "Define retry/error classes, bounded budgets and terminal states from service criticality and workload evidence; explicitly protect safety-path availability.",
-        "PROT-024": "Name the decision authority and define the risk vocabulary, evidence completeness rule and release-blocking workflow.",
+        "PROT-024": "Name the decision authority and define the risk vocabulary, evidence completeness rule and release-blocking/claim-approval workflow.",
         "SAFE-006": "Name the decision authority and define the risk vocabulary, evidence completeness rule and release-blocking workflow.",
         "SAFE-035": "Name the decision authority and define the risk vocabulary, evidence completeness rule and release-blocking/claim-approval workflow.",
         "PWR-021": "Define deterministic limit precedence, arbitration, measurement points and behavior when source/cable/charger/cell/thermal inputs are missing or contradictory.",
