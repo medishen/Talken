@@ -12,6 +12,7 @@ from build_safety_requirement_change_proposals import (  # noqa: E402
     OUTPUT_CSV,
     OUTPUT_JSON,
     build_register,
+    git_blob_sha,
     render_csv,
     validate_document,
 )
@@ -49,6 +50,23 @@ class SafetyRequirementChangeProposalTests(unittest.TestCase):
                 self.assertGreater(ref["source_line"], 0)
                 self.assertEqual(len(ref["source_blob_sha"]), 40)
                 self.assertTrue(ref["source_definition"])
+
+    def test_source_line_and_git_blob_provenance_match_current_canonical_sources(self) -> None:
+        checked = set()
+        for item in self.proposals:
+            for ref in item["source_definitions"]:
+                identity = (ref["source_path"], ref["source_blob_sha"])
+                if identity in checked:
+                    continue
+                checked.add(identity)
+                source = (ROOT / ref["source_path"]).read_text(encoding="utf-8")
+                self.assertEqual(ref["source_blob_sha"], git_blob_sha(source), ref["source_path"])
+                lines = source.splitlines()
+                self.assertEqual(
+                    lines[ref["source_line"] - 1].strip(),
+                    ref["source_definition"],
+                    ref["requirement_id"],
+                )
 
     def test_all_proposals_have_acceptance_basis_and_verification_route(self) -> None:
         for item in self.proposals:
