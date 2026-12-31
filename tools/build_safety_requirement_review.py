@@ -266,9 +266,9 @@ def assess_requirement(
 
     special_actions = {
         "SAFE-011": "Define the thermal-protection priority order, competing operating states, sensor/control failure behavior and independent protection boundary.",
-        "AUD-025": "Define an approved per-market/operator scenario matrix; include supported emergency route, failure/fallback, freshness/audio criteria and approved lab/operator procedure.",
-        "RAD-023": "Define an approved per-market/operator scenario matrix; include supported emergency route, failure/fallback, freshness/audio criteria and approved lab/operator procedure.",
-        "LOC-014": "Define an approved per-market/operator scenario matrix; include supported emergency route, failure/fallback, freshness/audio criteria and approved lab/operator procedure.",
+        "AUD-025": "Define the approved market/operator scenario matrix, supported emergency path, fallback, freshness/audio criteria and approved operator/lab procedure.",
+        "RAD-023": "Define the approved market/operator scenario matrix, supported emergency path, fallback, freshness/audio criteria and approved operator/lab procedure.",
+        "LOC-014": "Define the approved market/operator scenario matrix, supported emergency path, fallback, freshness/audio criteria and approved operator/lab procedure.",
         "REL-008": "Define retry/error classes, bounded budgets and terminal states from service criticality and workload evidence; explicitly protect safety-path availability.",
         "REL-009": "Define retry/error classes, bounded budgets and terminal states from service criticality and workload evidence; explicitly protect safety-path availability.",
         "REL-010": "Define retry/error classes, bounded budgets and terminal states from service criticality and workload evidence; explicitly protect safety-path availability.",
