@@ -40,5 +40,8 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python3 tools/validate_spec.py --check-github-issues --repository "$GITHUB_REPOSITORY"
 
+      - name: Generate source-bound safety proposal artifacts
+        run: python3 tools/build_safety_requirement_change_proposals.py
+
       - name: Run validator unit tests
         run: python3 -m unittest discover -s tests -v
