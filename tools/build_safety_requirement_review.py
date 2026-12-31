@@ -403,8 +403,10 @@ def build_register() -> tuple[dict[str, Any], str]:
     writer.writeheader()
     for finding in findings:
         writer.writerow({
-            field: json.dumps(finding[field], ensure_ascii=False, separators=(",", ":"))
-            if isinstance(finding.get(field), (dict, list))
+            field: ";".join(str(value) for value in finding[field])
+            if isinstance(finding.get(field), list)
+            else json.dumps(finding[field], ensure_ascii=False, separators=(",", ":"))
+            if isinstance(finding.get(field), dict)
             else finding.get(field, "")
             for field in CSV_FIELDS
         })
