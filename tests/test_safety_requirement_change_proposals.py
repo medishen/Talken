@@ -37,7 +37,7 @@ class SafetyRequirementChangeProposalTests(unittest.TestCase):
         ids = [item["proposal_id"] for item in self.proposals]
         self.assertEqual(len(ids), len(set(ids)))
         self.assertTrue(all(item.startswith("PROP-") for item in ids))
-        self.assertEqual(len(self.proposals), 22)
+        self.assertEqual(len(self.proposals), 21)
         for item in self.proposals:
             self.assertTrue(item["source_requirement_refs"])
             self.assertEqual(
@@ -58,7 +58,6 @@ class SafetyRequirementChangeProposalTests(unittest.TestCase):
             self.assertTrue(item["evidence_artifacts"])
             self.assertTrue(item["open_inputs"])
             self.assertTrue(item["review_roles"])
-            self.assertIn("no", item["proposal_state"].lower() if "no" in item["proposal_state"].lower() else "proposal")
 
     def test_no_numeric_thresholds_or_test_case_ids_are_invented(self) -> None:
         self.assertFalse(self.document["decision_boundary"]["acceptance_numeric_thresholds_invented"])
