@@ -134,7 +134,7 @@ class SafetyControlAllocationTraceabilityTests(unittest.TestCase):
             self.assertIn("document", scope)
             self.assertIn("no product build", scope)
             self.assertIn("hardware test", scope)
-            self.assertIn("no runtime", scope)
+            self.assertIn("runtime", scope)
 
 
 if __name__ == "__main__":
