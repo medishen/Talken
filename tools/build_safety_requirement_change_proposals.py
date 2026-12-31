@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Build proposed, non-normative safety requirement change proposals.
 
+Rebuild after source or proposal-rubric changes; outputs are committed by CI.
+
 The output keeps canonical requirements untouched. Proposed IDs are local to this
 review package and cannot be used as approved specification requirement IDs until
 qualified owners approve the wording and formal change control is completed.
