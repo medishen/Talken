@@ -368,8 +368,8 @@
         {
           "requirement_id": "SAFE-007",
           "source_path": "SPEC/32-product-safety-regulatory-and-compliance-readiness.md",
-          "source_line": 171,
-          "source_blob_sha": "33bc5d8db15f5f73065b545558a378244df1249b",
+          "source_line": 173,
+          "source_blob_sha": "55dcbf9c8ed9f7209c00a94d87269288fccf6fc0",
           "source_definition": "- **SAFE-007** Independent cell/pack protection shall not depend solely on host software."
         },
         {
@@ -466,15 +466,15 @@
         {
           "requirement_id": "SAFE-007",
           "source_path": "SPEC/32-product-safety-regulatory-and-compliance-readiness.md",
-          "source_line": 171,
-          "source_blob_sha": "33bc5d8db15f5f73065b545558a378244df1249b",
+          "source_line": 173,
+          "source_blob_sha": "55dcbf9c8ed9f7209c00a94d87269288fccf6fc0",
           "source_definition": "- **SAFE-007** Independent cell/pack protection shall not depend solely on host software."
         },
         {
           "requirement_id": "SAFE-008",
           "source_path": "SPEC/32-product-safety-regulatory-and-compliance-readiness.md",
-          "source_line": 172,
-          "source_blob_sha": "33bc5d8db15f5f73065b545558a378244df1249b",
+          "source_line": 174,
+          "source_blob_sha": "55dcbf9c8ed9f7209c00a94d87269288fccf6fc0",
           "source_definition": "- **SAFE-008** Battery, charger, PMIC, board and enclosure shall be assessed as an integrated energy system."
         },
         {
@@ -562,8 +562,8 @@
         {
           "requirement_id": "SAFE-008",
           "source_path": "SPEC/32-product-safety-regulatory-and-compliance-readiness.md",
-          "source_line": 172,
-          "source_blob_sha": "33bc5d8db15f5f73065b545558a378244df1249b",
+          "source_line": 174,
+          "source_blob_sha": "55dcbf9c8ed9f7209c00a94d87269288fccf6fc0",
           "source_definition": "- **SAFE-008** Battery, charger, PMIC, board and enclosure shall be assessed as an integrated energy system."
         },
         {
@@ -665,8 +665,8 @@
         {
           "requirement_id": "SAFE-007",
           "source_path": "SPEC/32-product-safety-regulatory-and-compliance-readiness.md",
-          "source_line": 171,
-          "source_blob_sha": "33bc5d8db15f5f73065b545558a378244df1249b",
+          "source_line": 173,
+          "source_blob_sha": "55dcbf9c8ed9f7209c00a94d87269288fccf6fc0",
           "source_definition": "- **SAFE-007** Independent cell/pack protection shall not depend solely on host software."
         }
       ],
@@ -756,15 +756,15 @@
         {
           "requirement_id": "SAFE-008",
           "source_path": "SPEC/32-product-safety-regulatory-and-compliance-readiness.md",
-          "source_line": 172,
-          "source_blob_sha": "33bc5d8db15f5f73065b545558a378244df1249b",
+          "source_line": 174,
+          "source_blob_sha": "55dcbf9c8ed9f7209c00a94d87269288fccf6fc0",
           "source_definition": "- **SAFE-008** Battery, charger, PMIC, board and enclosure shall be assessed as an integrated energy system."
         },
         {
           "requirement_id": "SAFE-012",
           "source_path": "SPEC/32-product-safety-regulatory-and-compliance-readiness.md",
-          "source_line": 176,
-          "source_blob_sha": "33bc5d8db15f5f73065b545558a378244df1249b",
+          "source_line": 178,
+          "source_blob_sha": "55dcbf9c8ed9f7209c00a94d87269288fccf6fc0",
           "source_definition": "- **SAFE-012** Mechanical, ingress, impact, connector and battery swelling hazards shall be assessed."
         }
       ],
@@ -846,15 +846,15 @@
         {
           "requirement_id": "SAFE-013",
           "source_path": "SPEC/32-product-safety-regulatory-and-compliance-readiness.md",
-          "source_line": 177,
-          "source_blob_sha": "33bc5d8db15f5f73065b545558a378244df1249b",
+          "source_line": 179,
+          "source_blob_sha": "55dcbf9c8ed9f7209c00a94d87269288fccf6fc0",
           "source_definition": "- **SAFE-013** Repair procedures shall define damaged-battery quarantine and post-repair checks."
         },
         {
           "requirement_id": "SAFE-034",
           "source_path": "SPEC/32-product-safety-regulatory-and-compliance-readiness.md",
-          "source_line": 198,
-          "source_blob_sha": "33bc5d8db15f5f73065b545558a378244df1249b",
+          "source_line": 200,
+          "source_blob_sha": "55dcbf9c8ed9f7209c00a94d87269288fccf6fc0",
           "source_definition": "- **SAFE-034** Spare-parts, repair-information, battery and end-of-life obligations shall be planned before launch."
         }
       ],
@@ -929,22 +929,22 @@
         {
           "requirement_id": "SAFE-008",
           "source_path": "SPEC/32-product-safety-regulatory-and-compliance-readiness.md",
-          "source_line": 172,
-          "source_blob_sha": "33bc5d8db15f5f73065b545558a378244df1249b",
+          "source_line": 174,
+          "source_blob_sha": "55dcbf9c8ed9f7209c00a94d87269288fccf6fc0",
           "source_definition": "- **SAFE-008** Battery, charger, PMIC, board and enclosure shall be assessed as an integrated energy system."
         },
         {
           "requirement_id": "SAFE-010",
           "source_path": "SPEC/32-product-safety-regulatory-and-compliance-readiness.md",
-          "source_line": 174,
-          "source_blob_sha": "33bc5d8db15f5f73065b545558a378244df1249b",
+          "source_line": 176,
+          "source_blob_sha": "55dcbf9c8ed9f7209c00a94d87269288fccf6fc0",
           "source_definition": "- **SAFE-010** Charging and radio/camera/CPU simultaneous loads shall be included in thermal analysis."
         },
         {
           "requirement_id": "SAFE-011",
           "source_path": "SPEC/32-product-safety-regulatory-and-compliance-readiness.md",
-          "source_line": 175,
-          "source_blob_sha": "33bc5d8db15f5f73065b545558a378244df1249b",
+          "source_line": 177,
+          "source_blob_sha": "55dcbf9c8ed9f7209c00a94d87269288fccf6fc0",
           "source_definition": "- **SAFE-011** Protective thermal actions shall have defined priority and failure behavior."
         },
         {
@@ -1042,8 +1042,8 @@
         {
           "requirement_id": "SAFE-010",
           "source_path": "SPEC/32-product-safety-regulatory-and-compliance-readiness.md",
-          "source_line": 174,
-          "source_blob_sha": "33bc5d8db15f5f73065b545558a378244df1249b",
+          "source_line": 176,
+          "source_blob_sha": "55dcbf9c8ed9f7209c00a94d87269288fccf6fc0",
           "source_definition": "- **SAFE-010** Charging and radio/camera/CPU simultaneous loads shall be included in thermal analysis."
         },
         {
@@ -1134,8 +1134,8 @@
         {
           "requirement_id": "SAFE-011",
           "source_path": "SPEC/32-product-safety-regulatory-and-compliance-readiness.md",
-          "source_line": 175,
-          "source_blob_sha": "33bc5d8db15f5f73065b545558a378244df1249b",
+          "source_line": 177,
+          "source_blob_sha": "55dcbf9c8ed9f7209c00a94d87269288fccf6fc0",
           "source_definition": "- **SAFE-011** Protective thermal actions shall have defined priority and failure behavior."
         },
         {
@@ -1228,8 +1228,8 @@
         {
           "requirement_id": "SAFE-011",
           "source_path": "SPEC/32-product-safety-regulatory-and-compliance-readiness.md",
-          "source_line": 175,
-          "source_blob_sha": "33bc5d8db15f5f73065b545558a378244df1249b",
+          "source_line": 177,
+          "source_blob_sha": "55dcbf9c8ed9f7209c00a94d87269288fccf6fc0",
           "source_definition": "- **SAFE-011** Protective thermal actions shall have defined priority and failure behavior."
         },
         {
@@ -1320,8 +1320,8 @@
         {
           "requirement_id": "SAFE-011",
           "source_path": "SPEC/32-product-safety-regulatory-and-compliance-readiness.md",
-          "source_line": 175,
-          "source_blob_sha": "33bc5d8db15f5f73065b545558a378244df1249b",
+          "source_line": 177,
+          "source_blob_sha": "55dcbf9c8ed9f7209c00a94d87269288fccf6fc0",
           "source_definition": "- **SAFE-011** Protective thermal actions shall have defined priority and failure behavior."
         },
         {
