@@ -513,7 +513,7 @@ def git_blob_sha(text: str) -> str:
 
 def source_path_for(requirement_id: str) -> str:
     prefix = requirement_id.split("-", 1)[0]
-    if prefix == "HW" and requirement_id in {"HW-090", "HW-091", "HW-093", "HW-096", "HW-097"}:
+    if prefix == "HW" and requirement_id in {"HW-090", "HW-091", "HW-092", "HW-093", "HW-096", "HW-097"}:
         return SOURCE_PATHS["HW"]["mechanical"]
     source = SOURCE_PATHS[prefix]
     return source if isinstance(source, str) else source["default"]
