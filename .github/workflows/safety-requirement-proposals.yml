@@ -5,6 +5,7 @@ on:
     branches:
       - main
     paths:
+      - ".github/workflows/safety-requirement-proposals.yml"
       - "tools/build_safety_requirement_change_proposals.py"
       - "SPEC/04-hardware-architecture.md"
       - "SPEC/06-power-architecture.md"
@@ -39,7 +40,7 @@ jobs:
 
       - name: Commit generated proposal artifacts
         run: |
-          if git diff --quiet -- SPEC/safety-requirement-change-proposals.json tests/safety-requirement-change-proposals.csv; then
+          if [ -z "$(git status --short -- SPEC/safety-requirement-change-proposals.json tests/safety-requirement-change-proposals.csv)" ]; then
             echo "Generated proposal artifacts are already current."
             exit 0
           fi
