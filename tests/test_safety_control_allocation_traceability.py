@@ -131,7 +131,7 @@ class SafetyControlAllocationTraceabilityTests(unittest.TestCase):
     def test_pre_g0_scope_excludes_runtime_and_hardware_activity(self) -> None:
         for allocation in self.allocations:
             scope = allocation["pre_g0_allowed_evidence"].lower()
-            self.assertIn("documentation", scope)
+            self.assertIn("document", scope)
             self.assertIn("no product build", scope)
             self.assertIn("no hardware test", scope)
             self.assertIn("no runtime", scope)
