@@ -7,6 +7,21 @@ on:
     paths:
       - ".github/workflows/safety-requirement-proposals.yml"
       - "tools/build_safety_requirement_change_proposals.py"
+      - "tools/build_safety_requirement_review.py"
+      - "SPEC/safety-control-allocation-and-verification-traceability.json"
+      - "SPEC/04-hardware-architecture.md"
+      - "SPEC/06-power-architecture.md"
+      - "SPEC/07-security-architecture.md"
+      - "SPEC/10-system-services-architecture.md"
+      - "SPEC/13-mechanical-and-industrial-design-architecture.md"
+      - "SPEC/15-connectivity-radio-and-rf-architecture.md"
+      - "SPEC/16-audio-and-acoustic-architecture.md"
+      - "SPEC/17-camera-and-imaging-architecture.md"
+      - "SPEC/18-location-and-sensor-architecture.md"
+      - "SPEC/28-system-reliability-fault-tolerance-and-recovery-engineering.md"
+      - "SPEC/31-hardware-software-platform-integration-readiness.md"
+      - "SPEC/32-product-safety-regulatory-and-compliance-readiness.md"
+      - "SPEC/34-prototype-readiness-and-architecture-baseline.md"
       - "SPEC/04-hardware-architecture.md"
       - "SPEC/06-power-architecture.md"
       - "SPEC/13-mechanical-and-industrial-design-architecture.md"
@@ -35,17 +50,20 @@ jobs:
       - name: Check Python version
         run: python3 -c "import sys; assert sys.version_info >= (3, 10), sys.version"
 
+      - name: Refresh source-bound adequacy review register
+        run: python3 tools/build_safety_requirement_review.py
+
       - name: Generate JSON and CSV proposal registers
         run: python3 tools/build_safety_requirement_change_proposals.py
 
       - name: Commit generated proposal artifacts
         run: |
-          if [ -z "$(git status --short -- SPEC/safety-requirement-change-proposals.json tests/safety-requirement-change-proposals.csv)" ]; then
+          if [ -z "$(git status --short -- SPEC/safety-requirement-adequacy-review.json tests/safety-requirement-adequacy-review.csv SPEC/safety-requirement-change-proposals.json tests/safety-requirement-change-proposals.csv)" ]; then
             echo "Generated proposal artifacts are already current."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add SPEC/safety-requirement-change-proposals.json tests/safety-requirement-change-proposals.csv
+          git add SPEC/safety-requirement-adequacy-review.json tests/safety-requirement-adequacy-review.csv SPEC/safety-requirement-change-proposals.json tests/safety-requirement-change-proposals.csv
           git commit -m "Generate safety requirement change proposal registers"
           git push
