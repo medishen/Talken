@@ -645,6 +645,141 @@ The cross-issue review identifies the following gaps. They are recorded for revi
 
 These gaps require issue/domain-owner disposition before quantitative allocation or release-threshold work. They MUST NOT be closed by inventing numeric values, assuming unselected hardware, treating host/QEMU data as physical evidence, or adding a speculative service/process boundary.
 
+### 5.13 Budget derivation method
+
+This section defines how a proposed resource budget is derived from a selected workload and reconciled against a platform envelope. It is a method, not a set of product targets. It does not populate numerical allocations, choose hardware, appoint owners or approve a release threshold.
+
+A budget calculation is valid only when its resource dimension, unit, measurement boundary, workload profile, operating state, time window and platform/artifact configuration are all explicit. A value without those dimensions is not comparable and MUST remain OPEN.
+
+#### 5.13.1 Derivation unit and required inputs
+
+The smallest reviewable derivation unit is:
+
+`(WKL profile, resource dimension, metric, operating state, configuration, evidence boundary)`
+
+A single WKL may therefore produce several budget records, and one budget record may cover multiple WKL profiles only when the profiles share the same resource semantics, measurement boundary and approved operating envelope. Do not combine unlike profiles merely to reduce the number of records.
+
+Before deriving an allocation, collect the following inputs:
+
+1. **Product/configuration identity:** selected hardware revision, board/BOM, battery/power-path, memory topology, storage device, radio and media capabilities, enclosure, firmware, bootloader, kernel/Yocto configuration, image/build and relevant service/runtime versions. Unknown or unselected items remain OPEN.
+2. **Workload/profile identity:** WKL ID and revision, concrete profile and test-case revision, initial state, foreground/background/idle/degraded state, screen/radio/audio/camera/sensor state, dataset, competing workload, duration, settle and repeat policy.
+3. **Resource metric definition:** dimension, unit, sampling/event boundary, aggregation, peak/steady/transient semantics, attribution source, clock/instrument and calibration/uncertainty.
+4. **Evidence eligibility:** host/QEMU, development-board, integrated-device or approved HIL/lab level; state exactly which product claim that evidence can support.
+5. **Authority:** logical policy owner, domain state/data owner, measurement/instrument owner, named accountable budget owner, reviewer and authorized approver. A logical service role is not a named human appointment.
+6. **Constraint sources:** supplier/platform limits, independent safety constraints, existing product requirements, legal/market requirements where applicable, protected service set and explicit product-scope decisions.
+
+Missing inputs do not receive assumed defaults. They are recorded as OPEN dependencies, and the resulting budget remains a proposal.
+
+#### 5.13.2 Top-down envelope and bottom-up demand
+
+For each resource dimension, establish two independently visible views.
+
+- **Top-down envelope:** the capacity or constraint available to the exact platform/configuration and the relevant operating state/window. Record its source and distinguish a hardware capability, a product-selected envelope, an externally imposed limit and a safety limit.
+- **Bottom-up demand:** the measured fixed platform cost, workload-incremental demand, shared-system cost and transient/concurrent peak under the exact WKL profile. Record the raw measurement and attribution limits, not only a derived number.
+
+The measurement plan MUST include a matched baseline/reference condition. A baseline must use the same hardware, firmware, image, power/thermal starting state, measurement boundary and other controlled conditions, except for the declared workload variable. Where subtraction is meaningful, workload-incremental demand may be reported as:
+
+`incremental demand = workload-profile observation − matched reference observation`
+
+This difference is a diagnostic/accounting aid, not a replacement for the absolute platform observation. Do not subtract values collected at different measurement points, on different instruments without a validated normalization, or under unlike initial states. If the baseline is not separable or subtraction would misrepresent shared activity, report the complete observed profile and keep the shared contribution explicitly unattributed.
+
+A reconciliation must show at least: platform envelope; fixed/non-workload cost; protected reserve; workload allocation; shared/unattributed pool; transient/concurrency allowance; operational margin; and remaining headroom. Each term must use the same unit, time/window and accounting boundary, and terms must not overlap. Where a dimension cannot be expressed as an additive capacity, use its specific constraint method in §5.13.4 rather than forcing it into this sum.
+
+If the top-down envelope cannot accommodate measured demand and required protection, record the deficit and affected profiles. Route it to product scope, hardware/platform, architecture or implementation review. Do not erase the deficit by lowering a protected reserve, ignoring a peak, relabelling a workload as optional, or consuming an independent safety margin.
+
+#### 5.13.3 Baseline, attribution and shared-cost treatment
+
+Use the following cost classes consistently:
+
+- **Platform-fixed:** costs present in the declared baseline independent of the tested workload, such as firmware/secure reservations, kernel/driver baseline and mandatory platform services.
+- **Workload-incremental:** the difference attributable to a workload only when matched measurements support that attribution.
+- **Shared-system:** costs serving multiple workloads or owners, including shared services, page cache, networking buffers, compositor/GPU pools, common radio activity and shared power rails.
+- **Transient:** short-lived demand during transitions such as boot, unlock, camera start, app install, update staging, source attach or recovery.
+- **Unattributed:** measured cost whose owner cannot reliably be determined with the available instrumentation.
+
+Every measured quantity MUST be assigned to exactly one accounting bucket for a given budget calculation, or explicitly marked as overlapping and excluded from the sum. Do not turn an unattributed cost into an arbitrary per-service charge. Improve the instrumentation or retain it in a separate shared/unattributed pool.
+
+Use absolute device-level measurements to validate the total. Use process/service/subsystem attribution to explain or allocate that total, subject to the limits of the measurement source. A sum of per-process RSS, cgroup memory, shared pages, GPU/DMA counters and kernel memory is not a valid total when those sources overlap.
+
+For energy, battery-input measurements and subsystem-rail measurements are separate boundaries. A battery-input total already includes downstream subsystem consumption; adding those rail values to the input total double-counts energy. Subsystem rail measurements can explain attribution, but may only be summed when the rails are non-overlapping, synchronized and cover the same interval.
+
+#### 5.13.4 Resource-specific derivation rules
+
+There is no universal arithmetic model for all resources. Apply the relevant method below and keep distinct constraints as separate budget records.
+
+| Resource dimension | Derivation method | Invalid shortcut |
+|---|---|---|
+| Physical memory capacity | Derive effective physical capacity from the exact platform map after hardware/firmware/secure reservations. Account for fixed kernel/driver/device allocations on a non-overlapping basis. Derive protected reserve and workload peaks from the full relevant accounting view, including shared, kernel, DMA/CMA, GPU/compositor and camera buffers where measurable. Validate high-water and transition peaks, then test reclaim/OOM behavior. | Treating marketed RAM as application capacity; summing overlapping RSS/PSS/cgroup/cache/GPU reports; assuming memory.high is a hard limit; assuming cgroups cover all device memory. |
+| CPU/scheduling | Define capacity for the exact CPU topology and operating/frequency/thermal state. Measure useful work, CPU time, scheduling delay, run-queue contention, interrupt/kernel work and end-to-end workload latency under isolated and concurrent profiles. Derive priorities/limits only after verifying foreground/critical service outcomes and background yield behavior on target. | Comparing utilization percentages across different CPU topologies/frequency states; treating cpu.weight as a reservation; assuming cpu.max or high priority guarantees latency; granting real-time policy without deadline/WCET and blocking analysis. |
+| Storage capacity | Derive usable capacity from the selected medium, partition/filesystem layout and reserved system/recovery/update space. Measure workload peaks for install/update, database, logs, diagnostics and recovery, and retain a protected free-space allowance with explicit owner. | Treating nominal device capacity as freely allocatable; allowing logs/apps to consume recovery headroom; using an I/O weight as capacity reservation. |
+| Storage performance and endurance | Derive separate constraints for throughput/IOPS, latency/queueing, flush/durability, write volume/churn and endurance. Measure read/write mix, metadata, fsync/flush, write amplification where available and background contention on the selected device. | Collapsing capacity, throughput, latency, durability and endurance into one “storage budget”; assuming io.weight or io.max guarantees durability or user-visible latency. |
+| Energy and power | Integrate synchronized voltage/current over a declared interval at one explicit physical boundary; report energy, average power and peak/transient current separately. Use WKL-specific matched references and capture battery/source state, load, RF/display/media activity, temperature and uncertainty. For WKL-019 keep external input energy, system load and battery charge/discharge/energy observations distinct. | Treating battery percentage or software counters as calibrated energy; subtracting unlike baselines; summing battery-input and overlapping rail measurements; using average power to hide transient peaks. |
+| Thermal | Identify physical sensor location/type, ambient/enclosure conditions, initial thermal state, duration, temperature history and throttling/power-limit events. Compare only against the applicable supplier/platform/safety limit for the same sensor and operating condition. Derive operating headroom only within that valid comparison; safety authority remains independent. | Averaging unlike sensor locations; inventing a universal temperature limit; treating a performance target as permission to exceed a safety limit; inferring surface temperature from SoC temperature alone. |
+| Wakeups and background activity | Measure event counts/rates, wake reasons, active/residency duration and the responsible source over a declared window. Where energy-per-wakeup is required, measure it under a declared physical profile and distinguish fixed baseline from workload-attributable wake energy. | Assuming every wake has the same energy cost; using count alone as energy; inferring a hardware wake source from a userspace timer or incomplete log. |
+| Responsiveness/latency | Derive end-to-end event-pair distributions for the user-visible or service contract, including the relevant cold/warm and loaded states. Set an acceptance threshold only from a product requirement, user study, platform evidence and owner approval. Evaluate resource controls against this outcome. | Converting a CPU quota, utilization target or average frame rate directly into a latency guarantee; mixing process-ready and first-visible/usable completion markers. |
+| Radio/media subsystem demand | Measure each selected capability's off/idle/scan/active/transition state and only the concurrent combinations supported by selected hardware. Keep per-radio/per-route observations and aggregate system input separately; attach RF/acoustic/image-quality qualification to the domain procedure that owns it. | Treating single-radio tests as coexistence evidence; inferring RF quality from current draw; treating software audio loopback or camera pipeline timing as physical acoustic/image-quality evidence. |
+
+Where a resource has both a capacity limit and a service-quality limit, maintain separate linked records. For example, a memory maximum and an app-launch latency objective are related but not interchangeable; a radio peak-current ceiling and handover interruption objective are separate; a storage free-space reserve and fsync latency are separate.
+
+#### 5.13.5 Workload increments and concurrency envelopes
+
+Derive allocations from the required set of individual profiles and reviewed concurrency profiles, not from a sum of unrelated maximum observations.
+
+1. Measure the matched baseline and each selected WKL profile independently, preserving its initial state and operating conditions.
+2. Identify workload pairs/groups that can actually coexist under product policy and hardware capability. Record why an apparently possible pair is excluded (for example, mutually exclusive power state or unselected radio capability).
+3. Measure the combined profile directly where the claim requires concurrency. Capture the full device total and per-domain observations at the same time.
+4. Compare the observed combined demand with the individual observations to identify interaction/overlap. Do not use a sum of individual peaks as the combined demand unless simultaneity and independence are demonstrated.
+5. Retain transition peaks separately from steady-state demand. A camera-start or OTA-stage peak cannot be hidden by a long-window average; nor should a brief peak be treated as a sustained plateau without evidence.
+6. Define the protected-service set and acceptance observations for pressure tests. Demonstrate that the shell, authentication, critical communication and trusted update/recovery paths retain their required behavior under approved app/background pressure.
+
+The concurrency set must be versioned with the selected capabilities, WKL profiles and hardware configuration. A change to radio combination, display mode, memory topology, storage device, app runtime, service grouping or power policy requires review of affected profiles and allocations.
+
+#### 5.13.6 Uncertainty, variation, headroom and safety margin
+
+These quantities are distinct and MUST be reported separately:
+
+- **Measurement uncertainty:** calibration, instrument accuracy, sampling, synchronization, quantization, clock alignment and analysis uncertainty.
+- **Repeatability/observed variation:** spread between independent runs under nominally comparable conditions, including the selected statistical treatment.
+- **Platform/configuration variation:** supported board/BOM, firmware, battery-age, component, ambient or enclosure variation included in the product envelope.
+- **Transient/concurrency headroom:** capacity reserved for measured transitions and approved simultaneous workloads.
+- **Lifecycle/growth allowance:** explicitly approved allowance for foreseeable software/data growth or product lifecycle change.
+- **Independent safety margin:** supplier, electrical, battery, thermal, RF or other safety reserve controlled by its own authority; it is not a performance allocation and MUST NOT be consumed by optimization.
+
+Do not add percentages from unlike sources or count the same variation in both the measured upper bound and a separate margin. Select and document a resource-appropriate uncertainty/statistical method under SPEC/26 §17 and the performance record in §7.3. Where evidence is insufficient to quantify a component, state that the margin is unresolved; do not set it to zero or invent a percentage.
+
+For additive capacity budgets, a reconciliation may use a symbolic balance only when all terms are disjoint and share the same unit and boundary:
+
+`usable capacity = fixed cost + protected reserve + workload allocations + transient headroom + operational allowance + unallocated headroom`
+
+This identity is an accounting check, not a prescribed percentage split. Report measurement uncertainty alongside the balance and explain how the conservative bound was selected. Independent safety limits are external constraints on the balance, not a pool available for allocation.
+
+For non-additive constraints such as latency distributions, I/O service curves, thermal transients and radio coexistence, provide the appropriate separate constraint/evidence model rather than applying the capacity identity.
+
+#### 5.13.7 Reconciliation and disposition
+
+Each proposed budget record shall pass the following review sequence:
+
+1. **Defined:** WKL profile, metric, unit, measurement boundary, configuration, owner roles and applicability are complete; no silent N/A fields remain.
+2. **Measured:** required baseline, workload and concurrency observations exist at an evidence level appropriate to the claim, with raw evidence and uncertainty.
+3. **Attributed:** fixed, incremental, shared, transient and unattributed costs are separated without overlap.
+4. **Reconciled:** top-down envelope, protected reserve, workload allocation, margins/headroom and residual capacity or service-quality constraint agree for the same resource boundary.
+5. **Enforcement reviewed:** any proposed kernel/platform control is available on the pinned target, its semantics are understood, and positive/negative behavior plus breach/failure handling are tested.
+6. **Approved:** named accountable owner, domain reviewer and authorized decision approver accept the record and any trade-off/exception. Safety margins remain approved by their independent authority.
+7. **Baselined:** the accepted record is versioned and linked to maintained SPEC/26 cases/evidence and the applicable release configuration. A change in workload, platform, evidence, metric or allocation triggers impact review.
+
+An entry may be labelled proposed or measured while earlier stages are incomplete, but it MUST NOT be represented as an accepted allocation or release threshold until all applicable stages pass. A failed reconciliation is a design/product decision to resolve, not permission to make the arithmetic balance by weakening protected or safety constraints.
+
+#### 5.13.8 Worked derivation structure (symbolic only)
+
+The examples below show the expected reasoning shape. They intentionally contain no numeric values and are not approved TALKEN budgets.
+
+- **Memory / WKL-011 camera:** begin with the selected platform's effective memory map; separate fixed kernel/device allocations and shared compositor/GPU pools; measure camera/ISP/DMA and encoder peaks for the selected preview/capture profile; measure the same system baseline; identify concurrent shell/display/storage activity; then reconcile the peak and protected reserve without summing duplicate RSS/cgroup/device counters. A camera application limit is not a substitute for the device-level peak.
+- **Energy / WKL-003 idle:** define connected-idle or disconnected-idle separately; synchronize a calibrated battery-input measurement with radio state, wake reasons and system activity; establish a settled matched reference; report total interval energy and average/peak power; use subcomponent telemetry only for attribution when boundaries do not overlap. Do not derive battery life from a short idle sample without the approved representative workload mix.
+- **Charging / WKL-019:** record external source input, system load and battery charge/discharge at their respective measurement points; declare source/cable negotiation, battery reference state, thermal condition and policy state; report charge-time/energy for the declared interval and preserve source removal/derating/fault cases as separate profiles. Do not call input energy “battery charge energy,” and do not infer charge efficiency without a valid boundary model.
+- **Concurrent radio / WKL-008:** first establish the selected single-radio reference profiles; then run one supported combination from SPEC/15's coexistence matrix with simultaneous power/RF/network observations. Keep energy, throughput/latency and RF qualification as linked but distinct evidence. A better average energy result cannot waive a coexistence, exposure or regulatory failure.
+
+The concrete test IDs, run counts, numerical values, allocation owners and approved thresholds remain OPEN until the relevant platform, fixtures, test procedures and decision authorities are established. This section does not close Issue #153 or Issue #154 by itself.
+
 ## 6. Thermal and sustained performance
 
 Peak benchmark results must not hide thermal throttling, reduced battery performance, surface temperature or long-term degradation. Sustained tests shall include representative enclosure and ambient conditions on actual hardware. The thermal safety authority can override user performance profiles and shall be independent of app-level preference.
