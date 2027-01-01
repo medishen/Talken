@@ -562,8 +562,8 @@ Symbols, build manifests, SBOM, provenance and release artifact digests from Sta
 - **OBS-025:** Metrics and health collection MUST be low-wakeup and power-aware in normal production operation.
 - **OBS-026:** Cross-service traces SHOULD propagate bounded correlation context when enabled, without carrying secrets or personal identity.
 - **OBS-027:** Tracing/profiling MUST be bounded, sampled or explicitly enabled and MUST NOT block the traced operation.
-- **OBS-040:** Default logs, metrics, traces, crash summaries and diagnostic bundles MUST exclude stable app-install/package/publisher, device, subscriber, owner, certificate and pairwise relying-party identifiers.
-- **OBS-041:** A local package reference MAY be retained only in the protected owner-facing Privacy Dashboard where required for attribution; it MUST NOT be exported to remote telemetry or default diagnostic bundles.
+- **OBS-041:** Default logs, metrics, traces, crash summaries and diagnostic bundles MUST exclude stable app-install/package/publisher, device, subscriber, owner, certificate and pairwise relying-party identifiers.
+- **OBS-042:** A local package reference MAY be retained only in the protected owner-facing Privacy Dashboard where required for attribution; it MUST NOT be exported to remote telemetry or default diagnostic bundles.
 
 ### Crash and low-level diagnostics
 - **OBS-028:** Production crash records MUST capture a useful bounded summary without exposing process memory by default.
