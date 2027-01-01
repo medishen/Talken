@@ -1,7 +1,7 @@
 # TALKEN Requirement Traceability Gap Analysis
 
 - Status: **PROPOSED PLANNING REGISTER — not verification evidence**
-- Prepared: 2026-12-31
+- Prepared: 2027-01-01
 - Canonical test-to-requirement mapping: [`tests/traceability.csv`](../tests/traceability.csv)
 - Unmapped requirement inventory: [`tests/traceability-gap-register.csv`](../tests/traceability-gap-register.csv)
 - Governing verification strategy: [SPEC/26](26-testing-strategy-quality-assurance-and-verification-engineering.md)
@@ -17,18 +17,18 @@ The canonical mapping remains `tests/traceability.csv`. Do not add placeholder t
 
 ## 2. Coverage snapshot
 
-The repository validator currently recognizes 768 canonical requirement definitions. The canonical traceability registry maps 16 unique requirement IDs; therefore 752 remain unmapped.
+The repository validator currently recognizes 811 canonical requirement definitions. The canonical traceability registry maps 19 unique requirement IDs; therefore 792 remain unmapped.
 
 | Measure | Count |
 |---|---:|
-| Canonical requirement definitions | 768 |
-| Unique requirement IDs already mapped | 16 |
-| Unmapped requirements in gap register | 752 |
+| Canonical requirement definitions | 811 |
+| Unique requirement IDs already mapped | 19 |
+| Unmapped requirements in gap register | 792 |
 | Duplicate IDs in gap register | 0 |
 | Gap-register rows with actual test-case IDs | 0 |
 | Gap-register rows claiming execution or pass | 0 |
 
-The gap register was generated from the canonical parser syntax in `tools/validate_spec.py`, across SPEC/00–34, excluding local G0/OPN tracking labels. The 752 identifiers are the exact set difference between the 768 definitions and the 16 IDs in the canonical traceability CSV at this snapshot.
+The gap register was generated from the canonical parser syntax in `tools/validate_spec.py`, across SPEC/00–34, excluding local G0/OPN tracking labels. The 792 identifiers are the exact set difference between the 811 definitions and the 19 IDs in the canonical traceability CSV at this snapshot.
 
 ## 3. Initial domain grouping
 
@@ -36,13 +36,13 @@ These group labels are triage conveniences, not a reassignment of requirement ow
 
 | Candidate review domain | Unmapped requirements |
 |---|---:|
-| Hardware/platform/security integration | 289 |
-| Build/verification/reliability/lifecycle | 144 |
-| Security/privacy/identity | 97 |
+| Hardware/platform/security integration | 290 |
+| Build/verification/reliability/lifecycle | 147 |
+| Security/privacy/identity | 114 |
 | UX/accessibility/localization | 84 |
-| Software/system | 101 |
-| Network/connectivity security | 37 |
-| **Total** | **752** |
+| Software/system | 116 |
+| Network/connectivity security | 41 |
+| **Total** | **792** |
 
 ## 4. Candidate verification-method distribution
 
@@ -50,28 +50,28 @@ The values below count one heuristic candidate method per gap-register row. They
 
 | Candidate method | Rows |
 |---|---:|
-| Integration | 454 |
-| Analysis | 212 |
+| Integration | 491 |
+| Analysis | 215 |
 | Inspection | 65 |
 | Qualification | 8 |
 | Contract | 8 |
 | Integrated-handset test | 3 |
 | Development-board test | 2 |
-| **Total** | **752** |
+| **Total** | **792** |
 
 The proposed test-level distribution is:
 
 | Candidate test level | Rows |
 |---|---:|
-| Integration | 375 |
-| Development-board | 214 |
+| Integration | 412 |
+| Development-board | 217 |
 | End-to-end | 72 |
 | Static | 65 |
 | QEMU | 7 |
 | Qualification | 8 |
 | Contract | 8 |
 | Integrated-handset | 3 |
-| **Total** | **752** |
+| **Total** | **792** |
 
 A row may nominate a method and level that ultimately prove unsuitable. Hardware-dependent claims must stay on real target hardware or an approved lab path; software emulation is not a substitute for physical evidence.
 
@@ -79,13 +79,13 @@ A row may nominate a method and level that ultimately prove unsuitable. Hardware
 
 | Earliest candidate phase | Rows | Interpretation |
 |---|---:|---|
-| P0 host/QEMU after G0 | 245 | Software or architecture claims that may be exercised in a host/emulated environment after authorization. |
-| P0 QEMU/component after G0 | 134 | Software security/network/service claims requiring an isolated integration or component environment after authorization. |
+| P0 host/QEMU after G0 | 263 | Software or architecture claims that may be exercised in a host/emulated environment after authorization. |
+| P0 QEMU/component after G0 | 155 | Software security/network/service claims requiring an isolated integration or component environment after authorization. |
 | P0 QEMU then P2 device | 84 | Initial software/user-workflow evidence may be emulated, but device interaction still needs handset validation. |
-| P1 candidate board or later | 276 | A specific candidate board, BSP, firmware or physical subsystem is needed. |
+| P1 candidate board or later | 277 | A specific candidate board, BSP, firmware or physical subsystem is needed. |
 | P2 integrated handset | 5 | End-to-end physical integration or handset-specific behavior is needed. |
 | P3 production qualification | 8 | The claim requires production-intent configuration, applicable market assessment or approved qualification evidence. |
-| **Total** | **752** | |
+| **Total** | **792** | |
 
 These are routing suggestions only. A requirement may need evidence at multiple levels. The final plan must identify the lowest valid level and every higher-level evidence dependency.
 

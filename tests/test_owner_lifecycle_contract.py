@@ -98,24 +98,26 @@ class OwnerLifecycleContractTests(unittest.TestCase):
                 self.assertNotIn(arg.attrib["name"].lower(), forbidden)
 
     def test_lifecycle_is_distinct_from_bfu_afu_and_has_no_removal_rollback(self) -> None:
-        contract = self.contract.lower()
+        contract = self.contract.lower().replace("**", "").replace("`", "")
         for state in ("absent", "enrollment_pending", "active", "removal_pending"):
             self.assertIn(state, contract)
         self.assertIn("there is no transition from removal_pending back to active", contract)
         self.assertIn("operation id", contract)
-        self.assertIn("revision conflict", contract)
+        self.assertIn("expected revision", contract)
+        self.assertIn("revisionconflict", contract)
         self.assertIn("bf u", contract.replace("bfu", "bf u"))
 
     def test_authority_boundaries_are_explicit_in_specs(self) -> None:
         self.assertIn("Identity & Profile Service", self.spec08)
         self.assertIn("Authentication Service owns credential verification", self.spec08)
         self.assertIn("Key Broker", self.spec10)
-        self.assertIn("Device Setup & Lifecycle Coordinator", self.spec10)
+        self.assertIn("Device Setup & Lifecycle is a logical orchestration responsibility", self.spec10)
+        self.assertIn("durable cross-service operation journal", self.spec10)
         self.assertIn("REMOVAL_PENDING", self.spec24)
         self.assertIn("org.talken.Identity1.OwnerLifecycle.xml", self.spec10 + self.spec24)
 
     def test_contract_denies_apps_and_keeps_identity_internal(self) -> None:
-        lower = self.contract.lower()
+        lower = self.contract.lower().replace("**", "").replace("`", "")
         for phrase in (
             "installable apps must not call",
             "system-bus policy",

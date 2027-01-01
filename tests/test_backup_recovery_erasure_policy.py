@@ -69,12 +69,13 @@ class BackupRecoveryErasurePolicyTests(unittest.TestCase):
         self.assertEqual(seipd["chunk_plaintext_bytes"], 4 * 1024 * 1024)
         self.assertIn("64-bit big-endian chunk index", seipd["nonce_construction"])
         self.assertIn("detects truncation", seipd["final_authentication"])
-        self.assertNotIn("TALKEN-specific nonce", seipd["nonce_construction"])
+        self.assertIn("No TALKEN-specific nonce construction or counter is defined", seipd["nonce_construction"])
 
     def test_pax_payload_hides_names_and_restricts_metadata(self) -> None:
         pax = self.policy["backup_format"]["inner_archive"]
         self.assertEqual(pax["format"], "POSIX pax interchange format (POSIX.1-2024 / IEEE Std 1003.1-2024 / Issue 8)")
-        self.assertIn("manifest.json", pax["contents"])
+        self.assertTrue(any("manifest.json" in item for item in pax["contents"]))
+        self.assertIn("manifest.json is the first archive entry", pax["manifest"])
         self.assertEqual(pax["compression"], "No POSIX archive compression and no OpenPGP Compressed Data packet in v1.")
         self.assertIn("uid/gid", pax["metadata_policy"])
         self.assertEqual(
@@ -127,11 +128,13 @@ class BackupRecoveryErasurePolicyTests(unittest.TestCase):
         self.assertIn("physical media sanitization/destruction", erase["distinct_claims"])
         self.assertIn("NOT_VERIFIED", erase["status_values"])
         self.assertIn("missing reply", erase["rule"])
-        self.assertIn("Host-level overwrite", erase["physical_sanitization"])
+        self.assertIn("host file overwrite", erase["physical_sanitization"].lower())
+        self.assertIn("wear-levelled", erase["physical_sanitization"].lower())
+        self.assertIn("not proof", erase["physical_sanitization"].lower())
 
     def test_external_backups_are_not_erased_by_device_reset(self) -> None:
         self.assertIn("outside", self.policy["erasure"]["external_backup"].lower())
-        self.assertIn("outside the device erase authority", self.adr.lower())
+        self.assertIn("outside the device's erase authority", self.adr.lower())
 
     def test_specs_reference_the_portable_archive_contract(self) -> None:
         self.assertIn("ADR-0038", self.spec24)
