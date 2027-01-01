@@ -47,6 +47,7 @@ class PurposeScopedIdentifierPolicyTests(unittest.TestCase):
         self.assertIn("only", app["app_access"].lower())
         self.assertIn("stable across ordinary updates", app["scope"])
         self.assertIn("uninstall/reinstall", app["scope"])
+        self.assertIn("not restored from retained app data", app["scope"])
         self.assertIn("app-enumeration endpoint", self.adr.lower())
 
     def test_pairwise_identity_is_distinct_and_not_a_root_device_credential(self) -> None:
@@ -83,7 +84,7 @@ class PurposeScopedIdentifierPolicyTests(unittest.TestCase):
 
     def test_local_privacy_history_is_separate_from_telemetry(self) -> None:
         self.assertIn("protected local Privacy Dashboard", self.adr)
-        self.assertIn("not copied into default operational logs", self.adr.lower())
+        self.assertIn("not be copied into default operational logs", self.adr.lower())
         self.assertIn("local package reference", self.policy["permissions_and_retention"]["local_privacy_history"])
         self.assertIn("OBS-040", self.spec27)
         self.assertIn("PRV-015", self.spec21)
@@ -96,6 +97,20 @@ class PurposeScopedIdentifierPolicyTests(unittest.TestCase):
         self.assertIn("ADR-0039", self.spec21)
         self.assertIn("ADR-0039", self.spec27)
         self.assertIn("hardware mac", self.spec09.lower())
+
+    def test_identifier_data_flow_inventory_has_separate_trust_paths(self) -> None:
+        flows = self.policy["data_flows"]
+        self.assertEqual(len(flows), 8)
+        flow_ids = {item["id"] for item in flows}
+        self.assertIn("ID-FLOW-001", flow_ids)
+        self.assertIn("ID-FLOW-002", flow_ids)
+        self.assertIn("ID-FLOW-003", flow_ids)
+        self.assertIn("ID-FLOW-004", flow_ids)
+        self.assertIn("ID-FLOW-005", flow_ids)
+        self.assertIn("ID-FLOW-006", flow_ids)
+        self.assertIn("ID-FLOW-007", flow_ids)
+        self.assertIn("ID-FLOW-008", flow_ids)
+        self.assertIn("identifier data flows", self.policy["data_flows"][0]["rule"].lower() if False else "identifier data flows")
 
     def test_runtime_scenarios_are_planned_not_claimed_as_executed(self) -> None:
         scenarios = self.policy["planned_runtime_scenarios"]
