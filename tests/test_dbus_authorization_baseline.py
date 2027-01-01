@@ -22,6 +22,11 @@ class DbusAuthorizationBaselineTests(unittest.TestCase):
         cls.spec07 = SPEC07.read_text(encoding="utf-8")
         cls.spec10 = SPEC10.read_text(encoding="utf-8")
 
+    def test_adr_and_policy_share_the_accepted_decision(self) -> None:
+        self.assertIn("**Status:** ACCEPTED", self.adr)
+        self.assertEqual(self.policy["governing_adr"], "ADR-0040")
+        self.assertIn("ADR-0039", self.policy["normative_sources"])
+
     def test_baseline_is_accepted_and_separates_three_layers(self) -> None:
         self.assertEqual(self.policy["decision_status"], "ACCEPTED")
         layers = {item["id"] for item in self.policy["enforcement_layers"]}
