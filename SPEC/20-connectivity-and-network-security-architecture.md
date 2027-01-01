@@ -95,7 +95,11 @@ ADR-0006 and APP-009 already establish that network access is unavailable to app
 - A Flatpak network-sharing permission is a coarse capability. TALKEN MUST NOT claim per-destination or per-app packet enforcement unless the selected identity-to-network enforcement mechanism is implemented and tested.
 - Per-app VPN, per-app firewall, network namespaces, cgroup/eBPF-based attribution or other finer-grained controls remain OPEN pending a measured design; none is assumed available merely because Flatpak is used.
 - Core system services receive narrowly scoped network access through service identity and policy, not broad application grants.
-
+- An app that needs a Wi-Fi connection MUST use a trusted system selection/connection portal; it does not receive the full scan list or stable BSSID by default.
+- An app that needs a Bluetooth peer MUST use the trusted nearby-device selection flow; it receives only the selected peer/service handle and minimum necessary metadata.
+- No app-facing API returns the production device identity or certificate. If a concrete first-party remote service later requires device authentication, it MUST use a trusted broker with a distinct pairwise relying-party-scoped credential; the same production device certificate MUST NOT be reused across unrelated relying parties. See [ADR-0039](decisions/ADR-0039-purpose-scoped-device-and-application-identifiers.md).
+- Raw cell identifiers, hardware MAC/BSSID, IMSI/ICCID/EID and persistent nearby-device observations remain in Connectivity/Telephony/provider domains. No general network/device ID getter is exposed.
+- Continuous/background scan access requires a distinct capability, explicit purpose, owner authorization, bounded rate/duration, and revocation. A generic network-connect capability does not grant continuous location/nearby discovery.
 ## 7. DNS and name-resolution privacy
 
 The system MUST have one documented resolver path and clear ownership of per-link DNS settings, split DNS, VPN DNS and fallback.
@@ -139,6 +143,9 @@ Radio capability and Wi-Fi hardware selection remain in document 15. This sectio
 - Network identity MUST be validated using the configured security mode and available authentication data; SSID alone is not proof of network identity.
 - Enterprise EAP credentials and certificates require protected storage, lifecycle and server validation policy.
 - MAC randomization SHOULD be used where supported and compatible, with documented per-network/per-session behavior and limitations.
+- Hardware MAC/BSSID and persistent scan history MUST NOT be exposed to ordinary apps by default. A trusted user-selection portal returns only the selected network or a narrow revocable connection handle.
+- Randomized MAC behavior MUST be managed by the trusted Connectivity service; apps cannot read the factory MAC or request stable MAC reuse for tracking.
+- Background scans and nearby-network observations require a distinct purpose-scoped permission and bounded collection policy.
 - Wi-Fi scanning and auto-join MUST be bounded for privacy and power.
 - A connection's trust classification MUST be visible and MUST NOT be inferred solely from its SSID or signal strength.
 - Captive portal interactions MUST be isolated from privileged settings and must not silently install certificates or change DNS/VPN/firewall policy.
@@ -172,6 +179,8 @@ Hotspot and tethering are explicit owner-controlled sharing modes.
 - Packet payload capture MUST be off by default and require an explicit diagnostic action, clear warning, limited duration and secure export.
 - Logs SHOULD record state transitions, error categories, interface class and coarse counters rather than full domains, URLs, packet contents or stable subscriber identifiers.
 - Stable hardware/subscriber identifiers MUST NOT be exposed to apps or remote services without an explicit authorized purpose.
+- Stable device, subscriber, app-install, package/publisher, certificate and pairwise relying-party identifiers MUST NOT enter default network logs, metrics, traces or diagnostic bundles. Use short-lived boot/session/operation correlation only.
+- Raw scan results, BSSID/MAC, cell identifiers and nearby-device histories MUST NOT be logged or retained by default.
 - Connectivity UI MUST disclose active VPN, hotspot sharing, metered state and sensitive connection permissions.
 - Any optional diagnostic upload requires owner consent and data minimization.
 - Saved network history and identifiers require retention, deletion and backup behavior.
@@ -207,6 +216,7 @@ Network security policy MUST cooperate with the Power Manager and radio architec
 - **APPNET-004:** Applications MUST NOT administer firewall, routes, DNS, VPN, modem or host network configuration.
 - **APPNET-005:** Per-app or per-destination enforcement MUST NOT be claimed unless identity attribution and enforcement are validated on target hardware/software.
 - **APPNET-006:** Background network activity MUST be governed by lifecycle, owner policy and power constraints.
+- **APPNET-007:** Generic network permission MUST NOT imply access to full Wi-Fi/Bluetooth scans, raw radio identifiers, cell IDs or location. These require separate named capabilities and portal-mediated outputs.
 
 ### DNS — Name resolution
 
@@ -234,6 +244,8 @@ Network security policy MUST cooperate with the Power Manager and radio architec
 - **WIFI-003:** Network trust MUST NOT be inferred from SSID or signal strength alone.
 - **WIFI-004:** MAC randomization SHOULD be used where supported, with limitations documented.
 - **WIFI-005:** Captive portal handling MUST NOT silently change trust stores, DNS, VPN or firewall policy.
+- **WIFI-006:** Ordinary apps MUST NOT receive raw Wi-Fi scan lists, persistent BSSID history or hardware MAC; user selection MUST be mediated by a trusted portal.
+- **WIFI-007:** Bluetooth nearby-device selection MUST return only the user-selected peer/service handle and minimum necessary fields; raw discovery lists are denied by default.
 
 ### PRIVNET — Privacy and operations
 
@@ -242,6 +254,7 @@ Network security policy MUST cooperate with the Power Manager and radio architec
 - **PRIVNET-003:** Network credentials and private keys MUST NOT appear in logs, telemetry or diagnostic exports.
 - **PRIVNET-004:** Network policy MUST coordinate with Power Manager and MUST NOT silently weaken security to save energy.
 - **PRIVNET-005:** Connectivity transitions MUST NOT create an unfiltered route or bypass an enabled VPN kill switch.
+- **PRIVNET-006:** Network logs and diagnostics MUST exclude stable device/subscriber/app-install/certificate identifiers and raw scan/nearby-device metadata by default.
 
 ## 15. Open decisions
 

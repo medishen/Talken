@@ -202,10 +202,12 @@ Services must log stable classifications and coarse outcomes instead of raw payl
 ### 7.3 Identifiers and correlation
 
 - Prefer boot-scoped or short-lived random correlation IDs.
-- Do not place owner IDs, subscriber IDs, hardware serials or stable app installation identifiers in default metrics.
+- Do not place owner IDs, subscriber IDs, hardware serials, stable app-install IDs, package/publisher IDs, certificate IDs or pairwise remote subjects in default metrics.
 - Do not use phone numbers, exact URLs, arbitrary paths or per-user/request identifiers as default metric labels.
 - When a high-cardinality correlation ID is necessary for one trace, keep it in the restricted trace/event record and exclude it from aggregate metric dimensions.
-- Do not reuse the same correlation identifier across unrelated user sessions or export destinations without a documented need.
+- Do not reuse the same correlation identifier across unrelated user sessions, relying parties or export destinations without a documented need.
+- An app/package reference retained in the protected local Privacy Dashboard for owner attribution is a separate data class; it MUST NOT be promoted to default operational logs, aggregate metrics, traces, crash records or diagnostic bundles.
+- Stable app-install IDs, raw device/subscriber identifiers, certificate IDs and pairwise remote subjects MUST NOT be used as cross-service correlation dimensions.
 
 ### 7.4 BFU/AFU and lock behavior
 
@@ -560,6 +562,8 @@ Symbols, build manifests, SBOM, provenance and release artifact digests from Sta
 - **OBS-025:** Metrics and health collection MUST be low-wakeup and power-aware in normal production operation.
 - **OBS-026:** Cross-service traces SHOULD propagate bounded correlation context when enabled, without carrying secrets or personal identity.
 - **OBS-027:** Tracing/profiling MUST be bounded, sampled or explicitly enabled and MUST NOT block the traced operation.
+- **OBS-041:** Default logs, metrics, traces, crash summaries and diagnostic bundles MUST exclude stable app-install/package/publisher, device, subscriber, owner, certificate and pairwise relying-party identifiers.
+- **OBS-042:** A local package reference MAY be retained only in the protected owner-facing Privacy Dashboard where required for attribution; it MUST NOT be exported to remote telemetry or default diagnostic bundles.
 
 ### Crash and low-level diagnostics
 - **OBS-028:** Production crash records MUST capture a useful bounded summary without exposing process memory by default.
@@ -639,6 +643,7 @@ Tests must be repeated on the selected Yocto release, systemd version, kernel, f
 - [25 — Build System, CI/CD, Reproducible Builds and Release Engineering](25-build-system-ci-cd-reproducible-builds-and-release-engineering.md)
 - [26 — Testing Strategy, Quality Assurance and Verification Engineering](26-testing-strategy-quality-assurance-and-verification-engineering.md)
 - [ADR-0024 — Observability, Diagnostics, Logging and Crash Reporting](decisions/ADR-0024-observability-diagnostics-logging-and-crash-reporting.md)
+- [ADR-0039 — Purpose-Scoped Device and Application Identifiers](decisions/ADR-0039-purpose-scoped-device-and-application-identifiers.md)
 - [Issue #31 — Production debug, service and authenticated recovery](https://github.com/medishen/Talken/issues/31)
 - [Issue #40 — Privacy-preserving device and application identifier APIs](https://github.com/medishen/Talken/issues/40)
 - [Issue #54 — Service health, readiness, restart and degraded-mode contracts](https://github.com/medishen/Talken/issues/54)

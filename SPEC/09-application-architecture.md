@@ -93,18 +93,20 @@ Flatpak is for user-facing applications and their user-space dependencies. It MU
 
 Those components remain part of the system image, firmware lifecycle, or hardware-specific integration.
 
-### 4.4 Application identifier
+### 4.4 Application and installation identifiers
 
-Each application MUST have a stable reverse-DNS-style identifier, for example **org.example.Reader**.
+Each application MUST have a stable reverse-DNS-style package identifier, for example **org.example.Reader**, bound to its package manifest and verified signing/publisher identity. This is a local sandbox principal only; it is not a network identity or a global device ID.
 
-The identifier MUST:
+Each installation additionally receives a cryptographically random identifier with at least 128 bits of entropy. It MUST:
+- be visible only to that app's own trusted process context;
+- remain stable across ordinary updates of the same installed app;
+- be regenerated on uninstall/reinstall by default, even if user data retention is separately selected;
+- not be derived from owner ID, device identity, hardware serial, SIM/subscriber, Wi-Fi/Bluetooth identifiers or another app;
+- not be enumerable through an app-facing package-list or cross-app identity API.
 
-- Be globally unambiguous within the configured TALKEN application namespace.
-- Remain stable across ordinary application updates and publisher changes.
-- Be bound to a package manifest and signing identity.
-- NOT be derived from the owner's name, phone number, SIM, device serial, or other personal identifier.
+The package ID is stable across ordinary updates. A publisher/signing-identity change requires the package manager's authenticated migration/rebinding policy and cannot be self-asserted by the app. Changing package identity is a migration, not a routine rename.
 
-Changing an application's identity is a migration, not a routine rename.
+No general `GetDeviceId()`, `GetHardwareId()` or `GetSubscriberId()` API is exposed to applications. Hardware MAC/BSSID, IMEI/IMSI/ICCID/EID, cell IDs, physical serial and device certificate/key identifiers remain within their authoritative system/provider domains. See [ADR-0039](decisions/ADR-0039-purpose-scoped-device-and-application-identifiers.md).
 
 ## 5. Build and distribution model
 
@@ -228,6 +230,7 @@ The broker MUST return only the minimum resource handle, data, or operation resu
 | Camera | Denied | Camera broker and media pipeline |
 | Location | Denied | TALKEN Location broker |
 | Bluetooth/NFC | Denied unless required | Connectivity/device broker |
+| Nearby Wi-Fi/Bluetooth selection | User-mediated; no raw scan-list access by default | Trusted system selection portal; returns selected result or narrow revocable handle |
 | Notifications | Allowed through notification service with content policy | Notification portal/API |
 | Network access | Denied by default; app must request it | Sandbox network permission and policy |
 | Power/suspend inhibitor | Denied; bounded request only | TALKEN Power Manager broker |
@@ -239,7 +242,7 @@ The exact permission names, prompt wording, one-time/while-in-use/always behavio
 
 Applications MUST NOT receive raw owner databases. Brokers MUST expose operation-specific APIs, such as selecting a contact, rather than unrestricted access to the contacts database where the use case permits.
 
-Messages, call history, SIM/subscriber identifiers, credentials, device identity keys, and owner encryption keys MUST never be exposed to ordinary apps as raw secrets.
+Messages, call history, SIM/subscriber identifiers, IMEI/IMEISV, IMSI, ICCID, EID, MSISDN, hardware MAC/BSSID, cell IDs, device identity certificates/keys/fingerprints, credentials and owner encryption keys MUST never be exposed to ordinary apps as raw identifiers or secrets. Pairwise remote identity, when later approved, is brokered and scoped per relying party; no general device identity getter exists. See [ADR-0039](decisions/ADR-0039-purpose-scoped-device-and-application-identifiers.md).
 
 ### 7.4 Before First Unlock
 
@@ -375,6 +378,11 @@ A package signature is a statement about package origin/integrity under a config
 - **APP-023:** Application microphone capture MUST be permission-mediated, attributable to the requesting application, revocable, and accompanied by a system-owned capture indicator.
 - **APP-024:** Applications MUST access camera capture through the authenticated TALKEN camera portal/API; direct raw camera, media-controller, ISP, and vendor device access MUST NOT be granted.
 - **APP-025:** Applications MUST access location and sensor capabilities through authenticated TALKEN portal APIs with explicit precision, sampling-rate, duration, foreground/background, and revocation policy; raw kernel/provider interfaces MUST NOT be granted.
+- **APP-031:** An application MUST receive only its own random at-least-128-bit per-install identifier; it MUST be stable across updates and regenerated on uninstall/reinstall by default.
+- **APP-032:** Applications MUST NOT receive global device IDs, raw hardware/subscriber/radio identifiers, device certificate/key identifiers or another application's package/install identity.
+- **APP-033:** Application package identity and publisher/signing identity MUST remain local sandbox attribution and MUST NOT be treated as a remote device identity.
+- **APP-034:** Wi-Fi/Bluetooth discovery and selection MUST be mediated by trusted portals; full raw scans and persistent nearby-device histories MUST NOT be exposed to ordinary apps by default.
+- **APP-035:** Any approved remote device-authentication use MUST be brokered with a distinct pairwise relying-party-scoped credential; apps MUST NOT receive the root device key/certificate or a global device ID.
 
 ## 13. Open decisions and required validation
 

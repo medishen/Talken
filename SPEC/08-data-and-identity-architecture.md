@@ -331,13 +331,20 @@ Application removal is coordinated with Permission & Portal Broker and the autho
 
 ## 10. Privacy-preserving identifiers
 
-- Internal profile and installation identifiers SHOULD be random and opaque.
-- Applications MUST NOT receive IMEI, IMSI, ICCID, serial number, device cryptographic identity, or equivalent stable identifiers unless a narrowly defined system capability explicitly authorizes it.
-- Per-application identifiers SHOULD be scoped so unrelated applications cannot trivially correlate the same device.
-- Services MUST avoid logging raw identifiers unless operationally necessary.
-- Network subscriber identity remains within the modem/telephony trust boundary.
+The normative identifier inventory, access scope, lifecycle and exceptional-release rules are defined in [ADR-0039 — Purpose-Scoped Device and Application Identifiers](decisions/ADR-0039-purpose-scoped-device-and-application-identifiers.md) and its [canonical machine-readable policy](purpose-scoped-identifier-policy.json).
 
-The precise device-ID and app-ID API contract remains OPEN and is tracked in [Issue #40](https://github.com/medishen/Talken/issues/40).
+- There is no general `GetDeviceId()`, `GetHardwareId()` or `GetSubscriberId()` API for ordinary applications.
+- Production device identity, manufacturing inventory, radio/subscriber identity, owner profile identity, local package identity, per-install app identity, pairwise remote identity and session/operation correlation are distinct domains with separate authorities.
+- Stable hardware/subscriber identifiers (IMEI/IMEISV, IMSI, ICCID, EID, MSISDN, physical/SoC/TEE/SE serial, hardware MAC/BSSID, cell IDs and device certificate/key identifiers) remain with their authoritative provider/service. Ordinary apps MUST NOT receive them.
+- Package ID and verified publisher identity are local sandbox attribution, not remote/device identity. An app receives only its own random at-least-128-bit installation ID; it remains stable across ordinary updates and changes on uninstall/reinstall by default. No app can enumerate another app's package or installation identity.
+- A concrete approved first-party remote device-authentication use may be brokered with a distinct pairwise relying-party credential/opaque subject. The root device key/certificate/global ID is never returned to an app or reused across unrelated relying parties. The protocol and broker implementation remain OPEN until an actual relying-party integration is approved.
+- SIM/eSIM removal, replacement or profile changes MUST NOT change owner profile ID or production device identity. Trust-bearing mainboard/SoC replacement creates a new production device identity under ADR-0034.
+- Exceptional identifier disclosure is purpose-, caller-, data-, scope-, duration-, retention- and consent-scoped. Bus connectivity, first-party status or caller-supplied IDs/Booleans is not authorization.
+- Default logs, metrics, traces, privacy events and crash/diagnostic bundles MUST exclude stable device, subscriber, owner, app-install, package/publisher and certificate identifiers. Use short-lived random boot/session/operation correlation only.
+
+### 10.1 Network and nearby-device metadata
+
+Wi-Fi, Bluetooth, cellular, NFC and GNSS providers retain raw provider identifiers and scan data. Ordinary apps do not receive full raw Wi-Fi scan lists, persistent BSSID history, hardware MAC addresses, raw cell IDs or unfiltered nearby-device observations by default. A trusted system portal presents Wi-Fi/Bluetooth choices and returns only the selected network/device result or a narrow revocable handle with the minimum fields required. Background/continuous scanning requires a separate named capability, purpose, owner authorization, bounded rate/duration and revocation. Location Service returns approved location results under location permission, not raw provider/subscriber identifiers.
 
 ## 11. Data and identity requirements
 
@@ -373,7 +380,7 @@ The precise device-ID and app-ID API contract remains OPEN and is tracked in [Is
 3. Exact DE/CE service and directory allowlist.
 4. Filesystem, fscrypt, block encryption, and hardware inline-encryption integration.
 5. Application package identity, UID/domain mapping, sandbox implementation, and permission UX.
-6. Device identity format, attestation, key provisioning, and privacy-preserving disclosure policy.
+6. Concrete pairwise remote-identity protocol, relying-party registration, certificate/token profile and rotation interval (only if a first-party integration is approved); general hardware/app identifier policy is selected by ADR-0039.
 7. Recovery credential, user-controlled backup, and credential-reset policy.
 8. Data export format, backup/restore behavior, and encrypted external storage support.
 9. Exact cryptographic-erasure and factory-reset verification procedure.
@@ -413,6 +420,13 @@ The detailed key classes, hardware trust boundaries, Key Broker, provider abstra
 - **IDN-028:** Applications MUST NOT receive raw owner-data keys or unrestricted cryptographic key handles.
 - **IDN-029:** Credential reset without proof of access to existing data keys MUST NOT silently preserve or decrypt prior owner data.
 - **IDN-030:** Ownership transfer and factory reset MUST invalidate owner-specific key material and grants while preserving immutable device trust anchors.
+- **IDN-031:** Ordinary applications MUST NOT receive a global device ID, hardware identifier, subscriber identifier, device certificate/key identifier or another application's package/install identity.
+- **IDN-032:** An app installation identifier MUST be random with at least 128 bits of entropy, app-scoped, stable across ordinary updates and regenerated on uninstall/reinstall by default.
+- **IDN-033:** Package/publisher identity MUST be used only as local sandbox attribution and MUST NOT be represented as a globally unique device or remote identity.
+- **IDN-034:** Remote device authentication, when explicitly approved for a first-party use, MUST use a distinct pairwise relying-party-scoped credential through a trusted broker; the root device key/certificate MUST NOT be returned to apps.
+- **IDN-035:** SIM/eSIM changes MUST NOT alter owner profile identity or production device identity; replacement of the trust-bearing mainboard/SoC MUST create a new production device identity.
+- **IDN-036:** Wi-Fi/Bluetooth selection and nearby-device metadata MUST be mediated by trusted portals; raw full scan lists and stable radio identifiers MUST NOT be exposed to ordinary apps by default.
+- **IDN-037:** Default operational logs, metrics, traces, crash summaries and diagnostic bundles MUST exclude stable device, subscriber, owner, app-install, package/publisher, certificate and pairwise relying-party identifiers. Protected local Privacy Dashboard history MAY retain a local package reference only for owner attribution; it MUST NOT retain the app-install ID or export that reference through default telemetry/diagnostics.
 
 
 ## 16. Privacy access history and event data

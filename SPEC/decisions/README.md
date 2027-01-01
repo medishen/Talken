@@ -45,6 +45,7 @@ An ADR records not only the selected option, but also the context, constraints, 
 - [ADR-0036 — Owner Profile Lifecycle and Identity Service Contract](ADR-0036-owner-profile-lifecycle-and-identity-service-contract.md) — ACCEPTED
 - [ADR-0037 — BFU Data Minimization and DE Allowlist](ADR-0037-bfu-data-minimization-and-de-allowlist.md) — ACCEPTED
 - [ADR-0038 — Portable Backup, Restore, Owner Reset and Cryptographic Erasure](ADR-0038-portable-backup-restore-and-erasure.md) — ACCEPTED
+- [ADR-0039 — Purpose-Scoped Device and Application Identifiers](ADR-0039-purpose-scoped-device-and-application-identifiers.md) — ACCEPTED
 
 ## When to create an ADR
 
