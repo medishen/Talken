@@ -28,40 +28,78 @@ class BackupRecoveryErasurePolicyTests(unittest.TestCase):
         self.assertFalse(boundary["restore_implementation"])
         self.assertFalse(boundary["provider_key_destruction"])
         self.assertFalse(boundary["target_media_sanitization"])
+        self.assertFalse(boundary["interoperability_vectors"])
+        self.assertFalse(boundary["openpgp_v6_implementations_qualified"])
         self.assertEqual(boundary["g0"], "BLOCKED")
         self.assertEqual(boundary["p0"], "NOT_STARTED")
 
-    def test_archive_crypto_profile_is_strict_and_header_is_authenticated(self) -> None:
+    def test_openpgp_profile_uses_standard_packets_and_mti_aead(self) -> None:
         fmt = self.policy["backup_format"]
-        kdf = fmt["kdf"]
-        aead = fmt["aead"]
-        self.assertEqual(kdf["algorithm"], "Argon2id")
-        self.assertEqual(kdf["version"], "1.3")
-        self.assertEqual(kdf["memory_kib"], 65536)
-        self.assertEqual(kdf["passes"], 3)
-        self.assertEqual(kdf["parallelism"], 4)
-        self.assertEqual(kdf["salt_bytes"], 16)
-        self.assertEqual(kdf["output_bytes"], 32)
-        self.assertEqual(aead["algorithm"], "AES-256-GCM")
-        self.assertEqual(aead["tag_bits"], 128)
-        self.assertEqual(aead["nonce_bits"], 96)
-        self.assertIn("canonical_header_sha256", aead["associated_data"])
-        self.assertIn("random_archive_id", fmt["clear_header_fields"])
-        self.assertEqual(fmt["compression"], "none in version 1")
+        profile = fmt["standards_profile"]
+        self.assertEqual(profile["openpgp"], "RFC 9580")
+        self.assertEqual(profile["message_sequence"], [
+            "one v6 Symmetric-Key Encrypted Session Key (SKESK) packet",
+            "one v2 Symmetrically Encrypted and Integrity Protected Data (SEIPD) packet",
+        ])
+        self.assertEqual(profile["symmetric_cipher"], "AES-128")
+        self.assertEqual(profile["symmetric_cipher_id"], 7)
+        self.assertEqual(profile["aead_mode"], "OCB")
+        self.assertEqual(profile["aead_algorithm_id"], 2)
+        self.assertIn("mandatory-to-implement", profile["compatibility"])
+        self.assertIn("MUST NOT silently downgrade", profile["compatibility"])
 
-    def test_clear_header_has_no_owner_or_device_identifiers(self) -> None:
-        fmt = self.policy["backup_format"]
-        clear = {x.casefold() for x in fmt["clear_header_fields"]}
-        forbidden = {
-            "owner_id", "device_id", "device_serial", "imei", "imsi",
-            "iccid", "eid", "phone_number", "app_names", "record_names",
-        }
-        self.assertTrue(clear.isdisjoint(forbidden))
-        self.assertIn("random_archive_id", clear)
+    def test_argon2_s2k_parameters_match_the_accepted_profile(self) -> None:
+        s2k = self.policy["backup_format"]["argon2_s2k"]
+        self.assertEqual(s2k["s2k_type_id"], 4)
+        self.assertEqual(s2k["variant"], "Argon2id")
+        self.assertEqual(s2k["version"], "0x13")
+        self.assertEqual(s2k["memory_kib"], 65536)
+        self.assertEqual(s2k["memory_exponent"], 16)
+        self.assertEqual(s2k["passes"], 3)
+        self.assertEqual(s2k["parallelism"], 4)
+        self.assertEqual(s2k["salt_bytes"], 16)
+        self.assertEqual(s2k["output_bytes"], 16)
+        self.assertIn("HKDF-SHA256", self.policy["backup_format"]["v6_skesks"]["key_derivation"])
+
+    def test_seipd_chunking_and_nonce_follow_rfc9580(self) -> None:
+        seipd = self.policy["backup_format"]["v2_seipd"]
+        self.assertEqual(seipd["packet_version"], 2)
+        self.assertEqual(seipd["salt_bytes"], 32)
+        self.assertEqual(seipd["chunk_size_octet"], 16)
+        self.assertEqual(seipd["chunk_plaintext_bytes"], 4 * 1024 * 1024)
+        self.assertIn("64-bit big-endian chunk index", seipd["nonce_construction"])
+        self.assertIn("detects truncation", seipd["final_authentication"])
+        self.assertNotIn("TALKEN-specific nonce", seipd["nonce_construction"])
+
+    def test_pax_payload_hides_names_and_restricts_metadata(self) -> None:
+        pax = self.policy["backup_format"]["inner_archive"]
+        self.assertEqual(pax["format"], "POSIX pax interchange format (POSIX.1-2017 / IEEE Std 1003.1)")
+        self.assertIn("manifest.json", pax["contents"])
+        self.assertEqual(pax["compression"], "No POSIX archive compression and no OpenPGP Compressed Data packet in v1.")
+        self.assertIn("uid/gid", pax["metadata_policy"])
+        self.assertEqual(
+            self.policy["backup_format"]["standards_profile"]["literal_data_packet"]["filename"],
+            "empty string",
+        )
+        self.assertEqual(
+            self.policy["backup_format"]["standards_profile"]["literal_data_packet"]["timestamp"],
+            0,
+        )
+
+    def test_no_owner_or_device_identifiers_are_outside_encryption(self) -> None:
+        forbidden = set(self.policy["backup_format"]["outer_packet_metadata_must_not_contain"])
+        self.assertTrue({
+            "owner_id", "device_id", "IMEI", "IMSI", "ICCID", "EID",
+            "phone_number", "record_names", "data_categories",
+        }.issubset(forbidden))
+        self.assertEqual(self.policy["backup_format"]["interoperability"]["no_downgrade"], True)
+        self.assertIn("two independent RFC 9580-conforming implementations",
+                      self.policy["backup_format"]["interoperability"]["release_gate"])
 
     def test_backup_never_exports_key_or_authentication_material(self) -> None:
         forbidden = " ".join(self.policy["backup_format"]["never_export"]).lower()
-        for phrase in ("k_de", "k_ce", "k_auth", "raw credentials", "device identity private key", "sim/esim"):
+        for phrase in ("k_de", "k_ce", "k_auth", "raw credentials",
+                       "device identity private key", "sim/esim"):
             self.assertIn(phrase, forbidden)
 
     def test_restore_is_untrusted_staged_and_uses_new_keys(self) -> None:
@@ -99,11 +137,14 @@ class BackupRecoveryErasurePolicyTests(unittest.TestCase):
         self.assertIn("ADR-0038", self.spec24)
         self.assertIn("backup-recovery-and-erasure-policy.json", self.spec30)
         self.assertIn("fresh DE/CE keys", self.spec24 + self.spec30)
+        self.assertIn("RFC 9580", self.spec24 + self.spec30)
+        self.assertIn("POSIX PAX", self.spec24 + self.spec30)
 
     def test_runtime_scenarios_are_planned_not_claimed_as_passed(self) -> None:
         scenarios = self.policy["planned_runtime_scenarios"]
         self.assertEqual(len(scenarios), 13)
         self.assertTrue(all("TC-" in item for item in scenarios))
+        self.assertIn("AEAD chunk-order/index error", scenarios[2])
 
 
 if __name__ == "__main__":
