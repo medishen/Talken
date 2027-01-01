@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE node PUBLIC "-//freedesktop//DTD D-BUS Object Introspection 1.0//EN"
+ "http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd">
+<!--
+  TALKEN Identity & Profile Service — owner lifecycle API.
+  Internal system-bus interface for the trusted Device Setup & Lifecycle Coordinator.
+  No caller-supplied profile identity, credential, key or authentication Boolean.
+-->
+<node name="/org/talken/Identity1/OwnerLifecycle">
+  <interface name="org.talken.Identity1.OwnerLifecycle">
+    <method name="GetOwnerState">
+      <arg name="lifecycle_state" type="s" direction="out"/>
+      <arg name="revision" type="t" direction="out"/>
+      <arg name="active_operation_id" type="s" direction="out"/>
+    </method>
+
+    <!-- Identity & Profile Service generates the opaque profile ID internally. -->
+    <method name="BeginOwnerEnrollment">
+      <arg name="operation_id" type="s" direction="in"/>
+      <arg name="new_state" type="s" direction="out"/>
+      <arg name="revision" type="t" direction="out"/>
+    </method>
+
+    <!-- Coordinator calls only after Authentication, Key Broker and storage are ready. -->
+    <method name="CommitOwnerEnrollment">
+      <arg name="operation_id" type="s" direction="in"/>
+      <arg name="expected_revision" type="t" direction="in"/>
+      <arg name="new_state" type="s" direction="out"/>
+      <arg name="new_revision" type="t" direction="out"/>
+    </method>
+
+    <!-- Abort is allowed only after all partial participant effects are reconciled. -->
+    <method name="AbortOwnerEnrollment">
+      <arg name="operation_id" type="s" direction="in"/>
+      <arg name="expected_revision" type="t" direction="in"/>
+      <arg name="new_state" type="s" direction="out"/>
+      <arg name="new_revision" type="t" direction="out"/>
+    </method>
+
+    <method name="BeginOwnerRemoval">
+      <arg name="operation_id" type="s" direction="in"/>
+      <arg name="removal_mode" type="s" direction="in"/>
+      <arg name="new_state" type="s" direction="out"/>
+      <arg name="revision" type="t" direction="out"/>
+    </method>
+
+    <!-- Coordinator calls only after required key, grant and domain-data participants complete. -->
+    <method name="CommitOwnerRemoval">
+      <arg name="operation_id" type="s" direction="in"/>
+      <arg name="expected_revision" type="t" direction="in"/>
+      <arg name="new_state" type="s" direction="out"/>
+      <arg name="new_revision" type="t" direction="out"/>
+    </method>
+
+    <signal name="OwnerStateChanged">
+      <arg name="lifecycle_state" type="s"/>
+      <arg name="revision" type="t"/>
+      <arg name="reason_code" type="s"/>
+    </signal>
+  </interface>
+</node>
