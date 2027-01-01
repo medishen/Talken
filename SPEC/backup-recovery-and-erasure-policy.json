@@ -1,0 +1,296 @@
+{
+  "schema_version": "1.0.0",
+  "document_id": "TALKEN-BACKUP-RECOVERY-ERASURE",
+  "decision_status": "ACCEPTED",
+  "governing_adr": "ADR-0038",
+  "normative_sources": [
+    "SPEC/08",
+    "SPEC/19",
+    "SPEC/24",
+    "SPEC/30",
+    "ADR-0032",
+    "ADR-0035",
+    "ADR-0036",
+    "ADR-0038",
+    "RFC 9106",
+    "NIST SP 800-38D",
+    "NIST SP 800-88 Rev. 2",
+    "NIST SP 800-57 Part 1 Rev. 5"
+  ],
+  "evidence_boundary": {
+    "export_implementation": false,
+    "restore_implementation": false,
+    "provider_key_destruction": false,
+    "target_media_sanitization": false,
+    "runtime_owner_authorization": false,
+    "g0": "BLOCKED",
+    "adr_0031": "PROPOSED",
+    "p0": "NOT_STARTED"
+  },
+  "principles": [
+    "Portable backup contains logical owner data only; it is not a copy of a device or owner cryptographic key hierarchy.",
+    "Backup passphrase is independent of the device-unlock credential.",
+    "Restore imports through authoritative domain services into a new owner profile with newly generated owner keys and credentials.",
+    "No mandatory cloud account or cloud backup dependency exists.",
+    "Export/backup, restore, owner-data reset, factory reset, ownership transfer and retirement are distinct owner-authorized operations.",
+    "Cryptographic erase is a key-destruction claim; physical media sanitization is a separate storage/controller claim.",
+    "Uncertain or incomplete erasure evidence is NOT_VERIFIED, never PASS."
+  ],
+  "backup_format": {
+    "format_name": "TALKEN Portable Owner Data Archive",
+    "magic": "TALKEN-BACKUP",
+    "format_version": "1",
+    "export_mode": "owner-selected logical records via authoritative domain-service export APIs",
+    "outer_header_fields": [
+      "magic",
+      "format_version",
+      "framing_version",
+      "kdf_id",
+      "kdf_parameters",
+      "salt",
+      "aead_id",
+      "nonce_base"
+    ],
+    "clear_header_must_not_contain": [
+      "owner_id",
+      "device_id",
+      "device_serial",
+      "IMEI",
+      "IMSI",
+      "ICCID",
+      "EID",
+      "phone_number",
+      "app_names",
+      "record_names",
+      "data_categories",
+      "timestamps tied to an owner"
+    ],
+    "passphrase": {
+      "independent_from_device_credential": true,
+      "minimum_unicode_code_points": 16,
+      "normalization": "Unicode NFC before KDF; full passphrase used, no truncation",
+      "composition_rules": "none; common, compromised and predictable values are rejected when the maintained blocklist is available",
+      "loss_semantics": "Archive is unrecoverable without the exact export passphrase. Device credential reset does not recover the archive."
+    },
+    "kdf": {
+      "algorithm": "Argon2id",
+      "version": "1.3",
+      "memory_kib": 65536,
+      "passes": 3,
+      "parallelism": 4,
+      "salt_bytes": 16,
+      "output_bytes": 32,
+      "profile_basis": "RFC 9106 memory-constrained recommendation",
+      "downgrade": "Unknown parameters or lower-cost profiles are rejected; no silent downgrade."
+    },
+    "aead": {
+      "algorithm": "AES-256-GCM",
+      "tag_bits": 128,
+      "nonce_bits": 96,
+      "nonce_construction": "Fresh random 96-bit per-archive nonce base with a monotonically increasing per-archive chunk counter encoded into the nonce. No nonce reuse under the same archive key.",
+      "associated_data": [
+        "format_version",
+        "random_archive_id",
+        "chunk_sequence",
+        "declared_plaintext_length",
+        "framing_version"
+      ],
+      "chunking": "Authenticated independent chunks, each at most 4 MiB plaintext.",
+      "compression": "none in version 1"
+    },
+    "encrypted_payload": {
+      "contains": [
+        "encrypted manifest",
+        "data-category inventory",
+        "schema versions",
+        "record identifiers scoped to the archive",
+        "record payloads",
+        "attachments",
+        "per-record plaintext length and SHA-256 digest",
+        "archive completion marker"
+      ],
+      "integrity": "Every chunk is AEAD-authenticated; manifest and record digests are checked before restore commit.",
+      "completeness": "An archive without a valid terminal completion marker is incomplete and MUST NOT be presented as a usable backup."
+    },
+    "export_flow": [
+      "Require AFU and interactive UNLOCKED session verified by Authentication Service and Session Manager.",
+      "Owner explicitly selects data categories and destination.",
+      "Each domain owner exports only its own supported logical records through a versioned API.",
+      "Encrypt as chunks before writing to destination; do not create plaintext temporary export files.",
+      "Write encrypted manifest and terminal completion marker only after all records are exported and authenticated.",
+      "Read back and verify destination length, archive structure and AEAD integrity before reporting export verified.",
+      "On failure, leave source data unchanged and mark partial output incomplete; clean up where possible and never report a valid backup."
+    ],
+    "category_policy": [
+      {
+        "category": "contacts",
+        "include": "owner-selected supported contacts and groups",
+        "exclude": "device identity, SIM/eSIM, credentials and app grants"
+      },
+      {
+        "category": "messages",
+        "include": "owner-selected SMS/MMS content and supported attachments after domain export",
+        "exclude": "carrier secrets and radio identity"
+      },
+      {
+        "category": "call-history",
+        "include": "owner-selected call-history records",
+        "exclude": "live call state, emergency call trust and modem secrets"
+      },
+      {
+        "category": "documents-and-media",
+        "include": "owner-selected user files and media through Document/Storage Broker",
+        "exclude": "OS images, raw partitions, caches and diagnostics memory"
+      },
+      {
+        "category": "owner-preferences",
+        "include": "owner-visible preferences explicitly classified as portable",
+        "exclude": "DE/CE keys, security provider state, device-specific hardware configuration and BFU protected state"
+      },
+      {
+        "category": "application-data",
+        "include": "only when an app provides a reviewed versioned export/import contract",
+        "exclude": "packages, executable code, app permissions, tokens, installation identity, private key material"
+      }
+    ],
+    "never_export": [
+      "device or owner master keys K_DE, K_CE, K_AUTH or provider-wrapped copies",
+      "raw credentials, PIN/passphrase, verifier, retry counters or recovery authenticator secrets",
+      "device identity private key, production X.509 identity credential as a continuity credential, boot/update/recovery trust anchors or signing keys",
+      "SIM/eSIM PIN/PUK, IMSI, ICCID, EID, activation codes, carrier credentials or subscriber secrets",
+      "D-Bus sender identity, session tokens, app permission grants, paired-device trust or privileged service credentials",
+      "raw databases, filesystem images, system partitions, swap, logs, crash memory, caches or temporary staging"
+    ]
+  },
+  "restore": {
+    "source_treated_as_untrusted": true,
+    "prerequisites": [
+      "new target device is provisioned and verified",
+      "owner has completed local setup and authentication",
+      "archive passphrase is available",
+      "owner explicitly reviews source and selected categories"
+    ],
+    "validation_before_mutation": [
+      "authenticate/decrypt the whole archive",
+      "verify terminal completion marker",
+      "verify all AEAD tags and manifest digests",
+      "check schema compatibility and resource limits",
+      "reject path traversal, absolute paths, symlinks, hard links, device nodes and unsupported record types",
+      "validate Unicode, IDs, references, file sizes/counts and duplicate/conflicting records",
+      "verify adequate free space and domain service readiness"
+    ],
+    "staging": "Restricted staging area; no authoritative live owner store is replaced before validation and participant preparation completes.",
+    "import_authority": "Each record is committed only by its authoritative domain service using a versioned API. No direct database/file-store writes from the restore UI or coordinator.",
+    "operation_model": "Durable coordinator journal with operation IDs and idempotent per-domain import IDs. Timeouts are reconciled from authoritative state; no blind retry of uncertain commits.",
+    "key_and_identity_behavior": {
+      "owner_profile": "new owner profile ID generated by Identity & Profile Service",
+      "credentials": "new local PIN/passphrase enrolled; archive passphrase does not become device unlock credential",
+      "de_ce_keys": "new independent K_DE/K_CE keys generated by Key Broker; old device-bound keys are not imported",
+      "device_identity": "target device identity and production trust remain target-local and are never restored",
+      "app_permissions": "not restored; default-deny and fresh owner consent required",
+      "sim_esim": "not restored; re-enrollment/activation is a distinct operator/carrier flow"
+    },
+    "failure_semantics": {
+      "before_commit": "Discard staging and leave existing owner state unchanged.",
+      "during_cross_service_commit": "Remain RESTORE_PENDING; query participant operation IDs and reconcile; do not expose a mixed result as complete.",
+      "success": "Commit only when all selected domain imports have durable completion records and the owner profile lifecycle is valid."
+    }
+  },
+  "operation_taxonomy": {
+    "CREDENTIAL_CHANGE": {
+      "effect": "Changes credential/authentication state while current owner authorization and protected Key Broker path are valid; no data erasure.",
+      "requires": "AFU + interactive UNLOCKED"
+    },
+    "CREDENTIAL_RECOVERY": {
+      "effect": "Uses a separately approved owner-held recovery/rebinding method; cannot silently reconstruct unavailable hardware-bound keys.",
+      "requires": "ADR-0035 and owner-authorized recovery path"
+    },
+    "OWNER_DATA_RESET": {
+      "effect": "Revokes owner profile, owner DE/CE keys, application grants and domain-owned data; returns device to provisioned/unowned.",
+      "requires": "authenticated owner or approved non-decrypting recovery authorization"
+    },
+    "FACTORY_RESET": {
+      "effect": "Removes owner/application data, owner configuration, grants and pairing state; retains production boot trust and device identity unless separately revoked.",
+      "requires": "explicit owner confirmation or approved trusted recovery ceremony"
+    },
+    "OWNERSHIP_TRANSFER": {
+      "effect": "Runs owner-data reset, retires previous-owner grants/pairings and returns to provisioned/unowned for new owner; SIM/eSIM handling is separately disclosed.",
+      "requires": "authenticated owner or approved non-decrypting transfer route"
+    },
+    "OS_RECOVERY_REINSTALL": {
+      "effect": "Restores an authenticated compatible system image; data preservation or wiping must be a separately explicit choice.",
+      "requires": "verified recovery image and boot/update policy"
+    },
+    "BOOTLOADER_UNLOCK_DEVELOPER_TRANSITION": {
+      "effect": "Changes device integrity state under a dedicated trust policy; not a normal owner/factory reset.",
+      "requires": "separate authenticated policy and warning"
+    },
+    "RETIREMENT": {
+      "effect": "Revokes device identity/service credentials, invalidates owner data access and performs approved media disposition.",
+      "requires": "authorized retirement/RMA process"
+    }
+  },
+  "erasure": {
+    "distinct_claims": [
+      "logical deletion",
+      "key revocation",
+      "cryptographic erasure",
+      "physical media sanitization/destruction"
+    ],
+    "cryptographic_erasure_preconditions": [
+      "inventory every key that can decrypt the target data",
+      "identify active fscrypt master keys, wrapped copies, provider slots, replicas, snapshots, backup/recovery artifacts and any service-held copies",
+      "close/settle relevant file handles, mappings and processes retaining plaintext or key references where the platform requires it",
+      "invoke the selected provider's documented key-destruction/revocation operation",
+      "verify the target cannot be decrypted using every known production path and document provider/firmware/board identity",
+      "record method, key-object references (not secrets), operation ID, provider result, software/firmware version and retained evidence",
+      "state explicitly whether external portable exports exist; device reset cannot delete owner-held external copies"
+    ],
+    "status_values": [
+      "VERIFIED",
+      "NOT_VERIFIED",
+      "INCOMPLETE",
+      "NOT_APPLICABLE"
+    ],
+    "rule": "Any missing key copy, unverified provider result, uncertain response or inaccessible recovery artifact yields NOT_VERIFIED/INCOMPLETE. Never infer erasure from file deletion, format, reboot or a missing reply.",
+    "physical_sanitization": "Separate claim requiring exact storage medium/controller-supported sanitize or validated destruction process and device-specific evidence. Host file overwrite on wear-levelled flash is not proof of physical sanitization.",
+    "external_backup": "Portable archives already exported to removable or other destinations are outside device erase authority and must be disclosed to the owner."
+  },
+  "owner_lifecycle": {
+    "coordinator": "Device Setup & Lifecycle Coordinator",
+    "profile_owner": "Identity & Profile Service",
+    "key_owner": "Key Broker",
+    "auth_owner": "Authentication Service",
+    "removal_state": "REMOVAL_PENDING",
+    "no_rollback_to_active": true,
+    "commit_absent_only_after": "durable confirmation from Key Broker, Permission & Portal Broker and every required domain-data owner",
+    "restore_state": "RESTORE_PENDING",
+    "restart": "reconcile all participant operation IDs from the durable coordinator journal; do not infer completion from timeout"
+  },
+  "app_uninstall": {
+    "default": "remove app-private data and per-app keys when the user selects uninstall, subject to a clear pre-uninstall retention choice",
+    "retain_for_reinstall": "only with explicit owner choice; retained data stays protected, unmounted and inaccessible to other apps until the same trusted app identity is reinstalled and grants are reviewed",
+    "permissions": "always revoke app grants and session/portal handles on uninstall; retained app data never retains active permissions",
+    "portability": "app-private data is not exported unless the app exposes a reviewed, versioned owner-data export/import contract"
+  },
+  "planned_runtime_scenarios": [
+    "TC-BACKUP-001: export requires AFU and interactive UNLOCKED session and explicit category/destination confirmation.",
+    "TC-BACKUP-002: no plaintext temporary export files are created; archive header contains no PII or record names.",
+    "TC-BACKUP-003: wrong passphrase, altered chunk, nonce/counter error, truncation and missing completion marker are rejected.",
+    "TC-BACKUP-004: credential, K_DE/K_CE/K_AUTH, device identity, trust anchors, app grants and SIM/eSIM secrets are absent from archive.",
+    "TC-BACKUP-005: restore rejects traversal, symlinks, hardlinks, device nodes, oversized records and malformed manifest before commit.",
+    "TC-BACKUP-006: restore uses domain APIs, staged import and idempotent operation IDs; no direct DB or filesystem replacement.",
+    "TC-BACKUP-007: target restore creates new owner ID, credential, DE/CE keys and app grants remain deny-by-default.",
+    "TC-BACKUP-008: partial restore interruption remains RESTORE_PENDING and is reconciled without duplicate imports.",
+    "TC-ERASE-001: owner reset cannot return REMOVAL_PENDING to ACTIVE after irreversible key/grant revocation.",
+    "TC-ERASE-002: crypto erase reports NOT_VERIFIED if any key copy, provider slot or recovery artifact is unaccounted for.",
+    "TC-ERASE-003: physical media sanitization is not reported from host overwrite or filesystem format alone.",
+    "TC-ERASE-004: external portable backups are disclosed as outside device erase authority.",
+    "TC-APP-DELETE-001: uninstall revokes grants/handles and removes or retains app data only according to the explicit owner choice."
+  ],
+  "counts": {
+    "planned_runtime_scenarios": 13,
+    "backup_crypto": "Argon2id v1.3 + AES-256-GCM",
+    "operation_types": 8
+  }
+}
