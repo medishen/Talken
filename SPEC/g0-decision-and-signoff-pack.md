@@ -78,7 +78,7 @@ An UNSTAFFED record is **not automatically accepted**. The person or team record
 
 ## 5. Current G0 finding ledger
 
-This is the state recorded by the latest available documentation validation baseline, [CI run #186](https://github.com/medishen/Talken/actions/runs/52832862396), for commit `947c59cf5fe7ec23c4ce0bf166a6ead45175f5fc`.
+The G0 finding statuses below remain unchanged. The current traceability snapshot (33 CSV rows, 19 mapped IDs, 792 unmapped IDs) was structurally validated in [CI run #53163653475](https://github.com/medishen/Talken/actions/runs/53163653475) on commit `db40988218688e61860eb718a06d5803bce2e3d4`. This is static documentation evidence only; G0 remains BLOCKED.
 
 | Finding | Current state | Owner / canonical issue | Meaning |
 |---|---|---|---|
