@@ -2,7 +2,7 @@
 
 - Status: **HEURISTIC REVIEW QUEUE — not an approved risk assessment or verification plan**
 - Prepared: 2027-01-01
-- Source: [794-row unmapped requirement gap register](../tests/traceability-gap-register.csv)
+- Source: [792-row unmapped requirement gap register](../tests/traceability-gap-register.csv)
 - Queue: [requirement review priority queue](../tests/requirement-review-priority-queue.csv)
 - Canonical mapping: [tests/traceability.csv](../tests/traceability.csv)
 - Governing strategy: [SPEC/26](26-testing-strategy-quality-assurance-and-verification-engineering.md)
@@ -10,7 +10,7 @@
 
 ## Purpose and limitations
 
-This companion orders the 794 unmapped requirements for human review using broad consequence-related keyword signals and the existing earliest candidate evidence phase. Current snapshot: 794 rows — 454 H1_REVIEW_FIRST, 129 H2_ELEVATED_REVIEW and 211 H3_STANDARD_REVIEW. It is a planning aid only. It does not establish actual risk, applicability, implementation priority, owner assignment, test approval, execution or evidence. Original source text and source-register fields are retained.
+This companion orders the 792 unmapped requirements for human review using broad consequence-related keyword signals and the existing earliest candidate evidence phase. Current snapshot: 792 rows — 452 H1_REVIEW_FIRST, 129 H2_ELEVATED_REVIEW and 211 H3_STANDARD_REVIEW. It is a planning aid only. It does not establish actual risk, applicability, implementation priority, owner assignment, test approval, execution or evidence. Original source text and source-register fields are retained.
 
 ## Heuristic classification
 
