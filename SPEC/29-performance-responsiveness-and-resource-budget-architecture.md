@@ -459,7 +459,7 @@ The policy must distinguish:
 - **throughput/IOPS policy:** the amount or relative share of device I/O a workload may consume;
 - **latency and durability contract:** the operation's user-visible timing and documented commit/flush point.
 
-A relative I/O weight is not a latency guarantee; a bandwidth/IOPS cap is not a durability guarantee. Candidate cgroup I/O controls (`io.weight`, `io.max`) depend on the pinned kernel, block device and supported I/O scheduling/throttling path. Their availability and behavior must be tested. Background maintenance, diagnostics, indexing and optional writes must be bounded and deferrable. Storage-full and transaction semantics follow SPEC/28 and the canonical storage architecture; logging caps follow SPEC/27.
+A relative I/O weight is not a latency guarantee; a bandwidth/IOPS cap is not a durability guarantee. Candidate cgroup I/O controls (`io.weight`, `io.max`) depend on the pinned kernel, block device and supported I/O scheduling/throttling path. Their availability and behavior must be tested. Background maintenance, diagnostics, indexing and optional writes must be bounded and deferrable. Storage-full handling, transaction durability and restore/recovery semantics must remain aligned with the authoritative service/data-owner contracts in SPEC/10 and the recovery constraints in SPEC/28; logging caps follow SPEC/27. A separate storage-specific architecture baseline and media/filesystem choice remain OPEN.
 
 The system must preserve sufficient operational headroom for authentication, update/recovery and critical transactional work. Exact capacity reserves, write limits and performance targets remain OPEN pending storage selection, workload evidence and owner approval.
 
@@ -474,6 +474,10 @@ UI feedback must not wait for non-essential background operations. Expensive con
 Radio workloads must include connected idle, paging, weak signal, scanning, handover, transmit peaks, Wi-Fi/Bluetooth coexistence and background network policy. Audio must include idle route, playback, capture, calls, route changes and wakeup behavior. Camera tests include preview, ISP, encode, still/video, save and thermal sustain. Sensors/location include sampling rate, batching, wakeups, fusion and background permission cases.
 
 The subsystem owner must publish both active and inactive/idle costs, including the cost of remaining initialized. A subsystem that is not in use should enter the lowest supported safe power state. Software power estimates must be distinguished from actual board-level current/energy measurements. Concurrent-radio, media, display and compute workloads must be represented where their interaction is relevant.
+
+Energy budgets must state whether they measure energy per workload (joules or watt-hours), average power, peak/transient power, or a defined combination. Record the measurement boundary (battery input, system input or an identified subsystem rail), instrument/calibration, sampling and uncertainty under SPEC/06 §14 and SPEC/14 §13. Do not sum overlapping battery-input and subsystem-rail measurements or treat software counters/battery-percentage change as calibrated physical energy.
+
+Thermal budgets must identify ambient and enclosure conditions, the physical sensor locations/source, starting thermal state, workload duration, temperature history, throttling/power-limit transitions and relevant user-contact observations. Safety trip points, battery temperature limits and thermal protection thresholds are established by the selected hardware/supplier and the responsible safety authority; SPEC/29 does not invent or relax them. Thermal Protection remains authoritative over every performance/power profile. A thermal budget may describe measured operating headroom and performance behavior, but it cannot authorize operation beyond an independent safety limit.
 
 ### 5.8 Budget record and approval contract
 
@@ -491,7 +495,7 @@ Every proposed or accepted resource budget must have a versioned record. At mini
 | Enforcement and failure behavior | Selected or candidate kernel/platform mechanism, support/configuration evidence, owner that applies policy, expected behavior on breach/unavailability and observable signals. |
 | Exception and review | Deviation/risk, rationale, mitigation, affected configurations, authorized approver and review/expiry condition. |
 
-This record implements the Issue #154 acceptance requirement that every accepted budget has a workload, metric, owner, units, allocation, margin, test and evidence. An entry with an OPEN value, no accountable owner, no comparable evidence or no valid approval remains a proposal; it is not an accepted product budget. Actual individual owners and gate authorities must be appointed through the project governance process. Unstaffed roles must remain explicitly unstaffed rather than being treated as approved.
+This record implements the Issue #154 acceptance requirement that every accepted budget has a workload, metric, owner, units, allocation, margin, test and evidence. An entry with an OPEN value, no named accountable owner/authorized approver, no comparable evidence or no valid approval remains a proposal; it is not an accepted product budget. Actual individual owners and gate authorities must be appointed through the project governance process. Unstaffed roles must remain explicitly unstaffed rather than being treated as approved.
 
 ### 5.9 Shared accounting, concurrency and margin
 
