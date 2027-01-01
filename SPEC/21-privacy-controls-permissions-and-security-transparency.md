@@ -50,7 +50,7 @@ The UI and event ledger rely on the integrity of the kernel, system services, tr
 A system-owned Privacy Dashboard SHOULD provide:
 - Current active sensitive access, separated from historical access.
 - Recent access grouped by application/service and capability.
-- The identity/publisher where available, capability, event time and foreground/background context.
+- A local package/publisher reference where required for owner attribution, capability, event time and foreground/background context. The reference is local-only and is not emitted to remote telemetry or default diagnostic exports.
 - A direct route to the relevant permission detail and revocation action.
 - Clear distinction between an authorization grant, a resource request, an active session and a completed access event.
 - A way to clear owner-visible history, subject to security-event retention rules and legal/safety requirements.
@@ -169,7 +169,7 @@ These datasets have different purposes, access controls and retention policies. 
 
 ### 8.2 Data minimization and retention
 
-Events SHOULD contain only what is required: opaque app/service identity, capability/event type, result, coarse context and timestamp. They MUST NOT contain resource payloads, precise location samples, message/media content, clipboard contents, credentials, private keys or full URLs by default.
+Privacy access history MAY retain a locally scoped package/service reference when necessary to show the owner which app or trusted component requested a capability. This reference is stored only in the protected local privacy-history store, is subject to bounded retention and owner deletion rules, and is not copied into default metrics, traces, crash records, diagnostic bundles or remote telemetry. Event fields MUST NOT contain per-install IDs, owner IDs, hardware/subscriber IDs, certificate IDs or pairwise remote subjects. Events otherwise contain only capability/event type, result, coarse context and timestamp; they MUST NOT contain resource payloads, precise location samples, message/media content, clipboard contents, credentials, private keys or full URLs by default.
 
 Retention duration and storage quota remain OPEN and MUST be chosen through a documented privacy/security trade-off. The implementation MUST use bounded storage, protect logs from ordinary apps, define behavior on storage exhaustion and avoid unbounded polling or high-frequency event writes. Owner deletion of dashboard history MUST be supported where it does not conflict with protected security evidence or applicable obligations; any exception must be explicit and narrowly scoped.
 
@@ -260,6 +260,9 @@ The permission and dashboard experience MUST support localization, RTL layouts a
 - **PRV-010:** Emergency system paths MUST remain separate from ordinary app grants and be narrowly attributable.
 - **PRV-011:** Privacy indicators and prompts MUST be accessible and MUST NOT rely on color alone.
 - **PRV-012:** The UI MUST disclose the limits of user-space indicators against lower-level compromise.
+- **PRV-013:** The system MUST NOT expose a global device ID or raw hardware/subscriber identifiers to ordinary apps; exceptional releases MUST be purpose- and caller-scoped under ADR-0039.
+- **PRV-014:** Wi-Fi/Bluetooth selection and nearby-device metadata MUST be mediated by trusted portals; broad scan results and persistent BSSID/MAC history are not available to ordinary apps by default.
+- **PRV-015:** Local privacy history MAY use a protected local package reference for owner attribution, but this reference MUST NOT enter default remote telemetry, metrics, traces, crash records or diagnostic exports.
 
 ## 13. Open decisions
 
