@@ -54,27 +54,332 @@ Priority does not permit an application to bypass authorization or take real-tim
 
 ## 4. Workload catalogue
 
-A versioned workload catalogue is the basis for budgets and benchmarks. Each workload defines device state, user activity, network/operator conditions, app mix, duration, repeat count, ambient temperature, battery state, screen brightness/refresh behavior, background services, measurement tools and expected outcome.
+- Catalogue revision: **0.1.0-draft**
+- State: **proposed workload inventory; domain and Product Owner review required**
+- Tracker: [#153 — workload catalogue and repeatable performance benchmarks](https://github.com/medishen/Talken/issues/153)
 
-The initial catalogue shall include at least:
-1. cold boot to authenticated-ready and warm reboot to core-ready;
-2. first boot/setup, owner enrollment and unlock;
-3. screen-off connected idle, disconnected idle and deep suspend/resume;
-4. home-shell navigation, app launch, touch interaction, scrolling and animations;
-5. incoming/outgoing call, call waiting, audio route change and emergency-call attempt path;
-6. messaging send/receive, notification delivery and contact lookup;
-7. Wi-Fi/cellular attach, handover, weak-signal connected idle, data transfer and hotspot if selected;
-8. Bluetooth accessory attach/audio and idle scanning if enabled;
-9. camera preview, capture, encode, save and gallery review;
-10. GNSS acquisition, foreground navigation and background location where permitted;
-11. audio playback, capture, notification mixing and call audio;
-12. app installation, update, launch, suspend, resume and removal;
-13. OS update, reboot, health gate and rollback;
-14. backup/export/import, restore, reset and recovery;
-15. high memory pressure, storage pressure, thermal stress and provider failure;
-16. long idle/soak with realistic notifications, radio paging and scheduled maintenance.
+This catalogue defines what TALKEN should measure before it defines how fast or efficient the product must be. It is not an approved v1 feature statement, a benchmark execution plan, a hardware selection, or a set of numeric product targets.
 
-Each scenario must be tagged as mandatory v1, optional v1, deferred or hardware-dependent. A scenario cannot be used to claim support for hardware not present.
+### 4.1 Stable workload identity and scope state
+
+Every workload has a stable `WKL-NNN` identifier. The identifier names the workload family; individual test procedures and executions receive their own revision and test/result identifiers under SPEC/26. Renaming or materially changing a workload requires a catalogue revision and a short change record.
+
+Each workload must carry exactly one current scope state:
+
+- `MANDATORY_V1_CANDIDATE` — proposed core-phone workload; still requires product-scope approval.
+- `OPTIONAL_V1_CANDIDATE` — proposed optional capability; inclusion in v1 is not accepted.
+- `DEFERRED` — deliberately outside the current v1 candidate set.
+- `HARDWARE_DEPENDENT` — meaningful only after the corresponding hardware, market, operator or supplier capability is selected.
+
+These are review states, not accepted requirements. A candidate must not be silently promoted to mandatory or treated as a commitment. Market- and hardware-dependent rows remain conditional until their canonical product decisions are recorded.
+
+### 4.2 Workload profile and performance-specific procedure contract
+
+A WKL entry is a stable workload-family and measurement contract. It is not, by itself, a maintained test case or a benchmark execution record. [SPEC/26 §6.1](26-testing-strategy-quality-assurance-and-verification-engineering.md#6-test-case-and-execution-record) owns the canonical test-case definition; [SPEC/26 §6.2](26-testing-strategy-quality-assurance-and-verification-engineering.md#6-test-case-and-execution-record) owns the common execution metadata. A repeatable benchmark must use those records and add only the performance-specific fields defined here. Do not create a parallel test-case or run-record schema in SPEC/29.
+
+Each workload profile shall identify the following workload-level information:
+
+| Field | Required content |
+|---|---|
+| Identity | Stable workload ID, catalogue revision, profile name/revision and current scope state. |
+| Purpose and candidate requirements | User-visible or system behavior being evaluated and the candidate requirement IDs it informs. Requirement links remain subject to the dedicated traceability review; a candidate link is not an executed test mapping. |
+| Initial state and comparison boundary | The state that distinguishes this profile from other profiles, the variables held constant and the conditions that make two results comparable. |
+| Operating-state classification | For each profile, explicitly mark cold/warm, foreground/background and idle/degraded conditions as applicable. Record a reason when a dimension does not apply; absence of a tag is not an implicit NOT APPLICABLE. Keep unlike state combinations separate for comparison. |
+| Performance-specific measurement contract | Metric families, units, event markers, sampling/aggregation approach and the environment/evidence level needed to support the intended claim. |
+| Dependencies and limitations | Required subsystem, hardware, market, operator, fixture or software capabilities; known limitations and unsupported claims. |
+| Ownership and review | Accountable domain role, Verification/QA review role and approval state. Role labels do not appoint named maintainers or decision authorities. |
+
+Before a profile is used as a repeatable benchmark, it must have a maintained, versioned test case under SPEC/26 §6.1. That test case supplies the complete preconditions, configuration, fixture/equipment, inputs, exact execution steps, expected results, timeout, cleanup, safe-abort behavior, evidence requirements, dependencies and review state. The corresponding execution must use the common SPEC/26 §6.2 record.
+
+The performance-specific extension to those records must preserve, where applicable:
+
+- workload ID, catalogue revision, profile identity/revision and scope state;
+- the workload-specific initial state and comparison boundary;
+- exact performance start/end markers and their event/clock sources;
+- warm-up/settle condition, measurement window, sample interval, independent-run structure and invalid-run policy;
+- metric collection configuration, aggregation and evidence boundary;
+- instrumentation/profile configuration and the measured observer effect;
+- raw measurement references, analysis-tool revision, uncertainty and result summary.
+
+The common source/build/artifact, hardware/software, environment, fixture/instrument, operator, status, raw-evidence and deviation fields remain governed by SPEC/26 §6.2. They are not redefined or replaced here.
+
+**Duration and repetition remain OPEN for the workload families in this draft.** Each concrete test case must set them using a workload-specific rationale before execution. No implicit duration, repetition count, warm-up period or statistical threshold is assumed here. Until the SPEC/26 test case and performance-specific fields are complete and reviewed, the workload is a catalogue entry, not an executable benchmark. Exploratory measurements must be labelled exploratory and must not become a regression baseline.
+
+A workload may have multiple profiles (for example connected-idle and disconnected-idle) only when each profile defines its own initial state, conditions, procedure and comparison boundary. Results from different profiles must not be combined as if they were equivalent.
+
+### 4.3 Initial v1 workload inventory
+
+The following inventory is the first reviewable catalogue baseline. Scope states are provisional candidates and must be confirmed against product scope, market and hardware decisions. Every row inherits the required record in §4.2; unfilled duration/repetition fields block benchmark execution.
+
+#### WKL-001 — Boot and system readiness
+
+- **Scope:** `MANDATORY_V1_CANDIDATE`.
+- **Purpose:** Measure the path from power-on or reset to explicitly named readiness milestones.
+- **Preconditions:** Record cold-power-off versus warm-reboot state, boot-attempt history, storage state, image identity and attached virtual/physical devices.
+- **Test environment:** Select one evidence class per run: host/static, named QEMU/emulator, exact development-board revision, or exact integrated-handset configuration. Pin the virtual machine or physical fixture and record its software/firmware identity. A physical power-on claim requires a physical start marker; a VM-start timestamp is not a substitute.
+- **Initial state and profiles:** Keep cold-start and warm-reboot runs separate. For cold start, declare the powered-off condition, power-source/battery state and any retained state. For warm reboot, begin from a declared ready or locked state and record pending update/recovery activity. Do not combine results from different initial states.
+- **Procedure and event markers:**
+  1. Select and document one T0 source for the claim: an externally observable power-on/reset event for a physical cold-start measurement, or the declared VM-start/reboot event for an emulator run. Do not label a software log timestamp as physical power-on.
+  2. Record separately sourced intermediate markers for bootloader entry/handoff, kernel entry, first userspace execution, core-services readiness, shell readiness and (only for a declared profile) owner-authenticated/interactively-usable readiness.
+  3. Each readiness marker must reference its authoritative boot, service-health, shell or identity/session state source. If no authoritative marker exists, mark that milestone OPEN rather than inferring it from an unrelated log message.
+  4. Use monotonic timestamps for software intervals. If the physical T0 source and software markers use different clocks, document the synchronization method and uncertainty; otherwise report the intervals separately.
+  5. End a milestone interval at its own marker. Do not report one undifferentiated “boot time” for milestones with different meanings.
+- **Units and metrics:** Report milestone latency in milliseconds and preserve raw timestamps. Collect CPU time/utilization, memory high-water/accounting categories, storage reads/writes and wakeups only with their source and attribution limitations recorded. Report distributions only when the sample count supports them.
+- **Duration/repetition:** Event-bounded. The number of independent cold starts and warm reboots, reset/settle policy and invalid-run rules remain OPEN in the procedure revision; execution is blocked until they are justified and reviewed.
+- **Expected output:** Per-profile and per-milestone latency samples/distributions, missing or failed milestones, boot failures/retries, critical-path timestamps, CPU/memory/storage/wakeup observations, raw marker references and deviations. Cold and warm results remain separate.
+- **Artifact identity:** Use the common benchmark run record in §7.1, including exact source/build manifest, artifact digest, firmware, test tooling and environment identity. Do not create a parallel record schema here.
+- **Evidence level and limitations:** Host/QEMU evidence applies only to the named software/virtual environment. It cannot prove physical power-rail-to-ready latency, board firmware timing, panel/touch readiness, energy or physical suspend behavior. Development-board and integrated-handset claims apply only to the recorded hardware revision and setup.
+- **Dependencies and approval:** Requires stable definitions for the relevant boot and service-readiness milestones, plus the selected boot/firmware/software artifact for the chosen evidence class. Platform/boot domain review and Verification/QA approval are required; named approvers remain OPEN under the project governance work.
+- **Candidate PERF relationships:** See §4.5. These are workload-design associations for review, not test mappings or verification evidence.
+
+#### WKL-002 — First setup, owner enrollment and unlock
+
+- **Scope:** `MANDATORY_V1_CANDIDATE`.
+- **Purpose:** Measure first-run setup and the normal locked-to-usable owner journey without exposing personal data.
+- **Preconditions:** State whether the profile is absent, newly created, locked or already enrolled; use synthetic test identities and data; record credential and key-provider test boundaries.
+- **Test environment:** Use a declared host/emulator or physical evidence class and pin the shell, Identity & Profile, Authentication and session-related software versions. Any physical secure-input, secure-element or production authentication claim requires its own approved hardware/environment evidence; an emulator fixture remains synthetic software evidence.
+- **Initial state and profiles:** Keep first setup, owner enrollment, first unlock, repeated unlock and any recovery flow as separate profiles. Record whether the owner profile is absent, partially provisioned, enrolled-and-locked or otherwise in a declared state. A clean-profile reset must be reproducible and must use disposable synthetic identities.
+- **Procedure and event markers:**
+  1. For first setup, define T0 as the first recorded setup action accepted at the declared input boundary. Record each setup transition separately and the first corresponding visible feedback.
+  2. For owner enrollment, record the enrollment request, the authoritative Authentication Service result where applicable, and the authoritative Identity & Profile state transition/commit. The exact service event or interface revision must be cited by the procedure; if no suitable event is exposed, that endpoint remains OPEN.
+  3. For unlock, define T0 at the declared unlock-request/input boundary. Record authentication completion separately from the later session/shell state in which the owner can actually use the device. Do not treat credential acceptance as proof that the whole device is ready.
+  4. For recovery, define a separate scenario and failure precondition. No fault injection or recovery claim is permitted until the corresponding safe procedure and expected state are approved.
+  5. Correlate software timestamps using a monotonic clock. Record input-to-visible-feedback as a separate interval from service/authentication and owner-ready intervals.
+- **Units and metrics:** Report each phase and end-to-end latency in milliseconds. Where relevant, record CPU time/utilization, process memory (RSS/PSS where meaningful), system/kernel/device memory, storage writes/flushes, wakeups and failed/retried state transitions. Preserve the distinction between UI feedback, authentication result, profile-state commit and usable-session readiness.
+- **Duration/repetition:** Per-flow and event-bounded. The number of clean-profile setup/enrollment runs, first-unlock runs, repeated-unlock runs and recovery repetitions remains OPEN. Define reset and invalid-run rules before execution; do not substitute arbitrary retry counts.
+- **Expected output:** A phase-by-phase timing record, first-feedback and owner-ready latency, state-transition outcome, failures/retries, resource observations and privacy-safe diagnostics. Never retain credentials, secrets, biometric material, real owner data or raw identity payloads.
+- **Artifact identity:** Use the common benchmark run record in §7.1 and identify the synthetic fixture/data revision. Keep test-only credentials and key-provider boundaries explicit; do not identify them as production signing or authentication evidence.
+- **Evidence level and limitations:** P0/emulator results can validate only the synthetic software workflow actually exercised. They do not establish production credential security, secure-element/TEE behavior, physical secure input, production owner enrollment or production authentication readiness.
+- **Dependencies and approval:** Requires stable shell, Identity & Profile, Authentication and session readiness/state contracts, plus an approved synthetic test fixture. Identity/authentication and UX domain review, Security review where security boundaries are exercised, and Verification/QA approval are required. Named approvers remain OPEN.
+- **Candidate PERF relationships:** See §4.5. These are workload-design associations for review, not test mappings or verification evidence.
+
+#### WKL-003 — Screen-off idle and connected/disconnected idle
+
+- **Scope:** `MANDATORY_V1_CANDIDATE`.
+- **Purpose:** Characterize the energy and resource cost of an otherwise idle phone.
+- **Preconditions:** Define screen-off state, battery state, radio state, SIM/network presence, notification schedule, background-service set, sync policy and ambient conditions. Keep connected-idle and disconnected-idle as separate profiles.
+- **Test environment:** Physical board or integrated handset for battery/rail energy claims, with the measurement point, power source, instrument identity and calibration recorded. Host/QEMU may be used for software wakeup, timer, CPU or service-activity observations only; it cannot establish physical idle power or battery drain.
+- **Initial state and profiles:** Define a connected-idle profile for each selected radio/network configuration and a separate disconnected-idle profile. Record actual attach/association or disconnected state, signal/operator/AP conditions where applicable, battery/charger state, display-off confirmation, owner/session state, background service set and pending work. Do not combine profiles or change unrelated conditions between comparisons.
+- **Procedure and event markers:**
+  1. Establish and verify the selected idle profile. Record all configured notification, sync and maintenance activity; use synthetic data and a fixed schedule.
+  2. Wait for the declared settle condition. T0 is the start of the measurement window after that condition is met, not the time at which screen-off was requested.
+  3. During the window, record synchronized power/energy samples where physically instrumented, wakeup/IRQ/timer reasons, CPU residency/utilization, radio state/activity, memory and storage writes. Record any user interaction, state transition or unexpected network event as a deviation.
+  4. T1 is the predeclared measurement-window end. Record the final device/radio state and any pending work; do not silently discard wakeups or maintenance events that occurred during the window.
+  5. Keep suspend/resume out of this workload; its state-entry, dwell and wake behavior is covered separately by WKL-014.
+- **Units and metrics:** Where physically measured, report average/peak/transient power in watts and energy in joules or watt-hours, with the exact measurement point and uncertainty. Report wakeups as counts and rates over the declared window, CPU residency/utilization, memory in bytes using non-overlapping accounting, and storage writes in bytes/operations. Software counters and battery-percentage changes are not substitutes for calibrated physical energy evidence.
+- **Duration/repetition:** Time-window benchmark. Window length, settle criterion, sample interval, number of independent runs, reset/recharge policy and treatment of external events remain OPEN and must cover the relevant maintenance/wakeup behavior before execution.
+- **Expected output:** Separate connected/disconnected result sets with time series and summary statistics for power/energy where measurable, wakeup counts/reasons, CPU residency, memory, radio activity, storage writes, state transitions, interruptions and measurement uncertainty.
+- **Artifact identity:** Use the common benchmark run record in §7.1 and retain the exact battery/power configuration, radio/network profile, fixture and calibration references.
+- **Evidence level and limitations:** Emulator results are limited to software behavior. Physical idle-energy, modem paging, RF, battery leakage and board power-state claims require the relevant physical hardware and measurement setup. Do not infer deep-suspend behavior from screen-off idle.
+- **Dependencies and approval:** Depends on selected battery/PMIC/radio configuration, the approved power-state policy, controllable background activity and a calibrated measurement path for physical energy. Power/platform and relevant radio-domain review plus Verification/QA approval are required. Any physical battery/thermal test must follow the approved safety procedure; named approvers remain OPEN.
+- **Candidate PERF relationships:** See §4.5. These are workload-design associations for review, not test mappings or verification evidence.
+
+#### WKL-004 — Shell, display and interaction responsiveness
+
+- **Scope:** `MANDATORY_V1_CANDIDATE`.
+- **Purpose:** Measure whether common interactions feel immediate and remain consistent under representative load.
+- **Preconditions:** Pin shell/build, display mode, brightness, refresh configuration, input device/controller, app set, cache state and background load.
+- **Test environment:** Select host/QEMU, development-board or integrated-handset evidence according to the claim. Record input device, display/controller/panel identity, compositor and shell versions, display profile and measurement instrumentation. Virtual input/display devices must be identified as virtual.
+- **Initial state and profiles:** Begin from a declared shell-ready, owner/session and display state. Keep home navigation, Settings opening, app launch, touch/physical-input action, scrolling and animation as separately identified interaction profiles. Record whether app launch/cache state is cold or warm and hold background load and display settings constant within a comparison. Where accessibility settings or alternative input paths are selected product capabilities, include separate profiles for the applicable settings/input path; do not imply that an unselected capability is part of v1.
+- **Procedure and event markers:**
+  1. Execute a versioned, deterministic input sequence using a declared input source. Define T0 at one specific boundary (for example controller event, kernel input event or compositor-delivered event) and keep that boundary unchanged within a result set.
+  2. Define the corresponding feedback endpoint as the first frame/presentation that visibly reflects that input. Record the compositor/presentation event used. A compositor submission timestamp is a software-pipeline marker, not proof that photons reached a physical display.
+  3. For app launch, record the launch request, process/application readiness and first presented interactive frame as separate milestones; do not collapse process creation into user-visible launch completion.
+  4. For scrolling and animation, record frame production/presentation timestamps and the expected frame cadence for the pinned display profile. Record dropped/missed frames and interruptions.
+  5. If a physical touch-to-photon claim is required, use an approved external/physical measurement method and document its synchronization and uncertainty. Do not infer it from virtual input or compositor timestamps.
+  6. For each accessibility/alternative-input profile selected by product scope, repeat the same declared user task with the relevant input and feedback path, and report it separately from the default profile. Do not assume equivalence between input modalities.
+- **Units and metrics:** Report input-to-feedback and app-launch intervals in milliseconds; frame intervals/frame time in milliseconds; dropped/missed frames as counts and rates over the declared sequence. Record CPU/GPU utilization, memory/buffer use and panel/input power only where the environment can support those measurements. Report refresh/brightness/input mode with every result.
+- **Duration/repetition:** Per-interaction samples plus a declared sequence window. Sample count, sequence length, independent run count, warm/cold reset policy and invalid-run rules remain OPEN. Do not report p95/p99 or claim stable tail latency when the sample size or independence does not support it.
+- **Expected output:** Per-profile input-to-visible-feedback and launch milestone distributions, frame-time distribution, missed-frame/jitter observations, resource usage, power observations where measurable, raw event/presentation references and deviations. Software presentation results and physical panel/input results must be reported separately.
+- **Artifact identity:** Use the common benchmark run record in §7.1, including shell/compositor, app, input/display firmware or virtual device and analysis-tool identity.
+- **Evidence level and limitations:** Host/QEMU can show software pipeline trends for the named virtual devices. It cannot prove physical touch-controller latency, panel scanout/photon latency, optical response, panel power or integrated-device smoothness. Do not compare different refresh/display profiles as if they were equivalent.
+- **Dependencies and approval:** Depends on stable shell/input/display readiness and presentation markers, a pinned app/input sequence, and an available measurement path for the chosen claim. Shell/UX and platform display/input review plus Verification/QA approval are required; named approvers remain OPEN.
+- **Candidate PERF relationships:** See §4.5. These are workload-design associations for review, not test mappings or verification evidence.
+
+#### WKL-005 — Voice telephony and call handling
+
+- **Scope:** `HARDWARE_DEPENDENT`.
+- **Purpose:** Measure call setup, call-state transitions and sustained call resource/energy behavior for the declared market/operator configuration.
+- **Preconditions:** Selected modem/voice path, operator or approved call-network fixture, SIM/eSIM profile, audio route, signal/RF conditions and test counterpart must be identified.
+- **Procedure and markers:** Separate outgoing, incoming, answer, reject, hold/wait, route-change and teardown flows. Capture request, network/call-state and user-visible readiness markers.
+- **Duration/repetition:** Each call scenario requires its own declared call window, repetition count and network reset policy; all remain OPEN until the test fixture and market profile exist.
+- **Expected output:** Setup and transition latency, call-state errors/drops, audio-route transition, CPU/RAM, wakeups, radio behavior and measured energy. Modem/IMS/operator behavior must be distinguished from TALKEN userspace behavior.
+
+#### WKL-006 — Emergency communication and caller-location exercise
+
+- **Scope:** `HARDWARE_DEPENDENT`.
+- **Purpose:** Verify the declared emergency communication and location path under authorized conditions.
+- **Preconditions:** Approved operator/lab procedure, qualified counterpart or simulator, declared market and device configuration, safety controls and permission to use the test network.
+- **Procedure and markers:** Follow only the approved test procedure for call initiation, network response, location availability/update and termination. Do not place casual live emergency calls or substitute ordinary network tests for emergency-call evidence.
+- **Duration/repetition:** Defined by the approved lab/operator procedure; OPEN until the market and test authority are identified.
+- **Expected output:** Traceable call-state and location events, timing, failure/degraded states, network/fixture identity and retained lab evidence. A software-only simulation must be labelled as simulation.
+
+#### WKL-007 — Messaging, notification and contact lookup
+
+- **Scope:** `MANDATORY_V1_CANDIDATE`.
+- **Purpose:** Measure a representative personal-communication path and its effect on foreground work and idle energy.
+- **Preconditions:** Synthetic contacts/messages, pinned application/service versions, defined storage state and controlled network or local test counterpart.
+- **Procedure and markers:** Exercise contact lookup, message creation/commit, send/receive where supported, notification delivery, open/read and background-to-foreground transition. Keep local storage timing separate from network delivery timing.
+- **Duration/repetition:** Event-bounded message and notification cases; message-set size, arrival schedule and repetitions are OPEN.
+- **Expected output:** Lookup/commit/delivery/notification latency, CPU/RAM, storage writes/flushes, wakeups, network activity and privacy-safe logs. Use synthetic content only.
+
+#### WKL-008 — Cellular, Wi-Fi and network connectivity
+
+- **Scope:** `HARDWARE_DEPENDENT`.
+- **Purpose:** Characterize attach, connected idle, scanning, data transfer, weak-signal behavior and handover for selected radios.
+- **Preconditions:** Record selected radio, supported band/RAT, operator/AP, channel, signal level, traffic endpoint, security mode, location/attenuation setup and coexistence state.
+- **Procedure and markers:** Keep cellular attach, Wi-Fi association, connected-idle, scan, transfer, weak-signal and handover as separately identified profiles. Record request, association/registration, usable-connectivity and transfer completion markers.
+- **Duration/repetition:** Per-profile observation and transfer windows; traffic volume, window and repetitions are OPEN and depend on the declared radio configuration.
+- **Expected output:** Attach/association and handover latency, throughput/latency distributions, reconnect/failure counts, radio state, CPU/RAM, wakeups and physical energy where measurable. RF claims require suitable controlled physical evidence.
+
+#### WKL-009 — Bluetooth discovery, pairing and accessory operation
+
+- **Scope:** `OPTIONAL_V1_CANDIDATE`.
+- **Purpose:** Evaluate discovery/pairing, reconnection, active accessory operation and idle scanning cost if Bluetooth is in scope.
+- **Preconditions:** Pin controller, firmware, peer/accessory model, profile, RF environment and coexistence workload.
+- **Procedure and markers:** Separate discovery, pairing, reconnect, active data/audio and idle-scan profiles; measure from user/system request to declared usable state.
+- **Duration/repetition:** Per-profile scan/operation window and repetitions are OPEN.
+- **Expected output:** Discovery/pairing/reconnect latency, failures, connection stability, radio activity, wakeups, CPU/RAM and energy where measurable.
+
+#### WKL-010 — Audio playback, capture and route changes
+
+- **Scope:** `HARDWARE_DEPENDENT`.
+- **Purpose:** Measure audio startup, route transitions, sustained operation, idle cost and resource usage.
+- **Preconditions:** Selected codec/amplifier/microphone/speaker path, ALSA/ASoC and userspace configuration, route, sample format, calibrated audio fixture and ambient/acoustic setup.
+- **Procedure and markers:** Exercise playback, capture, notification mixing, earpiece/loudspeaker/headset route changes and call-audio handoff where supported. Mark stream request, first valid samples and stop/teardown.
+- **Duration/repetition:** Per-route startup samples and declared sustained windows; duration and repeats are OPEN.
+- **Expected output:** Startup/route latency, underrun/xrun/drop counts, CPU/RAM, wakeups, audio-path power and fixture measurements. Software loopback does not prove acoustic quality.
+
+#### WKL-011 — Camera preview, capture and media processing
+
+- **Scope:** `HARDWARE_DEPENDENT`.
+- **Purpose:** Measure camera activation, preview, capture, encoding, persistence and sustained thermal/resource behavior.
+- **Preconditions:** Selected sensor/ISP/lens, driver/firmware, camera pipeline, resolution/frame-rate profile, storage state, lighting and thermal environment.
+- **Procedure and markers:** Separate camera open, first frame, stable preview, still capture, video start/stop, encode and durable media commit. Record preview/encode settings and concurrent workload.
+- **Duration/repetition:** Frame/capture sample counts and sustained recording window are OPEN and must be defined per selected module.
+- **Expected output:** Startup/first-frame/capture latency, frame drops, encode throughput, CPU/GPU/RAM/DMA use, storage writes, thermal behavior and physical energy. Image quality requires a separate calibrated image-quality procedure.
+
+#### WKL-012 — GNSS, location and motion/environmental sensors
+
+- **Scope:** `HARDWARE_DEPENDENT`.
+- **Purpose:** Measure sensor discovery/activation, acquisition, sampling, batching, delivery and inactive-state cost.
+- **Preconditions:** Selected sensors/receiver, antenna and placement, driver/provider version, calibration, mounting/orientation, sky/RF environment and assistance-data state.
+- **Procedure and markers:** Separate cold/warm GNSS acquisition, steady tracking, sensor sampling, batch delivery, subscription cancellation and transition to inactive state. Preserve source, timestamp, accuracy/uncertainty and calibration metadata.
+- **Duration/repetition:** Acquisition observation, sample windows and environmental repeats are OPEN and depend on the declared test environment.
+- **Expected output:** Time-to-first-fix where applicable, sample timing/drop rate, delivery latency, wakeups, CPU/RAM, active/idle energy and source/quality metadata. Controlled physical conditions are required for location/sensor performance claims.
+
+#### WKL-013 — Application lifecycle and application resource isolation
+
+- **Scope:** `MANDATORY_V1_CANDIDATE`.
+- **Purpose:** Measure application launch, foreground/background transitions, installation/update/removal and resource containment.
+- **Preconditions:** Pin application/runtime versions, package size, cache state, app permissions, app population, storage headroom and resource-control configuration.
+- **Procedure and markers:** Exercise install, first launch, warm launch, background, resume, update and removal as separate cases. Include an explicitly identified competing workload when testing resource isolation.
+- **Duration/repetition:** Per-transition samples and package-size profiles are OPEN.
+- **Expected output:** Launch/transition/install latency, CPU/RAM/PSS, I/O and bytes written, process count, wakeups, resource-limit events and impact on protected system services.
+
+#### WKL-014 — Suspend, resume and wake-source behavior
+
+- **Scope:** `MANDATORY_V1_CANDIDATE`.
+- **Purpose:** Measure entry/exit reliability, resume latency, wake attribution and energy in supported low-power states.
+- **Preconditions:** Exact board/PMIC/kernel/firmware or emulator identity, declared state, allowed wake sources, inhibitor set, battery/charger state and background work.
+- **Procedure and markers:** Request the state transition; record request, entry confirmation, wake event, resumed-service readiness and user-visible readiness. Exercise each approved wake source separately before combined cases.
+- **Duration/repetition:** State dwell time, settle period and wake repetitions are OPEN and must be explicit for each state.
+- **Expected output:** Entry success/failure, time-to-state, resume/readiness latency, wake reason, spurious wakeups, residency and measured energy. QEMU cannot validate physical suspend, PMIC behavior or device leakage.
+
+#### WKL-015 — System update, reboot, health gate and recovery
+
+- **Scope:** `MANDATORY_V1_CANDIDATE`.
+- **Purpose:** Measure update resource cost and validate the software update/recovery workflow.
+- **Preconditions:** Identified development/release image, update payload digest, slot/state, network/storage conditions, test-only signing material and explicitly isolated recovery fixture.
+- **Procedure and markers:** Separate payload retrieval, verification, staging, reboot, health evaluation, successful activation and controlled rollback/failure recovery. Inject faults only under an approved non-production test procedure.
+- **Duration/repetition:** Payload sizes, transfer conditions and fault-case repetitions are OPEN.
+- **Expected output:** Stage/verify/boot/readiness timing, CPU/RAM, storage writes, energy, slot/state transitions, rollback result and artifact/provenance records. P0 credentials and artifacts must not be represented as production signing evidence.
+
+#### WKL-016 — Storage transactions, backup, restore and erasure
+
+- **Scope:** `MANDATORY_V1_CANDIDATE`.
+- **Purpose:** Measure durable application/service data operations and maintenance costs without conflating software tests with flash qualification.
+- **Preconditions:** Declared storage medium/filesystem or virtual storage model, dataset, transaction size, encryption state, free-space level and cache/flush policy.
+- **Procedure and markers:** Exercise representative read/write/update/delete transactions, explicit commit/flush, export, restore and reset/erasure flows. Distinguish acknowledgment from the documented durability point.
+- **Duration/repetition:** Dataset size, operation mix, transaction count and recovery repeats are OPEN.
+- **Expected output:** Operation/commit latency, throughput, bytes written, flush/fsync behavior, integrity checks, CPU/RAM and recovery outcome. Emulator tests do not prove controller cache behavior, flash endurance or physical power-loss safety.
+
+#### WKL-017 — Resource pressure and degraded operation
+
+- **Scope:** `MANDATORY_V1_CANDIDATE`.
+- **Purpose:** Confirm that foreground responsiveness and essential system functions degrade predictably rather than failing unpredictably under contention.
+- **Preconditions:** Declared resource limits, protected service set, synthetic app/workload, memory/storage pressure method, thermal/network condition and recovery criteria.
+- **Procedure and markers:** Increase one pressure source at a time (CPU, memory, storage, I/O or provider availability), then run approved combined cases. Record pressure onset, user-visible degradation, recovery and any service restart.
+- **Duration/repetition:** Pressure level, hold window, escalation steps and repetitions are OPEN and must be bounded with safe-abort criteria.
+- **Expected output:** PSI/resource counters where available, OOM/reclaim events, latency/tail latency, service health, restart/recovery, storage integrity and protected-service availability. Never disable security, privacy, safety or data-integrity controls to improve a result.
+
+#### WKL-018 — Long-duration mixed-use and idle soak
+
+- **Scope:** `MANDATORY_V1_CANDIDATE`.
+- **Purpose:** Detect cumulative resource growth, wakeup amplification, service instability, storage churn and degradation across a representative usage cycle.
+- **Preconditions:** Versioned workload mix, synthetic owner/app data, fixed software/artifact identity, declared network/radio profile, ambient environment and device power/charging state.
+- **Procedure and markers:** Repeat the approved mix of idle, shell, app, communication and maintenance activities; include idle periods and scheduled events. Capture periodic snapshots and final state without changing the workload mid-run.
+- **Duration/repetition:** Total soak window, cycle count, sample interval and independent run count are OPEN; they must be justified for the defect class being investigated.
+- **Expected output:** Resource/time series, leak/growth trends, crashes/restarts, wakeups, storage writes, thermal/power history, task success and final data-integrity checks.
+
+### 4.4 Catalogue completion boundary
+
+This draft establishes workload identity, scope candidates and the minimum procedure fields. It does **not** yet satisfy the complete benchmark acceptance criteria in #153: duration/repetition values, detailed procedure revisions, calibrated fixture definitions, executable test cases and baseline evidence still require domain-owner and Verification/QA work.
+
+No `TC-PERF` identifiers or rows are added to `tests/traceability.csv` by this catalogue alone. That registry accepts only real maintained tests or approved analysis/inspection records. Catalogue entries must not be counted as implemented tests, executed coverage or passed requirements.
+
+
+### 4.5 Candidate workload-to-requirement relationships
+
+The table below records which existing PERF requirements a workload family is expected to inform. It is a design/coverage review aid only: a relationship does not mean that a requirement is verified, a test case exists, a capability is approved for v1, or a traceability mapping may be added. Workload relationships remain conditional on each profile's selected scope and evidence level.
+
+The common workload-contract requirements apply across the catalogue: PERF-001, PERF-002, PERF-003, PERF-004, PERF-018, PERF-028, PERF-029, PERF-030, PERF-031 and PERF-034 apply to WKL-001–WKL-018 as relevant to the metric and profile. PERF-035 applies only when a maintained TST case and release-artifact evidence exist; the catalogue alone does not satisfy it. The per-requirement table calls out the principal workload families for the other PERF requirements.
+
+| Requirement | Principal workload relationships | Review finding |
+|---|---|---|
+| PERF-001 | WKL-001–WKL-018 | Existing §4.1–§4.3 provide stable workload/profile identity; concrete measurement definitions still belong to reviewed procedures. |
+| PERF-002 | WKL-001–WKL-018 | Existing §7.2 defines units, source, event pair, aggregation and evidence boundary; each executable procedure must bind these to its actual markers. |
+| PERF-003 | WKL-001–WKL-018 | Clarified by the operating-state classification added to §4.2. State dimensions are recorded as applicable, not forced into irrelevant profiles. |
+| PERF-004 | WKL-001–WKL-018 | Inventory covers boot, unlock, shell, communication, media, radio, suspend, update and recovery; scope labels remain candidates, not feature approval. |
+| PERF-005 | WKL-001–WKL-018 | Workloads provide bottom-up service/subsystem observations for §5.1; no product envelope or budget value is approved by this catalogue. |
+| PERF-006 | — (budget record, not a workload family) | Issue #154 owns the required budget-record acceptance fields. This workload catalogue does not create a budget record or substitute a workload relationship for owner, allocation, margin, test and exception evidence. |
+| PERF-007 | WKL-002, WKL-004, WKL-013, WKL-015, WKL-017 | These exercise startup, interactive, application, update and pressure paths that consume or depend on protected reserves; reserve values remain OPEN. |
+| PERF-008 | WKL-002, WKL-004–WKL-007, WKL-010, WKL-013, WKL-015, WKL-017, WKL-018 | Foreground and critical-path observations inform scheduling priority; priority policy is specified in §5.3, not inferred from one benchmark. |
+| PERF-009 | WKL-003, WKL-007–WKL-009, WKL-011–WKL-013, WKL-015–WKL-018 | These include background, idle, media, app and maintenance activity; defer/yield behavior must be checked under approved representative conditions. |
+| PERF-010 | WKL-003, WKL-008, WKL-009, WKL-012, WKL-014, WKL-018 | Idle, scanning, sensors and wake-source profiles can expose polling/wakeup cost; implementation claims still require source inspection and target evidence. |
+| PERF-011 | WKL-005, WKL-006, WKL-010, WKL-011 | Call, emergency, audio and media paths may expose deadline-sensitive work; a workload result does not itself justify a privileged real-time policy. |
+| PERF-012 | WKL-001–WKL-018, where CPU attribution is available | §7.2 requires CPU time/utilization and attribution limitations; per-service/app attribution is not assumed where the environment cannot provide it. |
+| PERF-013 | WKL-001–WKL-018, where memory is relevant and measurable | §5.4 and §7.2 cover transient, shared, kernel, DMA/device and graphics accounting; avoid summing overlapping sources. |
+| PERF-014 | WKL-002, WKL-004, WKL-007, WKL-013, WKL-017, WKL-018 | Lifecycle, pressure and soak profiles inform app/service growth and pressure behavior; actual bounds remain dependent on selected platform/runtime. |
+| PERF-015 | WKL-002, WKL-004–WKL-007, WKL-013, WKL-015, WKL-017, WKL-018 | These exercise essential paths under startup, communication, update and pressure; OOM victim policy must preserve approved critical functions. |
+| PERF-016 | WKL-013, WKL-017, WKL-018 | Application isolation and resource-control behavior can be evaluated only against the selected kernel/runtime; no control mechanism is selected by this mapping. |
+| PERF-017 | WKL-002, WKL-007, WKL-011, WKL-013, WKL-015–WKL-018 | Setup, messaging, media, app lifecycle, update, storage and pressure profiles expose I/O, flush, metadata and background-write costs. |
+| PERF-018 | WKL-001–WKL-018 | Instrumentation overhead is a cross-cutting measurement property; compare declared low-overhead and instrumented profiles under comparable conditions as specified in §7.5. |
+| PERF-019 | WKL-002, WKL-004, WKL-007, WKL-013 | Unlock/setup feedback, shell interaction, notification interaction and app launch inform input-to-feedback and frame-pacing measurements. |
+| PERF-020 | WKL-002, WKL-004, WKL-007, WKL-013 | Accessibility and alternative-input profiles are now explicitly called out in WKL-004 where those capabilities are selected; do not infer unapproved v1 scope. |
+| PERF-021 | WKL-003, WKL-004 | Screen-off/idle power and interactive shell/display behavior inform brightness, refresh and low-power display profiles. |
+| PERF-022 | WKL-003, WKL-005–WKL-009, WKL-015, WKL-018 | The inventory covers connected idle, call/communication, radio attach/scan/handover, Bluetooth, update transfer and mixed-use network behavior. |
+| PERF-023 | WKL-005, WKL-009–WKL-012 | Call/Bluetooth audio, audio path, camera pipeline and sensor/GNSS workflows cover initialization, active, idle and teardown behavior to the extent each capability is selected. |
+| PERF-024 | WKL-003, WKL-008–WKL-012, WKL-014, WKL-018 | Idle and inactive-state behavior is represented; subsystem-specific low-power states still depend on selected hardware and domain contracts. |
+| PERF-025 | WKL-005, WKL-008, WKL-010, WKL-011, WKL-013, WKL-015, WKL-017, WKL-018 | Sustained call/radio/media/app/update/pressure/soak profiles can expose throttling; physically meaningful thermal claims require physical evidence. |
+| PERF-026 | WKL-003, WKL-005, WKL-008, WKL-010, WKL-011, WKL-017, WKL-018 | Thermal-pressure and sustained workloads can exercise the safety-priority boundary; thermal policy must remain authoritative over benchmark performance. |
+| PERF-027 | WKL-003, WKL-004, WKL-005, WKL-006, WKL-008, WKL-010–WKL-012, WKL-014, WKL-018 | Physical-device evidence is required for battery/charging/energy, thermal, acoustic, RF/antenna, display/touch, camera/imaging, GNSS/location and physical-sensor claims. SPEC/12 and SPEC/14–SPEC/18 retain subsystem-specific criteria; SPEC/26 governs evidence level and verification method. |
+| PERF-028 | WKL-001–WKL-018 | §7.1 and SPEC/26 §6.2 provide environment, build, board/emulator, firmware, network and fixture identity fields. |
+| PERF-029 | WKL-001–WKL-018 | §7.3 requires repeated-run structure, variability and uncertainty; numeric run counts remain OPEN until justified in procedure revisions. |
+| PERF-030 | WKL-001–WKL-018 | §7.5 defines observer-effect measurement; no assumed fixed overhead may be subtracted. |
+| PERF-031 | WKL-001–WKL-018 | §7.4 and §8 define comparability, versioning and regression boundaries; baselines cannot be created from incomplete catalogue entries. |
+| PERF-032 | — (release policy, not a workload family) | §8 already requires owner, rationale, repeatability and approved measurement method for thresholds. Release approval and exception ownership remain separate governance work. |
+| PERF-033 | WKL-001–WKL-018 (global guardrail; WKL-017 is the explicit pressure family) | §8 prohibits hiding regressions by disabling security, privacy, accessibility, data-integrity or safety controls. A passing workload cannot waive that guardrail. |
+| PERF-034 | WKL-001–WKL-018 | §1 and §8 keep numeric targets OPEN until supported by platform and workload evidence and explicit approval. |
+| PERF-035 | WKL-001–WKL-018, only after maintained TST cases and artifacts exist | SPEC/26 owns test IDs and execution evidence. No PERF rows are added to `tests/traceability.csv` by this catalogue review. |
+
+#### Requirement review outcomes
+
+- **Adequately represented in the current architecture:** PERF-001, PERF-002, PERF-004–PERF-019 and PERF-021–PERF-034 have a corresponding catalogue, budget, subsystem, measurement or acceptance-policy location. This is specification-level coverage, not verification evidence.
+- **Clarified in this increment:** PERF-003 now has explicit profile-state classification; PERF-020 is reflected in WKL-004 through conditional accessibility/alternative-input profiles.
+- **Keep separate from workload IDs:** PERF-006 and PERF-032 concern budget records and release-threshold governance, not benchmark families; they remain relevant to #154 and §8.
+- **Physical-evidence boundary clarified:** PERF-027 explicitly enumerates physical-device claim classes; subsystem-specific criteria remain in SPEC/12 and SPEC/14–SPEC/18, while SPEC/26 governs evidence level and verification method.
+- **Not yet traceable to executed tests:** PERF-035 cannot be satisfied by the WKL relationship table. No test case, executed result or evidence reference is created here.
 
 ## 5. Budget architecture
 
@@ -143,21 +448,115 @@ A performance profile may trade performance for energy or thermal headroom, but 
 
 ## 7. Measurement methodology
 
-- Use fixed and recorded build manifests, kernel config, firmware, app versions, board revision and test fixture.
-- Define cold/warm state and clear cache policy; never compare unlike initial conditions.
-- Use repeated runs and report spread, outliers, confidence and environmental/network variation.
-- Collect timestamp-aligned logs, counters, traces and external power/thermal instruments where relevant.
-- Measure diagnostic overhead and run a low-overhead baseline.
-- Avoid tracing or profiling that materially changes scheduling, power or latency without recording that effect.
-- Store test inputs and synthetic datasets; do not capture personal user content.
-- Tie every result to test IDs and artifact digests through SPEC/26.
-- Host and QEMU results are useful for software regressions but do not validate device energy, RF, thermal, acoustic, panel or physical input performance.
+### 7.1 Performance-specific benchmark record extension
+
+Every performance execution MUST use the maintained test case and common execution record required by [SPEC/26 §6.1–§6.2](26-testing-strategy-quality-assurance-and-verification-engineering.md#6-test-case-and-execution-record). Those sections remain authoritative for test IDs/revisions, run IDs, requirement and risk links, source/build/artifact identity, platform and software versions, hardware/environment/fixture/instrument identity, operator, outcome, retained evidence, privacy rules and deviations. SPEC/29 does not define a second run-record format.
+
+The performance-specific extension to the common record shall add:
+
+- workload ID, catalogue revision, profile identity/revision and workload scope state;
+- the profile's initial state and comparison boundary;
+- exact performance start/end markers, marker sources and clock-domain/synchronization notes;
+- warm-up/settle condition, measurement window, sample interval, independent-run structure and invalid-run policy;
+- metric collection/aggregation settings and the enabled instrumentation profile;
+- references to raw performance measurements, analysis-tool and analysis-revision identity, uncertainty, summary results and known measurement limitations.
+
+Where a value is already recorded by SPEC/26 §6.2, reference that common field rather than creating a second copy. Do not overwrite raw evidence when recalculating summaries; retain the source and record the analysis revision.
+
+### 7.2 Metric contract
+
+Each metric must define a unit, source, sampling/collection method, start and end events, aggregation and evidence boundary. Apply only the metrics supported by the workload and environment. This section refines the metric families listed in SPEC/26 §17.1; it does not replace the shared test methodology.
+
+| Metric family | Required reporting |
+|---|---|
+| Latency and responsiveness | Named event pair, unit, sample count and distribution. Report p50/p95/p99 where the sample set supports them, plus maximum or bounded worst-case observations where relevant. Keep input-to-visible feedback distinct from process/API completion. |
+| CPU and scheduling | CPU time/utilization, run-queue or scheduling delay where available, core/frequency residency when supported, competing workload and attribution limitations. |
+| Memory | Per-process RSS/PSS where meaningful, peak/high-water values, shared pages, reclaimable cache, kernel/slab, DMA/device buffers and compositor/GPU pools separately. Do not sum overlapping accounting sources. |
+| Storage and I/O | Bytes read/written, operation mix, latency distribution, queue/flush/fsync behavior, metadata churn and free-space/cache state. |
+| Wakeups and background activity | Wakeup count and reason, IRQ/timer/source attribution where available, time in active/idle states and the workload component responsible. |
+| Energy and power | Energy per declared workload and average/peak/transient power, with the measurement point, instrument, calibration, sampling and uncertainty. Software counters alone are not physical battery-energy evidence. |
+| Thermal and sustained behavior | Ambient and measured device/board/surface sensor locations, temperature history, throttling/residency and workload phase. Physical thermal claims require the applicable physical fixture and evidence level. |
+| Display and interaction | Input event, first visible response, frame-time distribution, missed frames, animation state, brightness/refresh profile and whether input/panel hardware is physically present. |
+| Radio and network | Radio/RAT/band/operator/AP, signal and attenuation conditions, association/registration/handover markers, traffic endpoint, throughput/latency and radio state. |
+| Audio, camera and sensors | Selected route/module/profile, initialization and teardown markers, underrun/drop/sample/frame metadata, processing load, wakeups and physical instrument/fixture data where required. |
+
+Percentiles are not meaningful when the sample count or sample independence is insufficient. Report the sample count and raw distribution; label a small-sample result exploratory instead of manufacturing statistical confidence.
+
+### 7.3 Duration, repetitions and uncertainty
+
+For performance test cases, the following fields supplement the general workload-design requirements in SPEC/26 §17.2. The concrete test procedure must predeclare:
+
+1. measurement window or event-bounded completion rule;
+2. warm-up and settle policy;
+3. number of independent runs and within-run samples;
+4. state reset/reinitialization between runs;
+5. criteria for invalid runs and treatment of outliers;
+6. aggregation, spread and uncertainty method.
+
+Choose these parameters to match the workload and the variability being measured. Record the rationale. Do not discard inconvenient runs without a declared invalidation reason. A single successful run is not a repeatable baseline. Do not compare results collected with different reset, cache, battery, radio or environmental conditions unless the difference is the variable being studied.
+
+### 7.4 Controlled conditions and comparability
+
+- Use fixed and recorded build manifests, kernel configuration, firmware, application versions, board revision and test fixture.
+- Define cold/warm state and clear-cache policy; never compare unlike initial conditions.
+- Keep connected/disconnected, weak/strong signal, charging/battery and screen-on/screen-off profiles separate unless a combined scenario is intentional.
+- Record network/operator/RF setup and do not compare unlike bands, RATs, channels, signal levels or traffic endpoints as the same workload.
+- Record ambient temperature, device thermal starting state, battery state and charger/power-supply condition.
+- Pin synthetic test inputs, application population and background service activity.
+- Record measurement instrument calibration and uncertainty for physical power, thermal, acoustic, RF and display measurements.
+- Use the same workload and analysis revision for regression comparisons; otherwise document the migration and avoid a false before/after claim.
+
+### 7.5 Instrumentation overhead
+
+Diagnostics, tracing, profilers, logging and metrics can change scheduling, memory pressure, storage writes, wakeups, power and latency.
+
+For each instrumentation profile:
+
+- identify enabled collectors, sampling rates, buffer sizes and retention;
+- compare a declared low-overhead run with the instrumented run under the same workload and initial conditions;
+- report CPU, RAM, storage, wakeup and energy deltas where measurable;
+- identify dropped events, sampling gaps and observer effects;
+- keep diagnostic configuration separate from production configuration.
+
+Do not subtract an assumed fixed overhead from measurements. Report the observed effect and its uncertainty. Instrumented data may explain behavior but must not be presented as an uninstrumented product result.
+
+### 7.6 Evidence level and claim boundary
+
+Every result must be labelled by its actual environment and claim boundary:
+
+- **Static/host:** validates source/configuration logic or host-executable software behavior only.
+- **QEMU/emulator:** validates the named virtual machine and software image behavior; virtual peripherals do not establish physical component behavior.
+- **Development board:** validates only the exact board revision, attached components, firmware and measurement setup recorded in the evidence.
+- **Integrated handset:** validates the exact assembled device configuration and tested conditions.
+- **HIL/lab/qualification:** identifies the approved fixture, lab procedure, calibrated instruments and applicable qualification method.
+
+Host/QEMU results may establish software regression baselines for CPU/RAM/latency within that environment. They do not validate battery energy, physical idle leakage, RF performance/exposure, acoustic quality, panel power, touch hardware, physical thermal behavior, flash-controller durability or hardware suspend states. Never promote a lower-level result into a higher-level claim without new evidence.
+
+### 7.7 Data handling and retained evidence
+
+Use synthetic contacts, messages, credentials and media. Do not capture real owner content, subscriber identifiers, location histories or secrets in benchmark logs. Minimize and redact diagnostic data in accordance with SPEC/21 and SPEC/27.
+
+Retain the workload/procedure revision, input dataset identity, exact artifact/configuration manifest, raw measurements, structured results, analysis scripts and output, logs/traces, calibration details, deviations and review disposition. Retention duration and access policy follow the controlled artifact policy in SPEC/25–27; this section does not create a separate retention period.
+
 
 ## 8. Acceptance and regression policy
 
-The performance baseline is workload-specific and versioned. A regression is a statistically and practically meaningful deterioration against a comparable baseline, not every noisy percentage change. Critical paths have release gates; other metrics may have monitored thresholds or trend alerts. Thresholds require explicit owner, justification, measurement repeatability and exception expiry.
+A workload catalogue entry is ready for domain review when its purpose, scope state, preconditions, procedure outline, expected output and evidence boundary are explicit. A benchmark is ready for execution only when its concrete procedure also supplies duration, repetition, reset policy, metric contracts, fixtures/instrumentation, safe-abort conditions and artifact identity. An unfilled field blocks execution; it is not an invitation to assume a default.
 
-If performance and safety/security conflict, safety and security win. If a target is missed, the response is to profile, isolate the bottleneck, revise architecture or transparently revise the product requirement—not silently disable security, diagnostics privacy, accessibility, data integrity or essential background operation.
+A performance baseline is accepted only when:
+- the workload and procedure revisions are fixed and reproducible;
+- the run record contains enough configuration to compare like with like;
+- repetitions and uncertainty are appropriate to the measured variation;
+- diagnostic overhead and measurement limitations are reported;
+- the evidence level supports the exact claim being made;
+- requirement mapping references a real test or approved analysis/inspection record;
+- the accountable owner and Verification/QA reviewer accept the method and evidence;
+- any numeric threshold has a documented rationale and explicit approval.
+
+A regression is a statistically and practically meaningful deterioration against a comparable baseline, not every noisy percentage change. Release thresholds require an owner, rationale, measurement repeatability, applicable hardware/software configuration and exception expiry. **No numeric product-level latency, memory, energy, thermal, battery-life or throughput target is established by this catalogue.**
+
+If performance and safety/security conflict, safety and security win. If a target is missed, profile and isolate the bottleneck, revise architecture or transparently revise the product requirement—not silently disable security, diagnostics privacy, accessibility, data integrity or essential background operation.
+
 
 ## 9. Requirements
 
@@ -187,7 +586,7 @@ If performance and safety/security conflict, safety and security win. If a targe
 - **PERF-024** Every major subsystem shall expose a justified inactive/low-power behavior.
 - **PERF-025** Sustained tests shall detect thermal throttling and distinguish peak from sustained performance.
 - **PERF-026** Thermal safety policy shall override user-selected performance profiles.
-- **PERF-027** Battery, thermal, acoustic and RF claims shall be backed by appropriate physical test evidence.
+- **PERF-027** Physical claims for battery, charging and energy, thermal, acoustic, RF and antenna, display and touch, camera and imaging, GNSS and location, and physical sensor performance shall be backed by appropriate physical-device evidence. Software-only or emulated evidence may support only the software behavior actually exercised; it shall not substantiate physical quality, RF, energy, thermal or accuracy claims.
 - **PERF-028** Benchmark conditions shall identify board, firmware, build, network and fixture.
 - **PERF-029** Results shall include repeated-run variation and uncertainty.
 - **PERF-030** Diagnostic instrumentation overhead shall be quantified.
