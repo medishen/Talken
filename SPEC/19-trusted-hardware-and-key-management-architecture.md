@@ -67,6 +67,8 @@ The Key Broker MUST authenticate caller identity and authorize each operation; e
 
 It MUST NOT become a generic remote signing oracle. Each API needs a narrow purpose, caller authorization and input constraints. Provider failure MUST be explicit.
 
+Owner credential verification and retry enforcement are a distinct Key Broker/Authentication provider operation under [ADR-0035](decisions/ADR-0035-local-owner-credential-and-authentication-throttling.md). The protected provider MUST hold the device-bound `K_AUTH` secret and protected verifier/unwrap authority, enforce the monotonic failed-attempt counter, and expose only a purpose-bound verify/unwrap operation. It MUST NOT expose the verifier, `K_AUTH`, a generic MAC oracle or a raw credential-derived key to normal-world clients. `K_AUTH` is distinct from `K_DE`, `K_CE`, device identity, boot/update and application keys. A provider without rollback-resistant attempt storage cannot support the production credential-security claim.
+
 ## 7. TEE and trusted execution
 
 A TEE MAY be selected only if the candidate SoC offers maintained hardware isolation, secure-boot integration, secure storage, rollback controls, documented update support and sustainable maintenance.
