@@ -2,7 +2,8 @@
 
 - **Status:** ACCEPTED architecture baseline under [ADR-0039](decisions/ADR-0039-purpose-scoped-device-and-application-identifiers.md).
 - **Canonical machine-readable policy:** [purpose-scoped-identifier-policy.json](purpose-scoped-identifier-policy.json).
-- **Identity model:** [SPEC/08](08-data-and-identity-architecture.md), [SPEC/09](09-application-architecture.md), [SPEC/20](20-connectivity-and-network-security-architecture.md), [SPEC/21](21-privacy-controls-permissions-and-security-transparency.md).
+- **Normative decision:** [ADR-0039](decisions/ADR-0039-purpose-scoped-device-and-application-identifiers.md).
+- **Identity model:** [SPEC/08](08-data-and-identity-architecture.md), [SPEC/09](09-application-architecture.md), [SPEC/15](15-connectivity-radio-and-rf-architecture.md), [SPEC/20](20-connectivity-and-network-security-architecture.md), [SPEC/21](21-privacy-controls-permissions-and-security-transparency.md), [SPEC/27](27-observability-diagnostics-logging-and-crash-reporting.md).
 - **Evidence boundary:** architecture and API-policy review only; no runtime sandbox, broker or pairwise credential implementation is claimed.
 
 ## 1. Governing rule
@@ -49,13 +50,13 @@ Apps are not prevented from creating their own account identifiers, but TALKEN d
 
 ## 5. Pairwise remote identity
 
-A first-party remote device relationship, where justified, is brokered. The relying party is authenticated; purpose and attributes are enumerated; required owner consent is obtained; and a separate pairwise credential/token is used for each relying party. The broker does not return the root device private key, certificate or global ID to an app.
+A first-party remote device relationship, where justified, is brokered. The relying party is authenticated; purpose and attributes are enumerated; required owner consent is obtained; and a separate pairwise credential or opaque subject is used for each relying-party scope. The production device certificate is not re-used across unrelated relying parties. The broker does not return the root device private key, certificate, certificate fingerprint or global ID to an app. A broker result is not a local data authorization token.
 
-The exact protocol, certificate profile, key hierarchy and rotation interval are not selected until a concrete relying-party integration exists. No silent analytics or advertising enrollment is permitted.
+The exact protocol, pairwise derivation algorithm, certificate profile, key hierarchy and rotation interval are not selected until a concrete relying-party integration exists. Any app-facing use is not enabled by this ADR; only a trusted broker operation for an approved first-party system use is in scope. No silent analytics or advertising enrollment is permitted.
 
 ## 6. Attestation
 
-Remote attestation is not a first-generation application capability. Any future feature requires a separate ADR covering verifier, nonce freshness, anti-replay, claims minimization, owner transparency, pairwise unlinkability, retention and revocation.
+Remote attestation is not a first-generation application capability. Apps cannot query TEE/SE attestation keys or obtain reusable attestation certificates. Any future feature requires a separate ADR covering verifier, nonce freshness, anti-replay, claims minimization, owner transparency, pairwise unlinkability, retention and revocation.
 
 ## 7. Permissions, privacy dashboard and logs
 
