@@ -24,7 +24,7 @@ This review takes the 454 requirements currently classified H1_REVIEW_FIRST by t
 | Linked data/control flows | 37 / 37 |
 | Linked attack surfaces | 30 / 30 |
 
-The 268 mapped requirements create 370 requirement-to-control links because some requirements are explicitly allocated to multiple controls. The 64.7% figure is only explicit-reference presence in this matrix; it is not a security coverage, implementation or verification percentage.
+The 268 mapped requirements create 370 requirement-to-control links because some requirements are explicitly allocated to multiple controls. The 59.0% figure is only explicit-reference presence in this matrix; it is not a security coverage, implementation or verification percentage.
 
 ## 2. Domain breakdown
 
@@ -85,6 +85,5 @@ G0 remains BLOCKED; ADR-0031 remains PROPOSED; P0 remains NOT_STARTED. No Produc
 - [Security Implementation Roadmap](security-implementation-roadmap.md)
 - [Requirement Traceability Gap Analysis](requirement-traceability-gap-analysis.md)
 - [Requirement Review Priority and Dependency Queue](requirement-review-priority-and-dependency-queue.md)
-- [Hardware-Domain H1 Gap Review and Assurance Routing](hardware-h1-subsystem-review-and-assurance-routing.md)
 - [Hardware-Domain H1 Gap Review and Assurance Routing](hardware-h1-subsystem-review-and-assurance-routing.md)
 - [tests/README.md](../tests/README.md)
