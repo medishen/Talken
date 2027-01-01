@@ -42,7 +42,6 @@ GITHUB_ISSUE_URL_RE = re.compile(
 )
 LOCAL_LABEL_PREFIXES = {"G0", "OPN"}
 EXPECTED_SPEC_NUMBERS = tuple(range(35))
-EXPECTED_ADR_NUMBERS = tuple(range(1, 32))
 
 TRACEABILITY_FIELDS = (
     "test_case_id",
@@ -414,26 +413,53 @@ def validate_repository(
     )
     errors.extend(trace_errors)
 
-    # Validate the ADR index, file inventory and status agreement.
+    # Validate the ADR index against the repository's actual ADR inventory.
+    # The inventory is authoritative for its current upper bound; enforce sequential
+    # numbering without freezing the registry at an old hard-coded count.
     index_text = adr_index.read_text(encoding="utf-8") if adr_index.is_file() else ""
     entries = parse_adr_index_entries(index_text)
     stats["adr_entries"] = len(entries)
     indexed_numbers = [number for number, _, _ in entries]
-    if len(indexed_numbers) != len(set(indexed_numbers)):
+    indexed_number_set = set(indexed_numbers)
+    if len(indexed_numbers) != len(indexed_number_set):
         errors.append("ADR index contains duplicate ADR numbers")
-
-    missing_adrs = sorted(set(EXPECTED_ADR_NUMBERS) - set(indexed_numbers))
-    extra_adrs = sorted(set(indexed_numbers) - set(EXPECTED_ADR_NUMBERS))
-    if missing_adrs:
-        errors.append(f"ADR index is missing entries: {missing_adrs}")
-    if extra_adrs:
-        errors.append(f"ADR index contains unexpected entries: {extra_adrs}")
 
     actual_adr_paths = {
         p.resolve()
         for p in (spec_dir / "decisions").glob("ADR-*.md")
         if p.is_file() and p.name != "README.md"
     }
+    actual_adr_numbers: set[int] = set()
+    for adr_path in sorted(actual_adr_paths):
+        filename_match = re.match(r"ADR-(\d{4})-", adr_path.name)
+        if filename_match is None:
+            errors.append(
+                f"{adr_path.relative_to(root)}: ADR filename must use ADR-NNNN-title.md"
+            )
+            continue
+        number = int(filename_match.group(1))
+        if number < 1:
+            errors.append(
+                f"{adr_path.relative_to(root)}: ADR identifiers must start at ADR-0001"
+            )
+            continue
+        actual_adr_numbers.add(number)
+
+    if actual_adr_numbers:
+        expected_sequence = set(range(1, max(actual_adr_numbers) + 1))
+        missing_identifiers = sorted(expected_sequence - actual_adr_numbers)
+        if missing_identifiers:
+            errors.append(
+                f"ADR file inventory has missing sequential identifiers: {missing_identifiers}"
+            )
+
+    missing_adrs = sorted(actual_adr_numbers - indexed_number_set)
+    extra_adrs = sorted(indexed_number_set - actual_adr_numbers)
+    if missing_adrs:
+        errors.append(f"ADR index is missing entries for existing files: {missing_adrs}")
+    if extra_adrs:
+        errors.append(f"ADR index entries have no matching ADR files: {extra_adrs}")
+
     indexed_adr_paths: set[Path] = set()
     for number, relative_path, indexed_status in entries:
         target = (adr_index.parent / relative_path).resolve()

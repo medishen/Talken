@@ -121,7 +121,7 @@ class ValidatorTests(unittest.TestCase):
         )
 
         adr_rows = ["# ADR index", "", "## Recorded decisions"]
-        for number in range(1, 32):
+        for number in range(1, 41):
             filename = f"ADR-{number:04d}-test.md"
             status = "ACCEPTED" if number == 1 else "PROPOSED"
             (decisions_dir / filename).write_text(
@@ -141,11 +141,31 @@ class ValidatorTests(unittest.TestCase):
             self.make_repository_fixture(root)
             errors, stats = validator.validate_repository(root)
             self.assertEqual(errors, [])
-            self.assertEqual(stats["adr_entries"], 31)
+            self.assertEqual(stats["adr_entries"], 40)
             self.assertEqual(stats["requirement_definitions"], 2)
             self.assertEqual(stats["traceability_rows"], 0)
             self.assertEqual(stats["traceability_mapped_requirements"], 0)
             self.assertEqual(stats["traceability_unmapped_requirements"], 2)
+
+    def test_adr_inventory_must_remain_sequential(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.make_repository_fixture(root)
+            decisions_dir = root / "SPEC" / "decisions"
+            missing_path = decisions_dir / "ADR-0020-test.md"
+            missing_path.unlink()
+            index_path = decisions_dir / "README.md"
+            index_text = index_path.read_text(encoding="utf-8")
+            index_text = "\n".join(
+                line for line in index_text.splitlines()
+                if "ADR-0020" not in line
+            )
+            index_path.write_text(index_text + "\n", encoding="utf-8")
+
+            errors, _ = validator.validate_repository(root)
+            self.assertTrue(
+                any("missing sequential identifiers: [20]" in error for error in errors)
+            )
 
     def test_spec_index_must_point_to_canonical_document(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

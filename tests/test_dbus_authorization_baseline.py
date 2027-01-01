@@ -48,9 +48,9 @@ class DbusAuthorizationBaselineTests(unittest.TestCase):
 
     def test_pid_is_supplementary_and_unknown_credentials_fail_closed(self) -> None:
         identity = self.policy["caller_identity"]
-        self.assertIn("PID", " ".join(identity["supplementary_credentials"]))
+        self.assertIn("ProcessID", identity["supplementary_credentials"])
         self.assertIn("never used as a persistent identity", identity["identity_binding"])
-        self.assertIn("fail closed", identity["fallback"].lower())
+        self.assertIn("deny the method", identity["fallback"].lower())
 
     def test_authorization_cache_is_bound_to_unique_sender_lifetime(self) -> None:
         cache = self.policy["cache_policy"]
@@ -63,7 +63,7 @@ class DbusAuthorizationBaselineTests(unittest.TestCase):
         polkit = self.policy["polkit_policy"]
         self.assertTrue(polkit["permitted"].startswith("interactive local user"))
         self.assertIn("non-interactive service-to-service calls", polkit["prohibited_as_sole_control"])
-        self.assertIn("Key Broker key release", polkit["prohibited_as_sole_control"])
+        self.assertIn("Key Broker key release", " ".join(polkit["prohibited_as_sole_control"]))
         self.assertIn("not a reusable bearer capability", polkit["rule"])
 
     def test_app_identity_is_derived_from_trusted_package_and_live_sandbox_context(self) -> None:

@@ -71,7 +71,7 @@ class BfuDeAllowlistTests(unittest.TestCase):
 
     def test_alarm_service_is_a_logical_service_not_a_power_manager_substitute(self) -> None:
         alarm = next(item for item in self.services if item["id"] == "alarm-service")
-        self.assertIn("Alarm schedules", alarm["authority"])
+        self.assertIn("owner alarm schedules", alarm["authority"].lower())
         self.assertIn("does not own general notification content or power-policy decisions", alarm["authority"])
         self.assertEqual(alarm["criticality"], "core")
         self.assertIn("must not stop Telephony", alarm["isolation"])

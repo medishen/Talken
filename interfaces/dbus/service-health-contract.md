@@ -8,7 +8,7 @@
 
 ## Scope and authorization
 
-The interface is read-only and observational. Each service remains the authority for its own lifecycle and capability state. Diagnostics queries and aggregates status; a trusted system UI may display a minimized summary. The interface is system-bus-only and D-Bus policy, SELinux and receiver-side checks restrict access to Diagnostics and explicitly approved system roles. Installable applications MUST NOT query this interface or use it to infer permission.
+The interface is read-only and observational. Each service remains the authority for its own lifecycle and capability state. Diagnostics queries and aggregates status; a trusted system UI may display a minimized summary. The interface is system-bus-only and D-Bus policy, SELinux and receiver-side checks restrict access to Diagnostics and explicitly approved system roles. Installable applications MUST NOT query this interface or use it to infer permission. A health record is observational and is never an authorization token or permission grant. Every protected operation MUST independently authorize its live caller and operation with the owning service.
 
 The health interface MUST NOT become a dependency for completing authentication, telephony, safety, storage, update, recovery or ordinary service operations. A failure of Diagnostics or a health observer cannot block the service being observed.
 
