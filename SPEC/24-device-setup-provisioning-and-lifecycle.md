@@ -221,7 +221,7 @@ The first-run experience MUST integrate with [23 — Internationalization, Local
 - Security prompts, credential entry, reset confirmation and recovery instructions require accessible semantics and critical-string translation review.
 - Setup MUST avoid collecting optional personal information before explaining the purpose and storage behavior.
 - Owner data and credentials MUST NOT be included in diagnostics by default.
-- Notification/content surfaces before first unlock MUST follow the BFU redaction policy.
+- Notification/content surfaces before first unlock MUST follow the field-level [BFU/DE allowlist](bfu-de-allowlist.md) and ADR-0037. Only the lock-screen presentation projection and minimal alarm schedule are persistent owner-DE records; personal notification/message content is CE-only.
 
 ## 9. Network and SIM onboarding
 
