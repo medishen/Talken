@@ -51,7 +51,7 @@ Rejected for the first-generation baseline. Export is owner-initiated to an owne
 
 The first-generation archive uses two existing interoperable standards rather than a TALKEN-defined cryptographic container:
 
-1. A **POSIX PAX interchange archive** carries the logical owner data.
+1. A **POSIX.1-2024 PAX interchange archive** carries the logical owner data.
 2. An **OpenPGP v6 symmetric-encryption message** protects that archive using RFC 9580 v6 SKESK and v2 SEIPD packets.
 
 No private TALKEN cipher, KDF, nonce layout, authenticated-header scheme or encryption framing is defined.
@@ -66,9 +66,9 @@ No private TALKEN cipher, KDF, nonce layout, authenticated-header scheme or encr
 - The final RFC 9580 authentication tag covers the total plaintext octet count and detects truncation. Every chunk tag and the final tag must verify before any restore staging is accepted.
 - AES-128 + OCB is the mandatory-to-implement OpenPGP v6 AEAD combination. The profile is v6-only and rejects fallback to v4 SKESK, v1 SEIPD, CFB/MDC or another weaker/legacy profile.
 
-#### POSIX PAX payload
+#### POSIX.1-2024 PAX payload
 
-The decrypted OpenPGP literal content is a binary Literal Data packet containing one POSIX PAX interchange archive. Its Literal Data filename is the empty string and timestamp is zero, as recommended by RFC 9580. The PAX archive contains:
+The decrypted OpenPGP literal content is a binary Literal Data packet containing one POSIX.1-2024 PAX interchange archive. Its Literal Data filename is the empty string and timestamp is zero, as recommended by RFC 9580. The PAX archive contains:
 - `manifest.json` as its first entry, with archive schema version, selected categories, source/domain schema versions, record counts, lengths, per-record SHA-256 digests and completion metadata;
 - selected owner-data records and attachments from authoritative domain export APIs;
 - no raw database, filesystem image, device image or security-provider state.
@@ -147,7 +147,7 @@ Recovery that cannot authorize the old key hierarchy never reconstructs or guess
 
 ### Positive
 - Portable backups do not contain device or owner master keys and can be restored into a fresh device key hierarchy.
-- The RFC 9580 OpenPGP v6 AEAD message protects confidentiality and chunk integrity, while the POSIX PAX archive carries portable logical records.
+- The RFC 9580 OpenPGP v6 AEAD message protects confidentiality and chunk integrity, while the POSIX.1-2024 PAX archive carries portable logical records.
 - Restore is treated as untrusted import and is staged through domain authorities rather than filesystem replacement.
 - Reset, transfer and retirement have distinct, explicit effects.
 - Cryptographic erase and physical media sanitization claims remain evidence-based.
@@ -178,7 +178,8 @@ Recovery that cannot authorize the old key hierarchy never reconstructs or guess
 - [ADR-0036 — Owner Profile Lifecycle and Identity Service Contract](ADR-0036-owner-profile-lifecycle-and-identity-service-contract.md)
 - [RFC 9580 — OpenPGP](https://www.rfc-editor.org/rfc/rfc9580.html)
 - [RFC 9106 — Argon2](https://datatracker.ietf.org/doc/html/rfc9106)
-- [POSIX.1-2017 pax interchange format](https://pubs.opengroup.org/onlinepubs/9699919799/utilities/pax.html)
+- [POSIX.1-2024 / IEEE Std 1003.1-2024, Issue 8](https://standards.ieee.org/ieee/1003.1-2024/)
+- [The Open Group Issue 8 pax utility](https://pubs.opengroup.org/onlinepubs/9799919799/utilities/pax.html)
 - [NIST SP 800-88 Rev. 2 — Guidelines for Media Sanitization](https://csrc.nist.gov/pubs/sp/800/88/r2/final)
 - [NIST SP 800-57 Part 1 Rev. 5 — Key Management](https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final)
 - [Portable backup/recovery policy](../backup-recovery-and-erasure-policy.md)
