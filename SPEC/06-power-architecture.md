@@ -89,6 +89,95 @@ The product uses the following logical states. They describe system behavior, no
 
 Charging and Thermal Limited are overlays that may apply while the device is Active, Idle, or Suspended. Low Battery may also coexist with other states.
 
+
+### 4.1 State composition and authority
+
+The Power Manager exposes one **base state** and zero or more orthogonal **overlays**. The base states are `BOOT_RECOVERY`, `ACTIVE`, `INTERACTIVE_IDLE`, `SCREEN_OFF_CONNECTED_IDLE`, and `SYSTEM_SUSPEND`. `CRITICAL_SHUTDOWN` is a terminal safety transition, not an ordinary user-selectable state.
+
+The overlays are `CHARGING`, `LOW_BATTERY`, and `THERMAL_LIMITED`. They do not replace the base state. In particular, charging does not imply that the device is awake, and low battery may coexist with any supported operating state. Thermal protection may constrain every base state and overrides the user-selected power profile.
+
+The user-selectable policy profiles are `NORMAL` and `LOW_POWER`. `THERMAL_PROTECTION` is an automatically imposed safety policy and MUST NOT be exposed as a user-selectable profile. The effective profile reported by the service is `THERMAL_PROTECTION` whenever thermal policy overrides the user's preference.
+
+### 4.2 Allowed base-state transitions
+
+The following graph and table define the logical policy transitions. They do not claim that every candidate SoC supports the same physical suspend mode.
+
+```mermaid
+stateDiagram-v2
+    [*] --> BOOT_RECOVERY
+    BOOT_RECOVERY --> ACTIVE: required services ready
+    ACTIVE --> INTERACTIVE_IDLE: no urgent foreground work
+    INTERACTIVE_IDLE --> ACTIVE: input or foreground work
+    INTERACTIVE_IDLE --> SCREEN_OFF_CONNECTED_IDLE: display off
+    SCREEN_OFF_CONNECTED_IDLE --> ACTIVE: interactive wake
+    SCREEN_OFF_CONNECTED_IDLE --> SYSTEM_SUSPEND: all suspend guards pass
+    SYSTEM_SUSPEND --> SCREEN_OFF_CONNECTED_IDLE: approved wake event
+    ACTIVE --> BOOT_RECOVERY: authenticated update or recovery
+    SCREEN_OFF_CONNECTED_IDLE --> BOOT_RECOVERY: authenticated update or recovery
+    SYSTEM_SUSPEND --> BOOT_RECOVERY: platform reports failed resume
+    ACTIVE --> CRITICAL_SHUTDOWN: critical battery or safety event
+    INTERACTIVE_IDLE --> CRITICAL_SHUTDOWN: critical battery or safety event
+    SCREEN_OFF_CONNECTED_IDLE --> CRITICAL_SHUTDOWN: critical battery or safety event
+```
+
+| From | Trigger | Required guard / arbitration | To |
+|---|---|---|---|
+| BOOT_RECOVERY | Boot or recovery completes | Critical platform services report ready; trust/update checks permit normal operation | ACTIVE |
+| ACTIVE | No urgent interactive or foreground work remains | Idle policy permits reduced activity | INTERACTIVE_IDLE |
+| INTERACTIVE_IDLE | Input or urgent foreground work arrives | The request is valid and the relevant services are available | ACTIVE |
+| INTERACTIVE_IDLE | Display is turned off | Screen-off policy is active; critical services retain their required connectivity | SCREEN_OFF_CONNECTED_IDLE |
+| SCREEN_OFF_CONNECTED_IDLE | Suspend becomes eligible | Every suspend guard below passes; no live inhibitor remains; required participants have prepared | SYSTEM_SUSPEND |
+| SYSTEM_SUSPEND | Approved wake source fires | Kernel/platform reports a successful resume and wake reason | SCREEN_OFF_CONNECTED_IDLE |
+| SCREEN_OFF_CONNECTED_IDLE | Owner interaction requires an interactive session | Input/session path is available | ACTIVE |
+| ACTIVE or SCREEN_OFF_CONNECTED_IDLE | Authenticated update/recovery flow takes ownership | Update/recovery coordinator authorizes the transition and data-integrity guards pass | BOOT_RECOVERY |
+| Any operating state | Critical battery reserve or independent safety event | Preserve critical functions only while this remains safe; hardware protection remains authoritative | CRITICAL_SHUTDOWN |
+
+Charging, low-battery and thermal events add or remove their corresponding overlays without pretending that the base state changed. A critical-battery event is different: it begins the controlled-shutdown path. Numerical battery thresholds, thermal limits, wake latency and inhibitor durations remain OPEN until candidate hardware, supplier limits and workload measurements justify them.
+
+### 4.3 Suspend entry guards and arbitration
+
+The Power Manager MUST reject or defer suspend unless all of the following are true:
+
+1. The service and the kernel/platform power interfaces are ready and their current state is known.
+2. No authenticated update, recovery, provisioning, owner-data reset, or other critical integrity transaction is inside a non-interruptible commit phase.
+3. Each critical participant has reported that it is ready for suspend or has an explicitly supported suspend-preserving mode.
+4. No unexpired, authorized suspend inhibitor remains.
+5. Every enabled wake source has a declared purpose and a supported platform/driver path. An unvalidated wake source MUST NOT be assumed available.
+6. The selected kernel/platform suspend mode is supported for the current board and configuration. The policy MUST NOT claim Suspend-to-RAM merely because a suspend request was accepted.
+
+Participants report constraints through their owning system services. The Power Manager arbitrates policy; it does not infer call, audio, alarm, storage, or update state from UI visibility. An active call or audio route blocks suspend only when its authoritative service reports that continuity cannot be maintained by the selected modem/platform path. Otherwise, the relevant wake and continuity contract governs.
+
+Arbitration order is: independent electrical/thermal protection; safe handling of critical battery; emergency communication and active critical telephony while safe; integrity-critical update/recovery/storage operations; owner interaction and foreground work; then deferrable background work. A lower-priority request MUST NOT override a higher-priority safety or integrity constraint. Thermal Protection always overrides Normal and Low Power preferences.
+
+A suspend inhibitor is a **bounded lease**, not a permanent veto:
+- Only allowlisted trusted system services may acquire one. Ordinary applications request background behavior through the Application Lifecycle / Portal policy and never call this privileged API directly.
+- The service derives caller identity from the unique D-Bus sender and bus-supplied peer credentials, then checks D-Bus policy, SELinux and a service-side allowlist. Callers cannot supply an owner ID, process ID, privilege flag or trusted-service name as proof.
+- Each lease records its caller, approved reason code, issue time and expiry against a monotonic clock. The requested duration is capped by the policy for that caller/reason class; the granted duration is returned to the caller. No indefinite lease is permitted.
+- A lease is released by its issuing D-Bus sender or expires automatically. Disconnect, service restart and expiry cannot leave a permanent inhibitor.
+- Numeric caps and per-service reason allowlists are configuration decisions for the implementation baseline; this specification intentionally does not invent them before workload and platform review.
+
+### 4.4 Suspend sequence and failure recovery
+
+Before entering System Suspend, the Power Manager closes admission for new nonessential work, snapshots the current transition generation, asks required participants to prepare, rechecks inhibitors and safety conditions, and only then asks the kernel/system sleep interface to perform the supported transition. If any participant rejects, times out, loses readiness, or changes a guard before the commit point, the request is cancelled and the device remains in Screen-Off Connected Idle. A cancellation MUST NOT be reported as a successful suspend.
+
+On successful resume, the service verifies the platform result, records the wake reason where available, refreshes authoritative participant state, and returns to Screen-Off Connected Idle. The session/input layer may then request Active. The Power Manager MUST NOT invent a wake reason where the platform does not provide one.
+
+Failure rules:
+
+- **Prepare or suspend rejected:** remain in Screen-Off Connected Idle, record a bounded failure category, release temporary preparation state, and use bounded retry/backoff. Do not spin in a retry loop.
+- **Resume fails or the platform cannot establish a trustworthy running state:** hand control to the platform's authenticated recovery/watchdog path. Do not claim that user space resumed successfully or blindly replay the suspend request.
+- **Power Manager restarts:** start in a not-ready state, rediscover kernel and critical-service state, and reconcile active operations before allowing another suspend. Inhibitor leases do not survive as reusable tokens; connected clients must re-register any still-valid need after fresh authorization. Until reconciliation completes, suspend is denied.
+- **A critical participant becomes unavailable:** fail closed for new suspend requests where its state is needed to protect data, calls, alarms or recovery. Do not weaken battery/thermal hardware protection.
+- **Thermal or battery safety event:** hardware protection remains authoritative even if the Power Manager is unavailable. Software policy must not delay or override an independent cutoff.
+
+Runtime fault-injection and board-specific suspend/resume tests belong to Issues #54, #146 and the platform qualification work. The contract tests added with the D-Bus interface are static inspection only and do not claim a running service or hardware validation.
+
+### 4.5 Versioned Power Manager D-Bus contract
+
+The canonical system-bus interface is [`org.talken.Power1.Manager.xml`](../interfaces/dbus/org.talken.Power1.Manager.xml), with authorization, transition, error and lease semantics in [the companion contract](../interfaces/dbus/power-manager-contract.md). It defines state inspection, user power-profile selection, bounded suspend-inhibitor leases, and a mediated suspend request. The Settings/shell layer is a client; only the Power Manager may request the corresponding privileged kernel/system power transition.
+
+The interface is internal to trusted system components. The system bus is not an application API. Method-level authorization MUST be applied in D-Bus policy, SELinux and receiver-side checks. The caller identity is bound to the actual D-Bus sender and peer credentials, not to caller-supplied identity fields. The contract does not assign concrete Unix UIDs, SELinux type names, systemd units or numerical time budgets; those depend on the pinned platform and reviewed implementation.
+
 ## 5. Runtime power management
 
 **Decision:** Runtime PM is the default mechanism for reducing power at device level.
