@@ -156,39 +156,140 @@
   },
   "services": [
     {
-      "id": "identity-profile",
-      "name": "Identity & Profile Service",
-      "criticality": "security-critical",
-      "authority": "Owner-profile metadata and profile-scoped preference records.",
+      "id": "alarm-service",
+      "name": "Alarm Service",
+      "criticality": "core",
+      "authority": "Owner alarm schedules, recurrence and trigger state; it does not own general notification content or power-policy decisions.",
       "base": [
-        "system D-Bus name and receiver policy established",
-        "owned profile store opened and integrity/read-only/full state checked",
-        "Session Manager and Authentication private endpoints registered; fresh state is obtained per protected call"
+        "system D-Bus identity and receiver policy established",
+        "minimal allowlisted alarm store opened and integrity/read-only state checked",
+        "authoritative clock/time-zone state is available or explicitly marked uncertain"
       ],
       "capabilities": [
         {
-          "id": "profile-preferences",
+          "id": "alarm-management",
           "requires": [
-            "live trusted-shell D-Bus sender binding",
-            "Authentication Service reports AFU and interactive UNLOCKED",
-            "owner CE store READY",
-            "lock-barrier admission open"
+            "current authenticated owner session",
+            "Alarm Service schedule API and owner-data lifecycle state READY"
           ],
-          "missing": "DENY the operation; do not use cached authorization or transfer storage ownership to the UI."
+          "missing": "Deny schedule changes; do not modify schedules using stale owner or time-zone state."
         },
         {
-          "id": "owner-profile-lifecycle",
+          "id": "preunlock-alarm-trigger",
           "requires": [
-            "authenticated owner workflow",
-            "Key Broker operations required by the specific lifecycle transition"
+            "verified boot completed",
+            "allowlisted minimal DE alarm record available",
+            "supported RTC/wakeup path and Power Manager authorization available"
           ],
-          "missing": "Return typed unavailable/locked result; never create a replacement profile or key hierarchy implicitly."
+          "missing": "Report alarm-unavailable/degraded status; do not claim the alarm was armed or delivered."
+        },
+        {
+          "id": "alarm-presentation",
+          "requires": [
+            "trusted system shell and available audio/haptic route"
+          ],
+          "missing": "Use only the safe system fallback route where available; do not expose alarm labels or custom content in BFU."
         }
       ],
       "degraded": [
-        "non-critical diagnostics unavailable while owned storage and authorization remain sound"
+        "RTC, time-zone source or one output route unavailable; alarm capability is marked unavailable without changing unrelated service readiness"
       ],
-      "isolation": "A failure must not disable Authentication, Key Broker, Telephony or Update & Recovery."
+      "isolation": "Alarm scheduling or RTC failure must not stop Telephony, Authentication, emergency calling, Update & Recovery or general system startup."
+    },
+    {
+      "id": "application-catalog",
+      "name": "Application Catalog/Manager",
+      "criticality": "optional",
+      "authority": "User-facing install/update/remove and trusted remote catalog operations.",
+      "base": [
+        "Flatpak integration initialized",
+        "local installed-app state readable",
+        "publisher/repository trust configuration loaded"
+      ],
+      "capabilities": [
+        {
+          "id": "installed-app-management",
+          "requires": [
+            "Flatpak local installation state"
+          ],
+          "missing": "Do not claim install/update support if local integration absent."
+        },
+        {
+          "id": "remote-install-update",
+          "requires": [
+            "trusted configured remote and signature verification"
+          ],
+          "missing": "Disable remote install/update; never add untrusted global remote implicitly."
+        }
+      ],
+      "degraded": [
+        "remote/catalog/network unavailable while installed applications remain enumerable"
+      ],
+      "isolation": "Catalog or remote failure must not disable installed apps, system services or the base OS."
+    },
+    {
+      "id": "application-lifecycle",
+      "name": "Application Lifecycle Manager",
+      "criticality": "core",
+      "authority": "Installable-app launch, foreground/background lifecycle and resource coordination.",
+      "base": [
+        "system D-Bus identity established",
+        "application runtime integration discovered",
+        "cgroup/resource-control interface available or explicitly marked unsupported"
+      ],
+      "capabilities": [
+        {
+          "id": "app-launch",
+          "requires": [
+            "verified package identity and sandbox configuration",
+            "compositor/session availability for graphical apps",
+            "required permission brokers"
+          ],
+          "missing": "Reject launch with typed reason; never launch unsandboxed."
+        },
+        {
+          "id": "background-policy",
+          "requires": [
+            "Power Manager policy endpoint",
+            "app lifecycle and grant state current"
+          ],
+          "missing": "Defer or deny background work; do not bypass power policy."
+        }
+      ],
+      "degraded": [
+        "one application or optional runtime component unavailable"
+      ],
+      "isolation": "An application crash must not restart the manager or unrelated applications; resource pressure is contained per app."
+    },
+    {
+      "id": "audio-policy",
+      "name": "Audio Policy Service",
+      "criticality": "core",
+      "authority": "Product audio routing, focus and call/media/notification policy.",
+      "base": [
+        "system D-Bus identity established",
+        "PipeWire/WirePlumber policy endpoint reachable or explicitly absent"
+      ],
+      "capabilities": [
+        {
+          "id": "media-audio",
+          "requires": [
+            "selected ALSA/ASoC devices and PipeWire graph"
+          ],
+          "missing": "Media audio unavailable; no false route success."
+        },
+        {
+          "id": "call-audio",
+          "requires": [
+            "Telephony call state and modem/host audio transport"
+          ],
+          "missing": "Report call-audio path unavailable separately from call-control state."
+        }
+      ],
+      "degraded": [
+        "one route/device/backend unavailable"
+      ],
+      "isolation": "Audio failure may degrade call media but must not terminate Telephony call control or Authentication."
     },
     {
       "id": "authentication",
@@ -233,217 +334,118 @@
       "isolation": "Authentication failure must not stop Telephony, Update & Recovery or recovery UI; CE access remains denied."
     },
     {
-      "id": "key-broker",
-      "name": "Key Broker",
-      "criticality": "security-critical",
-      "authority": "Key creation, wrapping/provider access, authorization, activation, revocation and destruction.",
-      "base": [
-        "system D-Bus identity established",
-        "key inventory and policy initialized",
-        "selected provider identity and integrity state known"
-      ],
-      "capabilities": [
-        {
-          "id": "device-key-operations",
-          "requires": [
-            "approved platform key provider for the requested key class"
-          ],
-          "missing": "Fail closed; no implicit software-only downgrade."
-        },
-        {
-          "id": "owner-ce-key-activation",
-          "requires": [
-            "Authentication Service proof for this boot/session",
-            "approved key provider and protected storage available"
-          ],
-          "missing": "CE keys remain unavailable; no raw key export."
-        },
-        {
-          "id": "key-revocation",
-          "requires": [
-            "authoritative key inventory and provider operation available"
-          ],
-          "missing": "Report incomplete revocation explicitly; do not claim cryptographic erasure."
-        }
-      ],
-      "degraded": [
-        "optional attestation or biometric provider absent while core key operations remain valid"
-      ],
-      "isolation": "Provider failure must not cause Authentication to claim unlocked or cause owner data to be recreated."
-    },
-    {
-      "id": "permission-portal-broker",
-      "name": "Permission & Portal Broker",
-      "criticality": "security-critical",
-      "authority": "Application capability grants, policy decisions, revocation and audit authority.",
-      "base": [
-        "system D-Bus identity established",
-        "application identity/publisher registry available",
-        "SELinux and D-Bus policy state loaded"
-      ],
-      "capabilities": [
-        {
-          "id": "capability-authorization",
-          "requires": [
-            "verified app identity",
-            "authoritative owner grant and current device/lock policy",
-            "relevant domain service policy"
-          ],
-          "missing": "Default deny; never infer permission from app origin or UI state."
-        },
-        {
-          "id": "grant-revocation",
-          "requires": [
-            "authoritative grant store available",
-            "active handle/subscription registry reachable"
-          ],
-          "missing": "Keep affected access denied and report revocation incomplete; do not grant replacement access."
-        }
-      ],
-      "degraded": [
-        "one optional portal backend unavailable; only that capability becomes unavailable"
-      ],
-      "isolation": "Portal failure must not grant broad host access or stop unrelated system services."
-    },
-    {
-      "id": "power-manager",
-      "name": "Power Manager",
+      "id": "call-history",
+      "name": "Call History Service",
       "criticality": "core",
-      "authority": "Product power profiles, suspend coordination, wakeup and background-work policy.",
+      "authority": "Durable owner call-history records and retention policy.",
       "base": [
         "system D-Bus identity established",
-        "supported kernel power interfaces discovered",
-        "power policy state initialized"
+        "call-history store state known"
       ],
       "capabilities": [
         {
-          "id": "profile-policy",
+          "id": "history-read-write",
           "requires": [
-            "policy configuration valid"
+            "CE store and owner authorization"
           ],
-          "missing": "Use documented safe default; keep thermal/electrical protections independent."
+          "missing": "Deny protected content access."
         },
         {
-          "id": "system-suspend",
+          "id": "event-ingestion",
           "requires": [
-            "supported platform suspend mode",
-            "required participants ready",
-            "no active inhibitor",
-            "validated wake sources and storage/update guards"
+            "Telephony event interface and durable commit path"
           ],
-          "missing": "Remain in connected idle; do not claim physical suspend."
-        },
-        {
-          "id": "battery-telemetry",
-          "requires": [
-            "supported power-supply/fuel-gauge provider"
-          ],
-          "missing": "Report unavailable/stale telemetry; do not invent percentage or thresholds."
+          "missing": "Mark ingestion unavailable; do not fabricate missed/answered calls."
         }
       ],
       "degraded": [
-        "battery telemetry or optional device-specific power features unavailable while policy service remains active"
+        "event source temporarily unavailable while authorized historical records remain intact"
       ],
-      "isolation": "Power policy failure must not bypass hardware cutoff, thermal protection or emergency hardware safety."
+      "isolation": "Call-history failure must not affect live call control or emergency path."
     },
     {
-      "id": "application-lifecycle",
-      "name": "Application Lifecycle Manager",
+      "id": "camera",
+      "name": "Camera Service",
+      "criticality": "optional",
+      "authority": "Camera enumeration, capture-session arbitration, authorization and active-use/privacy state.",
+      "base": [
+        "system D-Bus identity established",
+        "camera provider inventory completed"
+      ],
+      "capabilities": [
+        {
+          "id": "camera-capture",
+          "requires": [
+            "selected sensor/ISP/media graph and supported capture pipeline",
+            "Permission Broker grant and privacy state"
+          ],
+          "missing": "Return NOT_CONFIGURED or UNAVAILABLE; never expose raw V4L2/ISP device to applications."
+        }
+      ],
+      "degraded": [
+        "one camera, format or capture feature unavailable"
+      ],
+      "isolation": "Camera/provider crash must not affect Telephony, Authentication, Audio Policy or Recovery."
+    },
+    {
+      "id": "connectivity",
+      "name": "Connectivity Service",
       "criticality": "core",
-      "authority": "Installable-app launch, foreground/background lifecycle and resource coordination.",
+      "authority": "Product-level network policy and connection state abstraction.",
       "base": [
         "system D-Bus identity established",
-        "application runtime integration discovered",
-        "cgroup/resource-control interface available or explicitly marked unsupported"
+        "NetworkManager API reachable or explicitly marked absent"
       ],
       "capabilities": [
         {
-          "id": "app-launch",
+          "id": "network-policy",
           "requires": [
-            "verified package identity and sandbox configuration",
-            "compositor/session availability for graphical apps",
-            "required permission brokers"
+            "NetworkManager and policy configuration available"
           ],
-          "missing": "Reject launch with typed reason; never launch unsandboxed."
+          "missing": "Report network unavailable; preserve offline local setup and authentication."
         },
         {
-          "id": "background-policy",
+          "id": "radio-network",
           "requires": [
-            "Power Manager policy endpoint",
-            "app lifecycle and grant state current"
+            "selected Wi-Fi/cellular adapter and provider"
           ],
-          "missing": "Defer or deny background work; do not bypass power policy."
+          "missing": "Only that link/provider becomes unavailable."
         }
       ],
       "degraded": [
-        "one application or optional runtime component unavailable"
+        "one radio/link/provider unavailable"
       ],
-      "isolation": "An application crash must not restart the manager or unrelated applications; resource pressure is contained per app."
+      "isolation": "Network loss must not disable offline owner authentication, local settings, recovery or safety functions."
     },
     {
-      "id": "notification",
-      "name": "Notification Service",
+      "id": "contacts",
+      "name": "Contacts Service",
       "criticality": "core",
-      "authority": "Notification records, delivery state and lock-screen redaction metadata.",
+      "authority": "Authoritative owner contacts database and contact identifiers.",
       "base": [
         "system D-Bus identity established",
-        "notification state store available"
+        "contacts store integrity/read-write state known"
       ],
       "capabilities": [
         {
-          "id": "notification-submit",
+          "id": "owner-contacts",
           "requires": [
-            "verified application/system source identity",
-            "notification schema and owner policy valid"
+            "CE key active and owner/session authorization"
           ],
-          "missing": "Reject malformed or unauthorized submission."
+          "missing": "Deny access; do not expose contacts in BFU notifications."
         },
         {
-          "id": "lockscreen-presentation",
+          "id": "brokered-contact-selection",
           "requires": [
-            "Session Manager lock state",
-            "redaction policy and trusted shell surface"
+            "Permission/Portal Broker and caller identity"
           ],
-          "missing": "Redact by default; never reveal content on stale lock state."
+          "missing": "Deny application access; never expose the entire database as fallback."
         }
       ],
       "degraded": [
-        "one notification source or optional presentation surface unavailable"
+        "search/index feature unavailable while authoritative store remains intact"
       ],
-      "isolation": "Notification provider failure must not affect Authentication, Telephony or Recovery."
-    },
-    {
-      "id": "update-recovery",
-      "name": "Update & Recovery Manager",
-      "criticality": "security-critical",
-      "authority": "Update authorization, slot state, recovery coordination and boot-result reporting.",
-      "base": [
-        "system D-Bus identity established",
-        "boot/slot metadata can be read and validated",
-        "update trust configuration loaded"
-      ],
-      "capabilities": [
-        {
-          "id": "update-install",
-          "requires": [
-            "RAUC/platform update backend configured",
-            "authenticated bundle and compatible target",
-            "storage and power preconditions valid"
-          ],
-          "missing": "Do not install; preserve current bootable system."
-        },
-        {
-          "id": "recovery",
-          "requires": [
-            "authenticated recovery artifact and trusted recovery path"
-          ],
-          "missing": "Enter only an explicitly supported safe recovery state; never accept unsigned recovery."
-        }
-      ],
-      "degraded": [
-        "network or optional update source unavailable while local recovery status remains available"
-      ],
-      "isolation": "Update/recovery failure must not expose owner keys or cause unrelated service restart cascades."
+      "isolation": "Contacts failure must not disable emergency calling, authentication or Telephony control."
     },
     {
       "id": "device-configuration",
@@ -500,34 +502,399 @@
       "isolation": "Diagnostics failure must never block service operation, authentication, telephony, safety or recovery."
     },
     {
-      "id": "connectivity",
-      "name": "Connectivity Service",
+      "id": "document-storage-broker",
+      "name": "Document & Storage Broker",
       "criticality": "core",
-      "authority": "Product-level network policy and connection state abstraction.",
+      "authority": "User-selected document access and scoped file handles.",
       "base": [
         "system D-Bus identity established",
-        "NetworkManager API reachable or explicitly marked absent"
+        "Permission Broker reachable",
+        "storage mount and ownership state known"
       ],
       "capabilities": [
         {
-          "id": "network-policy",
+          "id": "document-picker",
           "requires": [
-            "NetworkManager and policy configuration available"
+            "trusted session UI and broker authorization"
           ],
-          "missing": "Report network unavailable; preserve offline local setup and authentication."
+          "missing": "Deny selection; do not grant broad filesystem access."
         },
         {
-          "id": "radio-network",
+          "id": "owner-document-access",
           "requires": [
-            "selected Wi-Fi/cellular adapter and provider"
+            "CE key active and scoped owner grant"
           ],
-          "missing": "Only that link/provider becomes unavailable."
+          "missing": "Deny until authorized; never access raw mount outside broker scope."
         }
       ],
       "degraded": [
-        "one radio/link/provider unavailable"
+        "one storage volume or optional provider unavailable"
       ],
-      "isolation": "Network loss must not disable offline owner authentication, local settings, recovery or safety functions."
+      "isolation": "Storage failure must not cause automatic format or cross-service database access."
+    },
+    {
+      "id": "identity-profile",
+      "name": "Identity & Profile Service",
+      "criticality": "security-critical",
+      "authority": "Owner-profile metadata and profile-scoped preference records.",
+      "base": [
+        "system D-Bus name and receiver policy established",
+        "owned profile store opened and integrity/read-only/full state checked",
+        "Session Manager and Authentication private endpoints registered; fresh state is obtained per protected call"
+      ],
+      "capabilities": [
+        {
+          "id": "profile-preferences",
+          "requires": [
+            "live trusted-shell D-Bus sender binding",
+            "Authentication Service reports AFU and interactive UNLOCKED",
+            "owner CE store READY",
+            "lock-barrier admission open"
+          ],
+          "missing": "DENY the operation; do not use cached authorization or transfer storage ownership to the UI."
+        },
+        {
+          "id": "owner-profile-lifecycle",
+          "requires": [
+            "authenticated owner workflow",
+            "Key Broker operations required by the specific lifecycle transition"
+          ],
+          "missing": "Return typed unavailable/locked result; never create a replacement profile or key hierarchy implicitly."
+        }
+      ],
+      "degraded": [
+        "non-critical diagnostics unavailable while owned storage and authorization remain sound"
+      ],
+      "isolation": "A failure must not disable Authentication, Key Broker, Telephony or Update & Recovery."
+    },
+    {
+      "id": "key-broker",
+      "name": "Key Broker",
+      "criticality": "security-critical",
+      "authority": "Key creation, wrapping/provider access, authorization, activation, revocation and destruction.",
+      "base": [
+        "system D-Bus identity established",
+        "key inventory and policy initialized",
+        "selected provider identity and integrity state known"
+      ],
+      "capabilities": [
+        {
+          "id": "device-key-operations",
+          "requires": [
+            "approved platform key provider for the requested key class"
+          ],
+          "missing": "Fail closed; no implicit software-only downgrade."
+        },
+        {
+          "id": "owner-ce-key-activation",
+          "requires": [
+            "Authentication Service proof for this boot/session",
+            "approved key provider and protected storage available"
+          ],
+          "missing": "CE keys remain unavailable; no raw key export."
+        },
+        {
+          "id": "key-revocation",
+          "requires": [
+            "authoritative key inventory and provider operation available"
+          ],
+          "missing": "Report incomplete revocation explicitly; do not claim cryptographic erasure."
+        }
+      ],
+      "degraded": [
+        "optional attestation or biometric provider absent while core key operations remain valid"
+      ],
+      "isolation": "Provider failure must not cause Authentication to claim unlocked or cause owner data to be recreated."
+    },
+    {
+      "id": "location",
+      "name": "Location Service",
+      "criticality": "optional",
+      "authority": "Location requests, provider arbitration, precision and availability policy.",
+      "base": [
+        "system D-Bus identity established",
+        "provider inventory and permission boundary initialized"
+      ],
+      "capabilities": [
+        {
+          "id": "gnss-location",
+          "requires": [
+            "selected GNSS receiver, firmware and provider"
+          ],
+          "missing": "Mark GNSS unavailable; do not infer a fix."
+        },
+        {
+          "id": "network-location",
+          "requires": [
+            "approved network provider and Connectivity Service"
+          ],
+          "missing": "GNSS/local device functions may continue independently."
+        }
+      ],
+      "degraded": [
+        "one provider or accuracy tier unavailable"
+      ],
+      "isolation": "Location-provider failure must not disable Sensor Service, Telephony control or emergency OS recovery."
+    },
+    {
+      "id": "media-library",
+      "name": "Media Library Service",
+      "criticality": "optional",
+      "authority": "Owner media metadata/index and scoped media selection.",
+      "base": [
+        "system D-Bus identity established",
+        "index store and data ownership initialized"
+      ],
+      "capabilities": [
+        {
+          "id": "media-index",
+          "requires": [
+            "authorized CE media paths and index persistence"
+          ],
+          "missing": "Do not index protected content in BFU."
+        },
+        {
+          "id": "media-selection",
+          "requires": [
+            "Document/Storage Broker or approved media provider"
+          ],
+          "missing": "Return unavailable without exposing raw paths."
+        }
+      ],
+      "degraded": [
+        "scanner, camera provider or optional codec unavailable"
+      ],
+      "isolation": "Media indexing failure must not stop Camera capture, Audio Policy or owner authentication."
+    },
+    {
+      "id": "messaging",
+      "name": "Messaging Service",
+      "criticality": "core",
+      "authority": "Durable SMS/MMS records, message state and conversation metadata.",
+      "base": [
+        "system D-Bus identity established",
+        "message store integrity and access state known"
+      ],
+      "capabilities": [
+        {
+          "id": "message-store",
+          "requires": [
+            "owner CE store available and current owner authorization"
+          ],
+          "missing": "Deny CE access while BFU/locked; never move personal message content into DE."
+        },
+        {
+          "id": "send-receive",
+          "requires": [
+            "message store capability",
+            "Telephony transport and required operator service"
+          ],
+          "missing": "Store/queue only if policy permits; distinguish queued from sent/delivered."
+        }
+      ],
+      "degraded": [
+        "transport unavailable while authorized local message state remains accessible"
+      ],
+      "isolation": "Messaging transport/provider failure must not affect Telephony call control or unrelated data services."
+    },
+    {
+      "id": "notification",
+      "name": "Notification Service",
+      "criticality": "core",
+      "authority": "Notification records, delivery state and lock-screen redaction metadata.",
+      "base": [
+        "system D-Bus identity established",
+        "notification state store available"
+      ],
+      "capabilities": [
+        {
+          "id": "notification-submit",
+          "requires": [
+            "verified application/system source identity",
+            "notification schema and owner policy valid"
+          ],
+          "missing": "Reject malformed or unauthorized submission."
+        },
+        {
+          "id": "lockscreen-presentation",
+          "requires": [
+            "Session Manager lock state",
+            "redaction policy and trusted shell surface"
+          ],
+          "missing": "Redact by default; never reveal content on stale lock state."
+        }
+      ],
+      "degraded": [
+        "one notification source or optional presentation surface unavailable"
+      ],
+      "isolation": "Notification provider failure must not affect Authentication, Telephony or Recovery."
+    },
+    {
+      "id": "permission-portal-broker",
+      "name": "Permission & Portal Broker",
+      "criticality": "security-critical",
+      "authority": "Application capability grants, policy decisions, revocation and audit authority.",
+      "base": [
+        "system D-Bus identity established",
+        "application identity/publisher registry available",
+        "SELinux and D-Bus policy state loaded"
+      ],
+      "capabilities": [
+        {
+          "id": "capability-authorization",
+          "requires": [
+            "verified app identity",
+            "authoritative owner grant and current device/lock policy",
+            "relevant domain service policy"
+          ],
+          "missing": "Default deny; never infer permission from app origin or UI state."
+        },
+        {
+          "id": "grant-revocation",
+          "requires": [
+            "authoritative grant store available",
+            "active handle/subscription registry reachable"
+          ],
+          "missing": "Keep affected access denied and report revocation incomplete; do not grant replacement access."
+        }
+      ],
+      "degraded": [
+        "one optional portal backend unavailable; only that capability becomes unavailable"
+      ],
+      "isolation": "Portal failure must not grant broad host access or stop unrelated system services."
+    },
+    {
+      "id": "portal-frontend",
+      "name": "Portal Frontend",
+      "criticality": "core",
+      "authority": "Application-visible session portal endpoints and capability request routing.",
+      "base": [
+        "session D-Bus endpoint available",
+        "Permission & Portal Broker reachable",
+        "application caller identity can be resolved"
+      ],
+      "capabilities": [
+        {
+          "id": "file-portal",
+          "requires": [
+            "Document & Storage Broker backend"
+          ],
+          "missing": "Only file/document requests fail closed."
+        },
+        {
+          "id": "camera-portal",
+          "requires": [
+            "Camera Service backend and current permission"
+          ],
+          "missing": "Only camera requests fail closed."
+        },
+        {
+          "id": "location-sensor-portals",
+          "requires": [
+            "Location/Sensor backends and scoped grants"
+          ],
+          "missing": "Only affected capability requests fail closed."
+        }
+      ],
+      "degraded": [
+        "one portal backend unavailable; remaining independent portals continue"
+      ],
+      "isolation": "A portal backend failure must not grant raw system-bus/device access or stop other portal interfaces."
+    },
+    {
+      "id": "power-manager",
+      "name": "Power Manager",
+      "criticality": "core",
+      "authority": "Product power profiles, suspend coordination, wakeup and background-work policy.",
+      "base": [
+        "system D-Bus identity established",
+        "supported kernel power interfaces discovered",
+        "power policy state initialized"
+      ],
+      "capabilities": [
+        {
+          "id": "profile-policy",
+          "requires": [
+            "policy configuration valid"
+          ],
+          "missing": "Use documented safe default; keep thermal/electrical protections independent."
+        },
+        {
+          "id": "system-suspend",
+          "requires": [
+            "supported platform suspend mode",
+            "required participants ready",
+            "no active inhibitor",
+            "validated wake sources and storage/update guards"
+          ],
+          "missing": "Remain in connected idle; do not claim physical suspend."
+        },
+        {
+          "id": "battery-telemetry",
+          "requires": [
+            "supported power-supply/fuel-gauge provider"
+          ],
+          "missing": "Report unavailable/stale telemetry; do not invent percentage or thresholds."
+        }
+      ],
+      "degraded": [
+        "battery telemetry or optional device-specific power features unavailable while policy service remains active"
+      ],
+      "isolation": "Power policy failure must not bypass hardware cutoff, thermal protection or emergency hardware safety."
+    },
+    {
+      "id": "sensor",
+      "name": "Sensor Service",
+      "criticality": "optional",
+      "authority": "Sensor discovery, sampling policy, buffering and access mediation.",
+      "base": [
+        "system D-Bus identity established",
+        "IIO/input provider inventory initialized"
+      ],
+      "capabilities": [
+        {
+          "id": "sensor-streams",
+          "requires": [
+            "selected driver/provider and calibrated/declared sensor metadata"
+          ],
+          "missing": "Mark the sensor unavailable; do not synthesize measurements."
+        }
+      ],
+      "degraded": [
+        "individual sensor missing or calibration not valid"
+      ],
+      "isolation": "Sensor failure must not cascade into Location, Telephony or Power Manager."
+    },
+    {
+      "id": "session-manager",
+      "name": "Session Manager",
+      "criticality": "security-critical",
+      "authority": "Interactive session lifecycle, lock transition and live D-Bus sender-to-shell binding.",
+      "base": [
+        "system D-Bus name and instance identity established",
+        "session registry and generation state initialized"
+      ],
+      "capabilities": [
+        {
+          "id": "interactive-session",
+          "requires": [
+            "compositor/input session",
+            "Authentication Service lock authority available"
+          ],
+          "missing": "No unlocked interactive binding; shell may show limited/recovery UI."
+        },
+        {
+          "id": "lock-barrier",
+          "requires": [
+            "Identity & Profile drain endpoint and Authentication lock authority reachable"
+          ],
+          "missing": "Fail closed; do not acknowledge lock completion with stale/missing drain state."
+        }
+      ],
+      "degraded": [
+        "non-interactive/recovery UI session while owner profile APIs remain denied"
+      ],
+      "isolation": "Session restart invalidates bindings; must not change owner data or credential state."
     },
     {
       "id": "telephony",
@@ -569,363 +936,37 @@
       "isolation": "Modem/provider failure must not disable local services, owner auth, update verification or recovery."
     },
     {
-      "id": "messaging",
-      "name": "Messaging Service",
-      "criticality": "core",
-      "authority": "Durable SMS/MMS records, message state and conversation metadata.",
-      "base": [
-        "system D-Bus identity established",
-        "message store integrity and access state known"
-      ],
-      "capabilities": [
-        {
-          "id": "message-store",
-          "requires": [
-            "owner CE store available and current owner authorization"
-          ],
-          "missing": "Deny CE access while BFU/locked; never move personal message content into DE."
-        },
-        {
-          "id": "send-receive",
-          "requires": [
-            "message store capability",
-            "Telephony transport and required operator service"
-          ],
-          "missing": "Store/queue only if policy permits; distinguish queued from sent/delivered."
-        }
-      ],
-      "degraded": [
-        "transport unavailable while authorized local message state remains accessible"
-      ],
-      "isolation": "Messaging transport/provider failure must not affect Telephony call control or unrelated data services."
-    },
-    {
-      "id": "contacts",
-      "name": "Contacts Service",
-      "criticality": "core",
-      "authority": "Authoritative owner contacts database and contact identifiers.",
-      "base": [
-        "system D-Bus identity established",
-        "contacts store integrity/read-write state known"
-      ],
-      "capabilities": [
-        {
-          "id": "owner-contacts",
-          "requires": [
-            "CE key active and owner/session authorization"
-          ],
-          "missing": "Deny access; do not expose contacts in BFU notifications."
-        },
-        {
-          "id": "brokered-contact-selection",
-          "requires": [
-            "Permission/Portal Broker and caller identity"
-          ],
-          "missing": "Deny application access; never expose the entire database as fallback."
-        }
-      ],
-      "degraded": [
-        "search/index feature unavailable while authoritative store remains intact"
-      ],
-      "isolation": "Contacts failure must not disable emergency calling, authentication or Telephony control."
-    },
-    {
-      "id": "call-history",
-      "name": "Call History Service",
-      "criticality": "core",
-      "authority": "Durable owner call-history records and retention policy.",
-      "base": [
-        "system D-Bus identity established",
-        "call-history store state known"
-      ],
-      "capabilities": [
-        {
-          "id": "history-read-write",
-          "requires": [
-            "CE store and owner authorization"
-          ],
-          "missing": "Deny protected content access."
-        },
-        {
-          "id": "event-ingestion",
-          "requires": [
-            "Telephony event interface and durable commit path"
-          ],
-          "missing": "Mark ingestion unavailable; do not fabricate missed/answered calls."
-        }
-      ],
-      "degraded": [
-        "event source temporarily unavailable while authorized historical records remain intact"
-      ],
-      "isolation": "Call-history failure must not affect live call control or emergency path."
-    },
-    {
-      "id": "audio-policy",
-      "name": "Audio Policy Service",
-      "criticality": "core",
-      "authority": "Product audio routing, focus and call/media/notification policy.",
-      "base": [
-        "system D-Bus identity established",
-        "PipeWire/WirePlumber policy endpoint reachable or explicitly absent"
-      ],
-      "capabilities": [
-        {
-          "id": "media-audio",
-          "requires": [
-            "selected ALSA/ASoC devices and PipeWire graph"
-          ],
-          "missing": "Media audio unavailable; no false route success."
-        },
-        {
-          "id": "call-audio",
-          "requires": [
-            "Telephony call state and modem/host audio transport"
-          ],
-          "missing": "Report call-audio path unavailable separately from call-control state."
-        }
-      ],
-      "degraded": [
-        "one route/device/backend unavailable"
-      ],
-      "isolation": "Audio failure may degrade call media but must not terminate Telephony call control or Authentication."
-    },
-    {
-      "id": "camera",
-      "name": "Camera Service",
-      "criticality": "optional",
-      "authority": "Camera enumeration, capture-session arbitration, authorization and active-use/privacy state.",
-      "base": [
-        "system D-Bus identity established",
-        "camera provider inventory completed"
-      ],
-      "capabilities": [
-        {
-          "id": "camera-capture",
-          "requires": [
-            "selected sensor/ISP/media graph and supported capture pipeline",
-            "Permission Broker grant and privacy state"
-          ],
-          "missing": "Return NOT_CONFIGURED or UNAVAILABLE; never expose raw V4L2/ISP device to applications."
-        }
-      ],
-      "degraded": [
-        "one camera, format or capture feature unavailable"
-      ],
-      "isolation": "Camera/provider crash must not affect Telephony, Authentication, Audio Policy or Recovery."
-    },
-    {
-      "id": "location",
-      "name": "Location Service",
-      "criticality": "optional",
-      "authority": "Location requests, provider arbitration, precision and availability policy.",
-      "base": [
-        "system D-Bus identity established",
-        "provider inventory and permission boundary initialized"
-      ],
-      "capabilities": [
-        {
-          "id": "gnss-location",
-          "requires": [
-            "selected GNSS receiver, firmware and provider"
-          ],
-          "missing": "Mark GNSS unavailable; do not infer a fix."
-        },
-        {
-          "id": "network-location",
-          "requires": [
-            "approved network provider and Connectivity Service"
-          ],
-          "missing": "GNSS/local device functions may continue independently."
-        }
-      ],
-      "degraded": [
-        "one provider or accuracy tier unavailable"
-      ],
-      "isolation": "Location-provider failure must not disable Sensor Service, Telephony control or emergency OS recovery."
-    },
-    {
-      "id": "sensor",
-      "name": "Sensor Service",
-      "criticality": "optional",
-      "authority": "Sensor discovery, sampling policy, buffering and access mediation.",
-      "base": [
-        "system D-Bus identity established",
-        "IIO/input provider inventory initialized"
-      ],
-      "capabilities": [
-        {
-          "id": "sensor-streams",
-          "requires": [
-            "selected driver/provider and calibrated/declared sensor metadata"
-          ],
-          "missing": "Mark the sensor unavailable; do not synthesize measurements."
-        }
-      ],
-      "degraded": [
-        "individual sensor missing or calibration not valid"
-      ],
-      "isolation": "Sensor failure must not cascade into Location, Telephony or Power Manager."
-    },
-    {
-      "id": "document-storage-broker",
-      "name": "Document & Storage Broker",
-      "criticality": "core",
-      "authority": "User-selected document access and scoped file handles.",
-      "base": [
-        "system D-Bus identity established",
-        "Permission Broker reachable",
-        "storage mount and ownership state known"
-      ],
-      "capabilities": [
-        {
-          "id": "document-picker",
-          "requires": [
-            "trusted session UI and broker authorization"
-          ],
-          "missing": "Deny selection; do not grant broad filesystem access."
-        },
-        {
-          "id": "owner-document-access",
-          "requires": [
-            "CE key active and scoped owner grant"
-          ],
-          "missing": "Deny until authorized; never access raw mount outside broker scope."
-        }
-      ],
-      "degraded": [
-        "one storage volume or optional provider unavailable"
-      ],
-      "isolation": "Storage failure must not cause automatic format or cross-service database access."
-    },
-    {
-      "id": "media-library",
-      "name": "Media Library Service",
-      "criticality": "optional",
-      "authority": "Owner media metadata/index and scoped media selection.",
-      "base": [
-        "system D-Bus identity established",
-        "index store and data ownership initialized"
-      ],
-      "capabilities": [
-        {
-          "id": "media-index",
-          "requires": [
-            "authorized CE media paths and index persistence"
-          ],
-          "missing": "Do not index protected content in BFU."
-        },
-        {
-          "id": "media-selection",
-          "requires": [
-            "Document/Storage Broker or approved media provider"
-          ],
-          "missing": "Return unavailable without exposing raw paths."
-        }
-      ],
-      "degraded": [
-        "scanner, camera provider or optional codec unavailable"
-      ],
-      "isolation": "Media indexing failure must not stop Camera capture, Audio Policy or owner authentication."
-    },
-    {
-      "id": "session-manager",
-      "name": "Session Manager",
+      "id": "update-recovery",
+      "name": "Update & Recovery Manager",
       "criticality": "security-critical",
-      "authority": "Interactive session lifecycle, lock transition and live D-Bus sender-to-shell binding.",
+      "authority": "Update authorization, slot state, recovery coordination and boot-result reporting.",
       "base": [
-        "system D-Bus name and instance identity established",
-        "session registry and generation state initialized"
+        "system D-Bus identity established",
+        "boot/slot metadata can be read and validated",
+        "update trust configuration loaded"
       ],
       "capabilities": [
         {
-          "id": "interactive-session",
+          "id": "update-install",
           "requires": [
-            "compositor/input session",
-            "Authentication Service lock authority available"
+            "RAUC/platform update backend configured",
+            "authenticated bundle and compatible target",
+            "storage and power preconditions valid"
           ],
-          "missing": "No unlocked interactive binding; shell may show limited/recovery UI."
+          "missing": "Do not install; preserve current bootable system."
         },
         {
-          "id": "lock-barrier",
+          "id": "recovery",
           "requires": [
-            "Identity & Profile drain endpoint and Authentication lock authority reachable"
+            "authenticated recovery artifact and trusted recovery path"
           ],
-          "missing": "Fail closed; do not acknowledge lock completion with stale/missing drain state."
+          "missing": "Enter only an explicitly supported safe recovery state; never accept unsigned recovery."
         }
       ],
       "degraded": [
-        "non-interactive/recovery UI session while owner profile APIs remain denied"
+        "network or optional update source unavailable while local recovery status remains available"
       ],
-      "isolation": "Session restart invalidates bindings; must not change owner data or credential state."
-    },
-    {
-      "id": "portal-frontend",
-      "name": "Portal Frontend",
-      "criticality": "core",
-      "authority": "Application-visible session portal endpoints and capability request routing.",
-      "base": [
-        "session D-Bus endpoint available",
-        "Permission & Portal Broker reachable",
-        "application caller identity can be resolved"
-      ],
-      "capabilities": [
-        {
-          "id": "file-portal",
-          "requires": [
-            "Document & Storage Broker backend"
-          ],
-          "missing": "Only file/document requests fail closed."
-        },
-        {
-          "id": "camera-portal",
-          "requires": [
-            "Camera Service backend and current permission"
-          ],
-          "missing": "Only camera requests fail closed."
-        },
-        {
-          "id": "location-sensor-portals",
-          "requires": [
-            "Location/Sensor backends and scoped grants"
-          ],
-          "missing": "Only affected capability requests fail closed."
-        }
-      ],
-      "degraded": [
-        "one portal backend unavailable; remaining independent portals continue"
-      ],
-      "isolation": "A portal backend failure must not grant raw system-bus/device access or stop other portal interfaces."
-    },
-    {
-      "id": "application-catalog",
-      "name": "Application Catalog/Manager",
-      "criticality": "optional",
-      "authority": "User-facing install/update/remove and trusted remote catalog operations.",
-      "base": [
-        "Flatpak integration initialized",
-        "local installed-app state readable",
-        "publisher/repository trust configuration loaded"
-      ],
-      "capabilities": [
-        {
-          "id": "installed-app-management",
-          "requires": [
-            "Flatpak local installation state"
-          ],
-          "missing": "Do not claim install/update support if local integration absent."
-        },
-        {
-          "id": "remote-install-update",
-          "requires": [
-            "trusted configured remote and signature verification"
-          ],
-          "missing": "Disable remote install/update; never add untrusted global remote implicitly."
-        }
-      ],
-      "degraded": [
-        "remote/catalog/network unavailable while installed applications remain enumerable"
-      ],
-      "isolation": "Catalog or remote failure must not disable installed apps, system services or the base OS."
+      "isolation": "Update/recovery failure must not expose owner keys or cause unrelated service restart cascades."
     }
   ],
   "non_service_facades": [
@@ -980,7 +1021,7 @@
     "TC-SVC-014: service bus disconnect/restart invalidates all sender identities and re-resolves fresh service state.",
     "TC-SVC-015: optional hardware not selected is marked NOT_CONFIGURED, not a crash loop or a fabricated successful capability."
   ],
-  "services_count": 24,
+  "services_count": 25,
   "reason_code_registry": [
     {
       "code": "NONE",
