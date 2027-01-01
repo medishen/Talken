@@ -79,10 +79,10 @@ class G0DecisionPackTests(unittest.TestCase):
             ["RESOLVED", "PASS", "PASS", "BLOCKED", "BLOCKED", "PARTIAL", "NOT_STARTED"],
         )
         trace = findings[5]["traceability"]
-        self.assertEqual(trace["csv_rows"], 30)
-        self.assertEqual(trace["unique_requirement_ids_mapped"], 17)
+        self.assertEqual(trace["csv_rows"], 33)
+        self.assertEqual(trace["unique_requirement_ids_mapped"], 19)
         self.assertEqual(trace["total_requirement_definitions"], 811)
-        self.assertEqual(trace["unmapped_requirement_ids"], 794)
+        self.assertEqual(trace["unmapped_requirement_ids"], 792)
         self.assertEqual(
             trace["unique_requirement_ids_mapped"] + trace["unmapped_requirement_ids"],
             trace["total_requirement_definitions"],
