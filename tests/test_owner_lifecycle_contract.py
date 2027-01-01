@@ -112,7 +112,7 @@ class OwnerLifecycleContractTests(unittest.TestCase):
         self.assertIn("Key Broker", self.spec10)
         self.assertIn("Device Setup & Lifecycle Coordinator", self.spec10)
         self.assertIn("REMOVAL_PENDING", self.spec24)
-        self.assertIn("owner-lifecycle", self.spec10 + self.spec24)
+        self.assertIn("org.talken.Identity1.OwnerLifecycle.xml", self.spec10 + self.spec24)
 
     def test_contract_denies_apps_and_keeps_identity_internal(self) -> None:
         lower = self.contract.lower()
@@ -121,8 +121,8 @@ class OwnerLifecycleContractTests(unittest.TestCase):
             "system-bus policy",
             "selinux",
             "identity & profile service generates the owner profile identifier",
-            "does not expose profile id",
-            "never returns to active",
+            "the id is not returned by this interface",
+            "no transition from removal_pending back to active",
         ):
             self.assertIn(phrase, lower)
 
@@ -130,7 +130,7 @@ class OwnerLifecycleContractTests(unittest.TestCase):
         lower = self.contract.lower()
         self.assertIn("static xml tests prove only interface shape", lower)
         self.assertIn("runtime d-bus/selinux authorization", lower)
-        self.assertIn("physical erase", lower)
+        self.assertIn("physical flash sanitization", lower)
 
 
 if __name__ == "__main__":
