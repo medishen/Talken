@@ -10,8 +10,8 @@ TALKEN requires owner-controlled backup/export, safe restore, credential recover
 
 ## Standards basis
 
-- RFC 9106 defines Argon2id and recommended parameter profiles. The memory-constrained profile selected here is 64 MiB, three passes, four lanes, 128-bit salt and 256-bit output.
-- NIST SP 800-38D specifies GCM authenticated encryption. TALKEN uses AES-256-GCM for authenticated backup chunks; nonce uniqueness and authenticated associated data are mandatory.
+- RFC 9106 defines Argon2id. RFC 9580 §3.7.1.4 carries Argon2id S2K parameters and salt in OpenPGP v6. TALKEN selects the RFC 9106 memory-constrained profile (64 MiB, three passes, four lanes) encoded as RFC 9580 Argon2 S2K.
+- RFC 9580 defines OpenPGP v6 AEAD packets and the mandatory-to-implement AES-128/OCB combination, including chunk sequencing and final-tag truncation detection. TALKEN does not define its own nonce or AAD construction.
 - NIST SP 800-88 Rev. 2 is the media sanitization guidance baseline. Cryptographic erase and physical media sanitization are different claims; flash-controller behavior and evidence are device-specific.
 - NIST SP 800-57 Part 1 Rev. 5 supplies the published key-management lifecycle baseline for generation, storage, use, rotation, revocation and destruction. A portable data archive is not a key-recovery mechanism.
 
@@ -49,18 +49,39 @@ Rejected for the first-generation baseline. Export is owner-initiated to an owne
 
 ### 3. Version 1 portable backup container
 
-The first-generation container is a versioned encrypted stream, not a raw device image. Its outer header contains only non-personal format metadata: magic/version, KDF identifier and parameters, random salt, AEAD identifier, random nonce base and framing version. The manifest and all record names, owner data and per-domain metadata are inside the authenticated ciphertext.
+The first-generation archive uses two existing interoperable standards rather than a TALKEN-defined cryptographic container:
 
-Cryptographic profile:
-- Export passphrase is independent of the device unlock PIN/passphrase and has a minimum of 16 Unicode code points. No arbitrary character-composition rule is imposed. Common/compromised values are rejected where the local blocklist is available.
-- Derive a 256-bit archive key using Argon2id v1.3 with the RFC 9106 memory-constrained profile: 64 MiB, three passes, four lanes and a unique random 128-bit salt.
-- Encrypt the archive as independently authenticated chunks with AES-256-GCM. Each archive uses a fresh random 96-bit initial nonce under its unique archive key; it is treated as an unsigned integer and incremented once per chunk. Nonce wraparound or reuse aborts export.
-- Associated data binds the canonical clear-header digest, format version, random archive ID, chunk sequence and declared plaintext length. The encrypted manifest includes record count, per-domain schema versions, content hashes/lengths and an export-completion marker. The reader validates KDF parameter and header length bounds before running the memory-hard KDF.
-- The manifest and record paths remain encrypted. No personally identifying device metadata is placed in the clear header.
-- Version 1 does not compress records before encryption. This avoids decompression ambiguity and compression-oracle complexity; any future compression requires a new reviewed format version.
-- No custom cipher, KDF or cryptographic primitive is introduced. Unknown algorithms, KDF parameters or format versions are rejected, not silently downgraded.
+1. A **POSIX PAX interchange archive** carries the logical owner data.
+2. An **OpenPGP v6 symmetric-encryption message** protects that archive using RFC 9580 v6 SKESK and v2 SEIPD packets.
 
-The exact byte-level container framing is maintained in the machine-readable [backup/recovery policy](../backup-recovery-and-erasure-policy.json) and human-readable contract (SPEC/backup-recovery-and-erasure-policy.md). It must be versioned and covered by known-answer, truncation, tamper and interoperability tests before release.
+No private TALKEN cipher, KDF, nonce layout, authenticated-header scheme or encryption framing is defined.
+
+#### OpenPGP v6 profile
+
+- Export passphrase is independent of the device unlock credential and has a minimum of 16 Unicode code points. TALKEN applies Unicode NFC and UTF-8 encoding before S2K. No arbitrary character-composition rule is imposed; common/compromised values are rejected where the local blocklist is available.
+- The v6 SKESK packet uses RFC 9580 Argon2 S2K (type ID 4), Argon2id version 0x13, a unique 16-byte salt, memory 65,536 KiB (`encoded_m=16`), three passes and four lanes. The output is 16 bytes because the mandatory-to-implement OpenPGP cipher profile is AES-128.
+- RFC 9580 §5.3.2 derives the key-encryption key using HKDF-SHA256 from the Argon2 S2K result and uses OCB to authenticate the wrapped random session key. The SKESK uses the same AES-128/OCB algorithm pair as the data packet.
+- The v2 SEIPD packet uses AES-128 (algorithm ID 7) with OCB (AEAD ID 2) and a fresh 32-byte salt. RFC 9580 derives the message key and IV using HKDF-SHA256 from the session key, salt and packet-context info.
+- The SEIPD chunk-size octet is 16, producing 4 MiB plaintext chunks. OCB nonce construction follows RFC 9580 §5.13.2: the HKDF-derived IV prefix and the 64-bit big-endian chunk index. No custom nonce counter or AAD is added.
+- The final RFC 9580 authentication tag covers the total plaintext octet count and detects truncation. Every chunk tag and the final tag must verify before any restore staging is accepted.
+- AES-128 + OCB is the mandatory-to-implement OpenPGP v6 AEAD combination. The profile is v6-only and rejects fallback to v4 SKESK, v1 SEIPD, CFB/MDC or another weaker/legacy profile.
+
+#### POSIX PAX payload
+
+The decrypted OpenPGP literal content is a binary Literal Data packet containing one POSIX PAX interchange archive. Its Literal Data filename is the empty string and timestamp is zero, as recommended by RFC 9580. The PAX archive contains:
+- `manifest.json` as its first entry, with archive schema version, selected categories, source/domain schema versions, record counts, lengths, per-record SHA-256 digests and completion metadata;
+- selected owner-data records and attachments from authoritative domain export APIs;
+- no raw database, filesystem image, device image or security-provider state.
+
+The PAX archive, including all entry names, PAX headers and manifest fields, is inside the encrypted OpenPGP payload. No owner/device identifier, category list, record name or owner-tied timestamp is placed in the outer packet metadata.
+
+Restore accepts only relative, normalized paths and rejects absolute paths, traversal, duplicate canonical names, symbolic/hard links, device nodes and unsupported entry types. uid/gid, setuid/setgid/sticky bits, ACLs, capabilities, SELinux labels and arbitrary extended attributes are not restored; domain services apply destination ownership and permissions.
+
+No archive compression and no OpenPGP Compressed Data packet are used in v1. This avoids compression expansion and oracle concerns and keeps the payload profile deterministic.
+
+#### Interoperability gate
+
+Before v1 release, test vectors must be created and decrypted using at least two independent RFC 9580-conforming implementations. Interoperability is planned, not claimed as complete by this ADR. A reader without v6 SKESK, Argon2 S2K or v2 SEIPD/AES-128-OCB support must fail closed and report an unsupported format; no compatibility downgrade is allowed.
 
 ### 4. Backup contents and exclusions
 
@@ -126,7 +147,7 @@ Recovery that cannot authorize the old key hierarchy never reconstructs or guess
 
 ### Positive
 - Portable backups do not contain device or owner master keys and can be restored into a fresh device key hierarchy.
-- Authenticated chunk encryption protects integrity as well as confidentiality of exported data.
+- The RFC 9580 OpenPGP v6 AEAD message protects confidentiality and chunk integrity, while the POSIX PAX archive carries portable logical records.
 - Restore is treated as untrusted import and is staged through domain authorities rather than filesystem replacement.
 - Reset, transfer and retirement have distinct, explicit effects.
 - Cryptographic erase and physical media sanitization claims remain evidence-based.
@@ -155,8 +176,9 @@ Recovery that cannot authorize the old key hierarchy never reconstructs or guess
 - [ADR-0032 — Owner-Data Encryption and Key Release](ADR-0032-owner-data-encryption-and-key-release.md)
 - [ADR-0035 — Local Owner Credential and Authentication Throttling](ADR-0035-local-owner-credential-and-authentication-throttling.md)
 - [ADR-0036 — Owner Profile Lifecycle and Identity Service Contract](ADR-0036-owner-profile-lifecycle-and-identity-service-contract.md)
+- [RFC 9580 — OpenPGP](https://www.rfc-editor.org/rfc/rfc9580.html)
 - [RFC 9106 — Argon2](https://datatracker.ietf.org/doc/html/rfc9106)
-- [NIST SP 800-38D — GCM](https://csrc.nist.gov/pubs/sp/800/38/d/final)
+- [POSIX.1-2017 pax interchange format](https://pubs.opengroup.org/onlinepubs/9699919799/utilities/pax.html)
 - [NIST SP 800-88 Rev. 2 — Guidelines for Media Sanitization](https://csrc.nist.gov/pubs/sp/800/88/r2/final)
 - [NIST SP 800-57 Part 1 Rev. 5 — Key Management](https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final)
 - [Portable backup/recovery policy](../backup-recovery-and-erasure-policy.md)
