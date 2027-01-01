@@ -180,6 +180,20 @@ Production applications MUST remain confined by SELinux. The project MUST valida
 
 A generic unconfined application domain is prohibited. If the chosen Flatpak integration cannot maintain the required SELinux boundary, the integration is not production-ready and must be fixed or reconsidered through an ADR.
 
+The accepted per-install trust-class and MCS model is defined in [ADR-0041 — Application Identity, Sandbox Confinement and Permission Grants](decisions/ADR-0041-application-identity-sandbox-and-permission-grants.md) and the [canonical application identity/sandbox policy](application-identity-sandbox-permission-policy.json). TALKEN uses one confined app process type and a unique MCS category pair per installation, with a separately labeled app-data type. Both types must actually be MCS-constrained in the selected policy; labels without enforcing constraints are not isolation evidence. No unique host UID per app is required or assumed.
+
+### 6.3 Package trust and live runtime identity
+
+Package Manager verifies the configured Flatpak remote trust and signed commit before installation/activation. The install record binds app ID, remote, signer key fingerprint, architecture, branch/ref, commit checksum, runtime version and declared capabilities. If an aggregate remote key signs multiple apps, the trust principal is that remote—not an independently proven human publisher. App metadata such as developer_name is not publisher proof.
+
+Package Manager issues the random OS per-install ID defined by ADR-0039. The trusted Application Runtime Coordinator (a logical responsibility, not a mandatory new daemon) creates a runtime-instance ID and records the actual Flatpak commit, host UID/user-namespace map, cgroup v2 scope, SELinux label/MCS pair and process-instance binding. The portal resolves the live session-bus connection to this record using the actual D-Bus sender, peer credentials and current sandbox/process membership. PID alone is insufficient; stale or ambiguous bindings are denied.
+
+The host UID identifies the owner session, not the app. Flatpak user namespaces and the runtime identity tuple provide the app binding. Cgroup v2 supports accounting/termination but is not an authorization identity. No app can select its MCS pair or claim its own package/signer identity.
+
+### 6.4 Per-installation MCS and app-private data
+
+The common confined application process type and app-private data type are defined in ADR-0041. Each installation receives one unique MCS category pair at sensitivity s0; its processes and private data share that pair. Both policy types must be included in the MCS-constrained type set. Type Enforcement and Unix DAC remain independently required. A distinct pair is allocated for each concurrently retained installation; exhaustion denies activation rather than falling back to shared labels or an unconfined domain. Category reuse is allowed only after processes, handles, mappings and retained data references are gone or the data is quarantined/deleted.
+
 Applications MUST NOT receive unrestricted system-bus access.
 
 Applications SHOULD communicate with TALKEN system capabilities through portal APIs and documented client libraries. The privileged service APIs and logical ownership rules behind those portals are defined in [10 — System Services Architecture](10-system-services-architecture.md). The host portal/backend performs caller identity checks and authorization. A sandboxed app's ability to connect to a D-Bus endpoint is not itself a permission.
@@ -204,7 +218,7 @@ The permission broker MUST combine:
 - SELinux and service authorization policy.
 - Capability-specific restrictions and audit behavior.
 
-The broker MUST return only the minimum resource handle, data, or operation result required. It MUST NOT expose broad service credentials.
+The broker MUST return only the minimum resource handle, data, or operation result required. It MUST NOT expose broad service credentials. The grant record is bound to app ID, verified signer, per-install ID/generation, capability, purpose, resource scope, access mode, duration and policy generation. Grant IDs are record references, not bearer tokens. Grant states are DENIED, PROMPT_REQUIRED, GRANTED, REVOKED, EXPIRED and BLOCKED_BY_POLICY. One-shot, while-in-use and time-bounded grants are preferred; persistent sensitive grants require an explicitly reviewed purpose and owner consent. Every receiver re-checks the live caller and grant scope at the side-effect/commit boundary.
 
 ## 7. Capability and permission model
 
@@ -320,7 +334,7 @@ Application updates are independent from base OS A/B updates.
 
 ### 9.3 Removal
 
-Removing an app MUST terminate its processes, revoke all its grants, remove its package data or retain it only after an explicit user choice, and remove its runtime dependencies only when no remaining app requires them.
+Removing an app MUST terminate its processes, revoke all its grants, remove its package data or retain it only after an explicit user choice, and remove its runtime dependencies only when no remaining app requires them. The runtime coordinator must also remove the install/runtime registry and release the MCS pair only after all processes, descriptors, mappings, portal handles and retained-data references have been resolved. Retained app data is quarantined under the old MCS pair and may be migrated/re-labeled only after a verified reinstall of the same app ID and signer lineage; grants are never restored. Ordinary Linux file descriptors already transferred to an app cannot universally be revoked, so high-risk paths use broker-owned handles or process termination and must not claim universal instant FD revocation.
 
 ## 10. Developer platform and API compatibility
 
@@ -390,6 +404,18 @@ A package signature is a statement about package origin/integrity under a config
 - **APP-038:** Applications MUST NOT receive direct privileged system-bus access; portal grants MUST authorize only the named capability, resource and operation scope.
 - **APP-039:** Unknown, stale or unresolvable app/process/package bindings MUST fail closed without a fallback to caller-provided identity.
 - **APP-040:** Signals, properties and ObjectManager results exposed through portals MUST be limited to the authorized subscriber and data scope; unrelated owner data and sensitive broadcasts are prohibited.
+- **APP-041:** Package Manager MUST verify the configured Flatpak remote trust and signed commit before application activation and record the exact app ID, remote signer, architecture, ref and commit checksum.
+- **APP-042:** Portal caller identity MUST bind the actual live D-Bus sender and peer credentials to the trusted sandbox/runtime launch record; caller-supplied app ID, publisher or manifest metadata MUST NOT prove identity.
+- **APP-043:** TALKEN MUST NOT require a unique host Unix UID per app; host UID identifies the owner account and MUST NOT be treated as the app principal.
+- **APP-044:** Each installed app instance MUST receive a distinct MCS category pair applied to its confined process and private data; both SELinux types MUST be MCS-constrained in Enforcing policy.
+- **APP-045:** MCS allocation exhaustion, missing constraints, SELinux Permissive/Disabled mode or stale runtime binding MUST deny production app activation/access; no shared-label or unconfined fallback is allowed.
+- **APP-046:** App updates by the same verified signer MUST NOT silently widen grants; new capabilities require owner review and signer changes block activation pending trust review.
+- **APP-047:** Permission grants MUST bind app ID, verified signer, install ID/generation, capability, purpose, resource, access mode, duration and policy generation.
+- **APP-048:** Grant IDs MUST NOT be bearer credentials; receivers MUST re-check live caller and operation/resource scope at the protected side-effect/commit boundary.
+- **APP-049:** Revocation MUST deny new operations and stop/revoke service-owned streams/handles where supported; high-risk access MUST NOT depend on unrevocable raw descriptors.
+- **APP-050:** Uninstall MUST stop app processes, revoke grants/portal handles and remove runtime identity; retained data remains quarantined until verified same-app/signer reinstall and explicit trusted migration.
+- **APP-051:** App reinstall MUST receive a new OS install ID and MCS pair by default; permission grants MUST NOT be restored from retained app data.
+
 
 ## 13. Open decisions and required validation
 
@@ -431,6 +457,8 @@ The application architecture can be promoted to an implementation baseline when:
 - [OpenEmbedded Layer Index: meta-flatpak status](https://layers.openembedded.org/layerindex/branch/master/layer/meta-flatpak/)
 - [Flatpak SELinux policy package](https://packages.fedoraproject.org/pkgs/flatpak/flatpak-selinux/)
 - [ADR-0040 — D-Bus Sender Authorization and Service Access Control](decisions/ADR-0040-dbus-sender-authorization-and-service-access-control.md)
+- [ADR-0041 — Application Identity, Sandbox Confinement and Permission Grants](decisions/ADR-0041-application-identity-sandbox-and-permission-grants.md)
+- [Application identity, sandbox and permission policy](application-identity-sandbox-permission-policy.md)
 - [08 — Data and Identity Architecture](08-data-and-identity-architecture.md)
 - [07 — Security Architecture](07-security-architecture.md)
 - [06 — Power Architecture](06-power-architecture.md)
