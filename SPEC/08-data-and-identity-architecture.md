@@ -426,7 +426,7 @@ The detailed key classes, hardware trust boundaries, Key Broker, provider abstra
 - **IDN-034:** Remote device authentication, when explicitly approved for a first-party use, MUST use a distinct pairwise relying-party-scoped credential through a trusted broker; the root device key/certificate MUST NOT be returned to apps.
 - **IDN-035:** SIM/eSIM changes MUST NOT alter owner profile identity or production device identity; replacement of the trust-bearing mainboard/SoC MUST create a new production device identity.
 - **IDN-036:** Wi-Fi/Bluetooth selection and nearby-device metadata MUST be mediated by trusted portals; raw full scan lists and stable radio identifiers MUST NOT be exposed to ordinary apps by default.
-- **IDN-037:** Default logs, metrics, traces, privacy events and crash/diagnostic bundles MUST exclude stable device, subscriber, owner, app-install, package/publisher and certificate identifiers.
+- **IDN-037:** Default operational logs, metrics, traces, crash summaries and diagnostic bundles MUST exclude stable device, subscriber, owner, app-install, package/publisher, certificate and pairwise relying-party identifiers. Protected local Privacy Dashboard history MAY retain a local package reference only for owner attribution; it MUST NOT retain the app-install ID or export that reference through default telemetry/diagnostics.
 
 
 ## 16. Privacy access history and event data
