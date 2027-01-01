@@ -159,3 +159,5 @@ Recovery that cannot authorize the old key hierarchy never reconstructs or guess
 - [NIST SP 800-38D — GCM](https://csrc.nist.gov/pubs/sp/800/38/d/final)
 - [NIST SP 800-88 Rev. 2 — Guidelines for Media Sanitization](https://csrc.nist.gov/pubs/sp/800/88/r2/final)
 - [NIST SP 800-57 Part 1 Rev. 5 — Key Management](https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final)
+- [Portable backup/recovery policy](../backup-recovery-and-erasure-policy.md)
+- [Machine-readable backup/recovery policy](../backup-recovery-and-erasure-policy.json)
