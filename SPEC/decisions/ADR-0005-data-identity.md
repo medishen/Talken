@@ -46,7 +46,7 @@ The accepted decisions are:
 4. Owner profile identifiers are random internal identifiers, not personal or hardware identifiers.
 5. System services use dedicated OS identities and SELinux domains.
 6. Applications do not share the owner's broad OS identity and access owner data only through authorized broker APIs.
-7. A PIN or passphrase is the baseline local primary authentication method.
+7. A PIN or passphrase is the baseline local primary authentication method; supported forms, local derivation and protected retry policy are defined by [ADR-0035 — Local Owner Credential and Authentication Throttling](ADR-0035-local-owner-credential-and-authentication-throttling.md).
 8. The platform distinguishes Before First Unlock and After First Unlock states; CE owner data is unavailable after reboot until successful authentication.
 9. Screen lock blocks interaction but does not automatically imply eviction of every owner-data key from memory; background access follows explicit policy.
 10. DE data is minimized and allowlisted; personal content and notification contents remain unavailable before first unlock by default.
@@ -82,7 +82,7 @@ The BFU/AFU distinction avoids the incorrect assumption that screen lock and cry
 
 ## Explicitly OPEN
 
-This ADR does not select the exact credential policy, biometric hardware, key-broker implementation, DE/CE directory map, filesystem/encryption layout, application package/runtime model, recovery-key format, backup destination, or privacy-preserving device identifier API. These remain tracked in the security/data specification and GitHub Issues.
+This ADR does not select biometric hardware, the Key Broker hardware provider, DE/CE directory map, filesystem/encryption layout, application package/runtime model, recovery-key format, backup destination, or privacy-preserving device identifier API. The local credential policy itself is selected in ADR-0035; recovery-key format and credential-reset flows remain tracked by Issue #39.
 
 ## Validation
 
@@ -95,5 +95,6 @@ Validation requires offline first-run setup, owner authentication and lock-state
 - [07 — Security Architecture](../07-security-architecture.md)
 - [08 — Data and Identity Architecture](../08-data-and-identity-architecture.md)
 - [ADR-0004 — Defense-in-Depth Security Baseline](ADR-0004-security-baseline.md)
+- [ADR-0035 — Local Owner Credential and Authentication Throttling](ADR-0035-local-owner-credential-and-authentication-throttling.md)
 - [Linux fscrypt documentation](https://docs.kernel.org/filesystems/fscrypt.html)
 - [D-Bus API Design Guidelines](https://dbus.freedesktop.org/doc/dbus-api-design.html)
