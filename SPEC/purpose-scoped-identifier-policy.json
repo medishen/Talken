@@ -7,7 +7,7 @@
     "RFC 6973",
     "NIST SP 800-122",
     "RFC 5280",
-    "OpenID Connect Core 1.0 §8.1 (comparative design precedent)"
+    "OpenID Connect Core 1.0 §8.1 (pairwise subject design precedent only)"
   ],
   "evidence_boundary": {
     "runtime_app_sandbox_tests": "not-run",
@@ -15,7 +15,9 @@
     "attestation": "not-enabled-for-first-generation",
     "g0": "BLOCKED",
     "adr_0031": "PROPOSED",
-    "p0": "NOT_STARTED"
+    "p0": "NOT_STARTED",
+    "network_scan_portal": "not-implemented",
+    "log_inspection": "not-run"
   },
   "principles": [
     "No stable global device identifier is exposed through general application APIs.",
@@ -67,19 +69,19 @@
       "owner": "Package Manager / Application Identity authority",
       "purpose": "sandbox ownership, app data, permissions and audit attribution",
       "app_access": "an app may know its own package identity only",
-      "scope": "local device; not a network identity"
+      "scope": "Stable reverse-DNS package ID bound to publisher/signing identity; only local sandbox principal and not a remote/device identity."
     },
     {
       "id": "APP_INSTALL_INSTANCE",
       "owner": "Package Manager / Application Identity authority",
-      "purpose": "local app-instance binding and app data ownership",
-      "app_access": "the installed app itself only",
-      "scope": "random per installation; at least 128 bits; replaced on uninstall/reinstall by default"
+      "purpose": "Local installation instance binding for app-private storage, permission attribution and audit.",
+      "app_access": "The installed app's own process context only; no API enumerates another app's ID.",
+      "scope": "Random at least 128-bit ID; stable across ordinary updates; regenerated on uninstall/reinstall by default. Never derived from hardware, subscriber or owner identity."
     },
     {
       "id": "PAIRWISE_RELYING_PARTY_CREDENTIAL",
       "owner": "Device Identity Broker using protected platform key provider",
-      "purpose": "one explicitly authorized remote service relationship",
+      "purpose": "One explicitly approved first-party remote service relationship; no installable app gets a direct raw-device-identity API.",
       "app_access": "no raw key/certificate; brokered short-lived handle/token only if separately authorized",
       "scope": "distinct for each relying party; not a stable global device identifier"
     },
@@ -94,23 +96,25 @@
   "pairwise_policy": {
     "enabled_only_for_first_party_approved_use": true,
     "requires": [
-      "validated relying-party identity",
-      "enumerated purpose and required attributes",
-      "owner consent unless an essential system function has an explicitly approved basis",
-      "separate pairwise credential or opaque token per relying-party scope",
-      "revocation and audit lifecycle"
+      "validated relying-party identity and authenticated service endpoint",
+      "enumerated purpose and minimum required attributes",
+      "owner consent unless an explicitly approved essential system function applies",
+      "distinct pairwise credential or opaque subject per relying-party scope; never re-use the production device certificate across unrelated relying parties",
+      "broker-mediated non-exportable key operation; app receives only a short-lived operation-scoped result or opaque handle if separately authorized",
+      "expiry, revocation and attributable audit lifecycle"
     ],
     "prohibited": [
-      "reusing raw device certificate across unrelated relying parties",
-      "encoding IMEI/serial/certificate serial into a token",
+      "reusing raw device certificate or key across unrelated relying parties",
+      "encoding IMEI, serial, certificate serial, hardware MAC or subscriber identifier into a token",
       "silent analytics or advertising enrollment",
-      "returning private keys, raw X.509 certificate or global device ID to an app"
+      "returning private keys, raw X.509 certificate, certificate fingerprint or global device ID to an app",
+      "using an authentication result or opaque handle as a local data authorization token"
     ],
-    "protocol_and_rotation": "Open until a concrete relying-party integration is selected; no remote protocol is mandated by this ADR."
+    "protocol_and_rotation": "No protocol, derivation algorithm, certificate profile or rotation interval is selected until a concrete first-party relying-party integration is approved. Any later implementation must use distinct non-linkable credentials/opaque subjects per relying-party scope, keep private material in the broker/provider, and enforce expiry/revocation."
   },
   "attestation": {
     "first_generation_app_capability": false,
-    "policy": "No application may directly query TEE/SE attestation keys or receive a reusable attestation certificate.",
+    "policy": "No application may directly query TEE/SE attestation keys or receive a reusable attestation certificate. Any future device attestation is a separate trusted-system feature and requires a distinct ADR; it is not enabled as a first-generation app capability.",
     "future_requirements": [
       "separate ADR",
       "identified verifier and purpose",
@@ -124,24 +128,58 @@
   "permissions_and_retention": {
     "general_hardware_identifier_permission": false,
     "per_purpose_authorization": true,
-    "transparency": "Privacy Dashboard reports exceptional first-party service/remote relying-party, purpose, identifier class and retention where appropriate.",
-    "owner_reset": "revokes owner-scoped service relationships and app grants; does not silently regenerate production device identity.",
-    "diagnostics": "event codes and short-lived random correlation IDs only; no stable device/subscriber/owner/certificate identifiers"
+    "transparency": "Privacy Dashboard reports requesting app/trusted service, purpose, identifier class and outcome where appropriate; it MUST NOT echo raw identifiers.",
+    "owner_reset": "Revokes owner-scoped service relationships, pairwise credentials, application grants and sessions; does not silently regenerate immutable production device identity.",
+    "diagnostics": "Default logs, metrics, traces, privacy events, crash summaries and diagnostic bundles exclude stable device/subscriber/owner/app-install/package/publisher/certificate identifiers. Use stable event codes and short-lived random boot/session/operation correlations only; no high-cardinality identity labels. Redaction after collection is defense in depth.",
+    "network_scan": {
+      "raw_scan_results_to_ordinary_apps": false,
+      "wifi_selection": "Trusted system portal presents nearby networks; app receives only selected network result or narrow revocable connection handle and only the fields needed for its operation.",
+      "bluetooth_selection": "Trusted system chooser presents nearby devices; app receives only user-selected device or service handle and only minimum fields required.",
+      "cellular_metadata": "Raw cell identifiers, IMSI/ICCID/EID and provider diagnostics remain within Telephony/modem/eUICC trust domain. Location API returns location result metadata only under location permission.",
+      "background_scan": "Requires a separately named capability, specific purpose, foreground/background policy, bounded duration/rate, owner permission and revocation.",
+      "nearby_metadata": "No persistent BSSID/MAC or nearby-device observation history is made available to ordinary apps."
+    },
+    "identifier_release": {
+      "authority": "Owning provider/service and receiver-side method policy",
+      "required_checks": [
+        "actual trusted caller principal",
+        "identifier class and minimum fields",
+        "specific purpose/capability",
+        "owner consent or explicitly approved essential-system basis",
+        "scope, duration, rate and retention",
+        "revocation and audit"
+      ],
+      "non_authorization_inputs": [
+        "D-Bus connectivity alone",
+        "caller-supplied app ID or publisher string",
+        "caller-supplied PID/UID/service name",
+        "first-party status alone",
+        "caller-supplied owner/session ID or authenticated Boolean"
+      ]
+    },
+    "lifecycle": {
+      "sim_removal_or_swap": "Does not change owner profile ID or production device identity.",
+      "esim_profile_change_or_removal": "Does not change owner profile ID or production device identity.",
+      "owner_or_factory_reset": "Revokes owner-scoped pairwise relationships, grants, sessions and owner data; does not silently regenerate immutable production device identity.",
+      "mainboard_or_soc_trust_assembly_replacement": "Creates a new production device identity under ADR-0034; remote relying-party pairing must be re-established under its own authorization/consent policy.",
+      "app_uninstall_reinstall": "Removes app install identity; reinstall generates a new random install ID by default, even if user data retention was chosen."
+    }
   },
   "planned_runtime_scenarios": [
     "TC-ID-001: application API inventory contains no general global device ID or hardware/subscriber identifier getter.",
-    "TC-ID-002: app sandbox can access only its own package identity and per-install ID.",
-    "TC-ID-003: two applications cannot read each other's identity/install data.",
-    "TC-ID-004: reinstall creates a new per-install identifier by default.",
-    "TC-ID-005: IMEI/IMSI/ICCID/EID/serial/MAC and device certificate are inaccessible to ordinary apps.",
-    "TC-ID-006: pairwise brokered credentials differ across relying parties and do not disclose a root device ID.",
-    "TC-ID-007: owner consent, scope, revocation and expiry are enforced for pairwise credentials.",
-    "TC-ID-008: routine logs/traces/crashes contain no stable identifier.",
-    "TC-ID-009: no app can query raw TEE/SE attestation keys in first generation."
+    "TC-ID-002: app sandbox can access only its own package identity and random per-install ID; no app can enumerate another app's identity.",
+    "TC-ID-003: the per-install ID remains stable across app updates but changes after uninstall/reinstall.",
+    "TC-ID-004: IMEI/IMSI/ICCID/EID/MSISDN/serial/MAC/BSSID/cell IDs and device certificate/key are inaccessible to ordinary apps.",
+    "TC-ID-005: two relying parties receive distinct pairwise identities; neither receives a production device certificate, key or global device ID.",
+    "TC-ID-006: pairwise broker operation enforces relying-party validation, purpose, owner consent, scope, expiry, revocation and audit.",
+    "TC-ID-007: Wi-Fi/Bluetooth selection returns only selected network/device handles; unapproved full scan results are denied.",
+    "TC-ID-008: SIM/eSIM removal/change preserves owner ID and production device identity; mainboard replacement creates a new device identity.",
+    "TC-ID-009: logs, metrics, traces, privacy events, crash records and diagnostic bundles contain no stable device/subscriber/owner/app-install/certificate identifiers by default."
   ],
   "counts": {
     "identity_domains": 7,
-    "forbidden_app_identifiers": 14,
+    "forbidden_app_identifiers": 13,
     "planned_runtime_scenarios": 9
-  }
+  },
+  "network_identity_note": "Applications may identify their own users to their own servers subject to their permissions and privacy practices. TALKEN provides no global system device ID and no cross-app identity broker."
 }
