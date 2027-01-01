@@ -14,7 +14,7 @@ A backup passphrase protects the archive; it is not a replacement device-unlock 
 
 ## 2. Portable archive format v1
 
-The archive is **a POSIX PAX interchange archive inside an OpenPGP v6 symmetric-encryption message**, not a TALKEN-defined encryption container.
+The archive is **a POSIX.1-2024 / IEEE Std 1003.1-2024 (Issue 8) PAX interchange archive inside an OpenPGP v6 symmetric-encryption message**, not a TALKEN-defined encryption container.
 
 | Layer | Selected profile |
 |---|---|
@@ -24,7 +24,7 @@ The archive is **a POSIX PAX interchange archive inside an OpenPGP v6 symmetric-
 | AEAD | OCB (OpenPGP algorithm ID 2; mandatory to implement in RFC 9580) |
 | Chunking | v2 SEIPD chunk-size octet 16 = 4 MiB plaintext chunks |
 | Final integrity | RFC 9580 final authentication tag binds total plaintext length and detects truncation |
-| Inner archive | POSIX PAX interchange format; manifest and all record names remain encrypted |
+| Inner archive | POSIX.1-2024 PAX interchange format; manifest and all record names remain encrypted |
 | Compression | None in v1; no OpenPGP Compressed Data packet |
 | Clear metadata | Only RFC 9580 packet/S2K/algorithm/salt/chunk parameters; no owner, device, category or record metadata |
 
@@ -33,7 +33,7 @@ The owner selects an independent export passphrase of at least 16 Unicode code p
 The exact profile is:
 - **v6 SKESK:** 16-byte S2K salt; Argon2id v1.3; memory 65,536 KiB (`encoded_m=16`), three passes, four lanes; 16-byte derived output. RFC 9580 §5.3.2 applies HKDF-SHA256 to the S2K result to derive the key-encryption key and OCB-authenticates the wrapped random session key.
 - **v2 SEIPD:** AES-128 + OCB; independent 32-byte salt; HKDF-SHA256 derives the message key and IV from the session key and packet context. The OCB nonce uses the RFC-defined HKDF-derived IV prefix plus the 64-bit big-endian chunk index. Chunk-size octet 16 gives 4 MiB chunks. The final empty-plaintext authentication tag binds the total plaintext length and detects truncation.
-- **Inner PAX archive:** one binary OpenPGP Literal Data packet containing a POSIX PAX archive. The Literal Data filename is empty and timestamp is zero. The encrypted PAX archive begins with `manifest.json`, which contains schema version, selected categories, record counts, source schema versions, per-record lengths/digests and completion metadata.
+- **Inner PAX archive:** one binary OpenPGP Literal Data packet containing a POSIX.1-2024 PAX archive. The Literal Data filename is empty and timestamp is zero. The encrypted PAX archive begins with `manifest.json`, which contains schema version, selected categories, record counts, source schema versions, per-record lengths/digests and completion metadata.
 
 AES-128 + OCB is selected because it is the mandatory-to-implement OpenPGP v6 AEAD combination. The format is v6-only: a reader without v6 SKESK, Argon2 S2K or v2 SEIPD/AES-128-OCB support MUST fail closed. It MUST NOT downgrade to v4 SKESK, v1 SEIPD, CFB/MDC or a custom TALKEN cipher format.
 
