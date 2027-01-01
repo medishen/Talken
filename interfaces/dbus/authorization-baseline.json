@@ -1,0 +1,265 @@
+{
+  "schema_version": "1.0.0",
+  "document_id": "TALKEN-DBUS-AUTHORIZATION-BASELINE",
+  "decision_status": "ACCEPTED",
+  "governing_adr": "ADR-0040",
+  "normative_sources": [
+    "D-Bus Specification",
+    "D-Bus API Design Guidelines",
+    "Linux peer credentials",
+    "SELinux",
+    "systemd sd-bus",
+    "Polkit",
+    "ADR-0039"
+  ],
+  "evidence_boundary": {
+    "runtime_dbus_policy": "not-implemented-or-verified",
+    "selinux_enforcing": "not-demonstrated",
+    "final_unix_uids_and_domains": "not-selected",
+    "runtime_spoofing_tests": "planned",
+    "g0": "BLOCKED",
+    "adr_0031": "PROPOSED",
+    "p0": "NOT_STARTED"
+  },
+  "principles": [
+    "A successful D-Bus connection or possession of a well-known name is not authorization.",
+    "The receiving service is the authoritative authorization enforcement point for every privileged method.",
+    "Caller identity is derived from the message's unique sender and bus/kernel-supplied credentials, never caller-provided arguments.",
+    "D-Bus routing policy, SELinux mandatory access control and receiver-side authorization are independent layers.",
+    "Applications use session bus/portals or narrow brokers; no unrestricted privileged system-bus access.",
+    "Unknown, stale, contradictory or unavailable identity/session state fails closed.",
+    "Signals and properties are authorization-controlled data paths, not an exemption."
+  ],
+  "caller_identity": {
+    "message_sender": "actual unique D-Bus connection name assigned by the bus (for example :1.42)",
+    "credential_api": "org.freedesktop.DBus.GetConnectionCredentials(unique_name) or an equivalent bus credential API",
+    "required_linux_credentials": [
+      "UnixUserID",
+      "LinuxSecurityLabel"
+    ],
+    "supplementary_credentials": [
+      "ProcessID",
+      "UnixGroupIDs"
+    ],
+    "identity_binding": "unique sender plus bus-returned UID and SELinux security label; PID is supplementary and never used as a persistent identity",
+    "forbidden_caller_arguments": [
+      "claimed_service_name",
+      "uid",
+      "pid",
+      "selinux_type",
+      "owner_id",
+      "profile_id",
+      "session_id",
+      "authenticated_boolean",
+      "key_broker_state",
+      "privilege_boolean"
+    ],
+    "fallback": "If required credentials or security label cannot be obtained/validated, deny the method."
+  },
+  "enforcement_layers": [
+    {
+      "id": "DBUS_ROUTING_POLICY",
+      "purpose": "Restrict which unique service identities may send to a destination/interface/member or receive signals",
+      "requirements": [
+        "default deny for privileged interfaces",
+        "explicit method/member allowlists",
+        "restrict well-known name ownership",
+        "no broad send_destination=* or receive_sender=* for apps",
+        "no unrestricted eavesdrop"
+      ]
+    },
+    {
+      "id": "SELINUX_MAC",
+      "purpose": "Constrain process/domain interactions independently of bus routing",
+      "requirements": [
+        "dedicated Unix identities and SELinux domains where the boundary requires process separation",
+        "explicit send/receive and file/device/key-provider rules",
+        "production Enforcing mode",
+        "no permissive/unconfined fallback as evidence"
+      ]
+    },
+    {
+      "id": "RECEIVER_AUTHORIZATION",
+      "purpose": "Enforce caller and operation policy at the destination service",
+      "requirements": [
+        "per-method caller-class allowlist",
+        "validate unique sender and actual credentials",
+        "check active owner/session and BFU/AFU/lock states where applicable",
+        "check operation state, data class and required capability",
+        "re-check before protected side effect/commit"
+      ]
+    }
+  ],
+  "caller_classes": [
+    {
+      "class": "trusted-system-service",
+      "bus": "system",
+      "auth": "explicit interface+method allowlist; Unix UID + SELinux label; receiver-side checks"
+    },
+    {
+      "class": "trusted-system-shell",
+      "bus": "system",
+      "auth": "trusted shell process plus current Session Manager binding and Authentication Service state for owner-sensitive methods"
+    },
+    {
+      "class": "device-lifecycle-coordinator",
+      "bus": "system",
+      "auth": "coordinator service identity plus explicit lifecycle operation authorization; operation ID is not a bearer capability"
+    },
+    {
+      "class": "permission-portal-broker",
+      "bus": "system",
+      "auth": "trusted broker identity plus explicit owner consent/capability scope"
+    },
+    {
+      "class": "diagnostic-observer",
+      "bus": "system",
+      "auth": "read-only allowlist; no secrets, raw identifiers or owner content"
+    },
+    {
+      "class": "installable-application",
+      "bus": "session/portal",
+      "auth": "app package identity and per-capability consent; no direct privileged system-bus method"
+    },
+    {
+      "class": "external-relying-party",
+      "bus": "not-a-local-caller-class",
+      "auth": "remote protocol and pairwise credential policy; never trusted as local D-Bus sender"
+    }
+  ],
+  "cache_policy": {
+    "key": [
+      "unique_sender",
+      "unix_uid",
+      "selinux_label",
+      "policy_generation"
+    ],
+    "allowed": "only while the exact unique D-Bus connection remains alive, with short bounded freshness",
+    "invalidate_on": [
+      "NameOwnerChanged",
+      "Disconnected",
+      "bus_restart",
+      "service_restart",
+      "credential_or_label_change",
+      "session_binding_change",
+      "policy_generation_change",
+      "lock_barrier_complete"
+    ],
+    "reconnect": "new unique sender requires fresh credential lookup and full authorization"
+  },
+  "authorization_order": [
+    "Resolve actual unique sender and required bus/kernel credentials.",
+    "Apply D-Bus routing and SELinux constraints.",
+    "Authorize the sender class for the exact interface/member.",
+    "Check live session/owner/BFU/AFU/lock and lifecycle state where required.",
+    "Validate operation-specific arguments after authorization where validation could disclose protected schema/state.",
+    "Re-check authorization at the protected side-effect or commit boundary.",
+    "Return typed result/error and bounded security audit event."
+  ],
+  "polkit_policy": {
+    "permitted": "interactive local user actions that fit the Polkit subject/action model",
+    "prohibited_as_sole_control": [
+      "non-interactive service-to-service calls",
+      "active owner/session and lock barrier checks",
+      "Key Broker key release or protected authenticator state",
+      "service readiness/health",
+      "application access to protected data"
+    ],
+    "rule": "A Polkit result does not replace receiver-side caller identity and operation authorization and is not a reusable bearer capability."
+  },
+  "error_and_audit": {
+    "fail_closed_conditions": [
+      "unknown sender",
+      "missing required credentials",
+      "SELinux label absent where required",
+      "stale or contradictory session binding",
+      "authority service unavailable",
+      "disconnect or policy generation change before commit"
+    ],
+    "errors": "stable typed errors; do not disclose whether another owner/profile/secret/schema exists to an unauthorized caller",
+    "audit_fields": [
+      "event_code",
+      "service_identity_class",
+      "interface_member",
+      "allow_or_deny",
+      "reason_code",
+      "short_lived_correlation_id"
+    ],
+    "never_log": [
+      "credentials",
+      "keys",
+      "owner_id",
+      "profile_id",
+      "private data values",
+      "stable device/subscriber identifiers",
+      "raw D-Bus credential maps"
+    ]
+  },
+  "planned_runtime_scenarios": [
+    "TC-DBUSAUTH-001: unauthenticated or unknown unique sender is denied.",
+    "TC-DBUSAUTH-002: spoofed well-known service name cannot impersonate the legitimate service owner.",
+    "TC-DBUSAUTH-003: caller-supplied UID/PID/SELinux/owner/session/authentication fields are ignored or rejected.",
+    "TC-DBUSAUTH-004: wrong Unix UID or SELinux domain is denied by routing and receiver checks.",
+    "TC-DBUSAUTH-005: ordinary application cannot call privileged system-bus methods or subscribe to protected signals.",
+    "TC-DBUSAUTH-006: NameOwnerChanged/disconnect/bus restart invalidates cached sender credentials and authorizations.",
+    "TC-DBUSAUTH-007: reconnect obtains a new unique sender and requires full reauthorization.",
+    "TC-DBUSAUTH-008: owner-sensitive method rechecks AFU, interactive lock state and session binding at commit.",
+    "TC-DBUSAUTH-009: missing Authentication/Session authority fails closed.",
+    "TC-DBUSAUTH-010: Polkit approval alone does not authorize a service-to-service or key-release call.",
+    "TC-DBUSAUTH-011: unauthorized property/signal subscriptions disclose no private data.",
+    "TC-DBUSAUTH-012: audit records contain bounded event codes and no credential, key, owner or device identifiers."
+  ],
+  "counts": {
+    "enforcement_layers": 3,
+    "caller_classes": 7,
+    "planned_runtime_scenarios": 12,
+    "application_identity_checks": 5
+  },
+  "application_identity_binding": {
+    "authority": "Package Manager and the sandbox/runtime integration, consumed by the trusted portal frontend/backend",
+    "source_of_truth": [
+      "Package Manager installation record: package ID and verified publisher/signing identity",
+      "Sandbox/runtime binding between the installed package instance and the actual process/connection",
+      "Actual session-bus unique sender and bus/kernel-provided Unix UID and SELinux security label"
+    ],
+    "resolution": "The portal resolves the requesting app from the actual live D-Bus connection and trusted sandbox/runtime metadata. It verifies package ID and publisher against the Package Manager's signed installation metadata and binds that result to the live caller context. The app cannot select or assert its own identity.",
+    "required_checks": [
+      "actual unique session-bus sender for this connection",
+      "bus/kernel-provided Unix UID and Linux security label",
+      "sandbox/runtime process-to-package binding for the exact live caller",
+      "Package Manager verified package identity and publisher/signing trust",
+      "the capability, operation, resource scope, owner grant and lifecycle state"
+    ],
+    "forbidden_claims": [
+      "caller-supplied app_id, package_id, publisher, signing fingerprint or sandbox label",
+      "environment variables, command-line arguments, UI state or manifest fields used as runtime proof of caller identity",
+      "PID as the only or persistent identity",
+      "package ID or publisher identity treated as global device or remote relying-party identity"
+    ],
+    "failure": "If the runtime cannot reliably map the actual live caller to a verified installed package and publisher, deny the portal request. Do not downgrade to caller-supplied identity."
+  },
+  "method_policy_registry": {
+    "canonical_existing_matrix": "interfaces/dbus/dbus-selinux-authorization-matrix.json",
+    "rule": "Every privileged method MUST have an explicit allowed-caller class, bus, destination/interface/member, receiver, SELinux interaction and operation-specific receiver check before implementation.",
+    "current_coverage": "The existing matrix covers the initial Identity & Profile, Session Manager and Authentication Service private/session contracts only. It is not a complete inventory of every TALKEN method.",
+    "future_interface_rule": "Every new privileged interface adds method-level entries to the canonical matrix before the method is implemented or exposed. Missing entry means deny.",
+    "cross_check": "Canonical D-Bus XML signatures, method caller allowlists, companion authorization contracts and policy-matrix entries are checked together by static contract tests."
+  },
+  "signal_property_authorization": {
+    "rule": "Signals, PropertiesChanged, readable properties and ObjectManager enumeration are protected data paths and require explicit publisher/subscriber visibility rules.",
+    "defaults": [
+      "No sensitive value is put in a broad broadcast signal.",
+      "Only named authorized subscriber classes may receive a signal or read a property.",
+      "Sensitive owner data is returned by a narrow unicast method reply or targeted signal only after receiver authorization.",
+      "A protected method does not justify exposing the same data through an unprotected property or signal."
+    ],
+    "subscription": "Receiver and bus policy must restrict subscriptions/reads for protected interfaces; the subscriber is checked for the data class and capability, not merely for having a bus connection."
+  },
+  "portal_policy": {
+    "application_bus": "session/portal",
+    "privileged_backend_bus": "system",
+    "identity_rule": "The portal binds the app caller using application_identity_binding, then independently authenticates its own system-bus caller context at the privileged backend.",
+    "grants": "An app grant authorizes only the named capability, resource and operation scope. It does not authorize direct calls to the backend service or any other method.",
+    "no_fallback": "If Package Manager/sandbox-to-caller attribution is missing or stale, deny; never trust app-supplied IDs."
+  }
+}

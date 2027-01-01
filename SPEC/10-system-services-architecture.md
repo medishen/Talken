@@ -119,6 +119,18 @@ D-Bus APIs MUST:
 
 Long-running operations MUST return a well-defined operation/job handle and an initial method reply. Completion/failure is then observable through the operation object or targeted signal; a method call MUST NOT be left without its reply indefinitely.
 
+### 4.6 Common D-Bus sender authorization baseline
+
+All privileged interfaces MUST follow [ADR-0040 — D-Bus Sender Authorization and Service Access Control](decisions/ADR-0040-dbus-sender-authorization-and-service-access-control.md), its [machine-readable policy](../interfaces/dbus/authorization-baseline.json) and [human-readable contract](../interfaces/dbus/authorization-baseline.md).
+
+For each method, the receiver derives the actual unique sender and bus/kernel credentials, including Unix UID and SELinux security label where supported. PID is supplementary only. D-Bus routing policy, SELinux MAC and receiver-side method authorization are independent required layers. Each privileged method has an explicit caller-class allowlist in the method-level access matrix; a missing row is deny-by-default.
+
+Application identity is not a method argument. A portal binds the live sandbox caller to the verified Package Manager package/publisher record and bus credentials. The system-service backend then authenticates the portal's own system-bus sender and applies its own method allowlist. A portal grant is scoped to one capability/resource/operation.
+
+Signals, properties, PropertiesChanged and ObjectManager enumeration require explicit publisher/subscriber rules. Sensitive owner data is not placed in broad broadcasts. Per-connection authorization caches are invalidated on sender disappearance, disconnect, bus/service restart, credential or policy change, session binding change and lock-barrier completion. Owner-sensitive operations are rechecked at the protected side-effect/commit boundary.
+
+The initial [D-Bus/SELinux authorization matrix](../interfaces/dbus/dbus-selinux-authorization-matrix.json) covers the initial Identity & Profile, Session Manager and Authentication Service contracts only; it is not a complete inventory of every TALKEN method. New privileged interfaces must add method rows before implementation or exposure.
+
 ### 4.5 Client libraries
 
 TALKEN SHOULD provide generated or maintained client libraries for stable service APIs.
@@ -394,6 +406,11 @@ Production diagnostics MUST be exportable through an owner-authorized and privac
 - **SRV-042:** Sensor and location results MUST expose relevant units, coordinate frames, timestamps, validity, provenance, and accuracy/uncertainty metadata where supported.
 - **SRV-043:** Sensor Service MUST arbitrate concurrent sampling requests and enforce rate, duration, batching, background, and wakeup policy.
 - **SRV-044:** Location Service MUST distinguish GNSS, network-derived, assisted, and sensor-fused results and MUST NOT present stale or degraded results as fresh precise fixes.
+- **SRV-051:** Every privileged D-Bus method MUST have an explicit method-level caller-class allowlist and receiver-side authorization rule; a missing matrix entry means deny.
+- **SRV-052:** Privileged service caller identity MUST be derived from the actual unique sender and bus-provided UID/SELinux label; caller-supplied identity arguments are not proof and PID is supplementary only.
+- **SRV-053:** D-Bus routing policy, SELinux MAC and receiver-side authorization MUST be applied as independent layers for privileged IPC.
+- **SRV-054:** Portals MUST bind app package/publisher identity to the live sandbox caller using trusted Package Manager/runtime metadata and pass only a scoped request to the privileged backend.
+- **SRV-055:** Signals, properties and ObjectManager enumeration MUST have explicit authorized publisher/subscriber policy and MUST NOT bypass method-level access control.
 
 ## 13. Open decisions and required validation
 
@@ -430,6 +447,7 @@ The service architecture can be promoted to an implementation baseline when:
 
 - [D-Bus Specification](https://dbus.freedesktop.org/doc/dbus-specification.html)
 - [D-Bus API Design Guidelines](https://dbus.freedesktop.org/doc/dbus-api-design.html)
+- [ADR-0040 — D-Bus Sender Authorization and Service Access Control](decisions/ADR-0040-dbus-sender-authorization-and-service-access-control.md)
 - [systemd Service Manager](https://www.freedesktop.org/software/systemd/man/latest/systemd.html)
 - [NetworkManager Reference Manual](https://networkmanager.pages.freedesktop.org/NetworkManager/NetworkManager/)
 - [ModemManager Reference Manual](https://freedesktop.org/software/ModemManager/doc/latest/)

@@ -161,6 +161,16 @@ The exact settings MUST be validated per service. A hardening directive that dis
 
 systemd sandboxing does not replace SELinux, kernel hardening, or service-level authorization.
 
+### 6.5 D-Bus sender authorization
+
+The common sender-identity and service-access baseline is [ADR-0040](decisions/ADR-0040-dbus-sender-authorization-and-service-access-control.md), with its [machine-readable policy](../interfaces/dbus/authorization-baseline.json) and [human-readable contract](../interfaces/dbus/authorization-baseline.md).
+
+Every privileged service uses three independent enforcement layers: D-Bus routing policy, SELinux mandatory access control and receiver-side method authorization. The destination service remains authoritative for its own methods. It derives callers from the actual unique D-Bus sender and bus/kernel-provided Unix UID and SELinux security label; PID is supplementary only. Caller-supplied UID/PID/service/app/owner/session/authenticated fields are never identity proof.
+
+D-Bus policy restricts destination/interface/member and well-known-name ownership. SELinux independently constrains process-domain communication and resource access. The receiver applies a per-method caller-class allowlist, current operation/data scope and authoritative owner/session state, then re-checks before a protected side effect or commit. Unknown, stale or unavailable identity/context fails closed.
+
+Installable apps use portal frontends. The portal resolves package/publisher identity from the trusted Package Manager and the sandbox/runtime binding to the actual live caller; it does not trust app-supplied IDs. The privileged backend separately authenticates the portal's own system-bus sender. Signals, PropertiesChanged and readable properties are protected data paths and follow the same subscriber/data-class policy as methods.
+
 ### 6.4 Kernel attack-surface reduction
 
 Production kernel configuration SHOULD disable unused protocols, filesystems, drivers, debug facilities, and interfaces. Kernel self-protection features supported by the selected LTS kernel SHOULD be enabled and validated.
@@ -303,6 +313,11 @@ A documented vulnerability-reporting contact, triage process, severity policy, p
 - **SEC-022:** Security-sensitive functions MUST have documented threat assumptions and verification tests.
 - **SEC-023:** Camera capture MUST be permission-mediated, denied in BFU, indicated by system-owned active-use UI, and promptly terminated when authorization is revoked.
 - **SEC-024:** Location and sensitive/high-rate sensor access MUST be permission-mediated, attributable to authenticated application identity, denied to ordinary apps in BFU, revocable, and privacy-preserving in logs and diagnostics.
+- **SEC-040:** Every privileged D-Bus method MUST have an explicit caller-class/method allowlist and receiver-side authorization rule before implementation or exposure.
+- **SEC-041:** Privileged D-Bus caller identity MUST be derived from the actual unique sender and bus/kernel-provided UID and SELinux label; PID is supplementary and caller-supplied identity fields MUST NOT be trusted.
+- **SEC-042:** D-Bus routing policy, SELinux MAC and receiver-side authorization MUST remain independent enforcement layers; none replaces the others.
+- **SEC-043:** Installable app identity used by portals MUST be bound to the live sandbox caller and verified Package Manager publisher metadata, never to a caller-supplied app ID or publisher claim.
+- **SEC-044:** D-Bus signals, properties and ObjectManager enumeration exposing protected data MUST have explicit authorized publisher/subscriber rules and MUST NOT bypass method authorization.
 
 ## 15. Open decisions and required validation
 
@@ -337,6 +352,7 @@ The security architecture can be promoted to an implementation baseline when:
 
 - [Linux Kernel Self-Protection](https://docs.kernel.org/security/self-protection.html)
 - [SELinux Architecture — Red Hat Documentation](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html/using_selinux/getting-started-with-selinux)
+- [ADR-0040 — D-Bus Sender Authorization and Service Access Control](decisions/ADR-0040-dbus-sender-authorization-and-service-access-control.md)
 - [Linux dm-verity](https://docs.kernel.org/admin-guide/device-mapper/verity.html)
 - [Linux fscrypt](https://docs.kernel.org/filesystems/fscrypt.html)
 - [Linux Kernel Key Retention Service](https://docs.kernel.org/security/keys/core.html)

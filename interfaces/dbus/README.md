@@ -2,6 +2,14 @@
 
 This directory contains canonical D-Bus Object Introspection XML for TALKEN system services. XML is the machine-readable API contract. Companion documentation defines authorization, data classification, method errors, persistence semantics and implementation constraints that D-Bus introspection XML does not fully express.
 
+## Common sender authorization baseline
+
+All privileged TALKEN D-Bus interfaces follow [ADR-0040 — D-Bus Sender Authorization and Service Access Control](../../SPEC/decisions/ADR-0040-dbus-sender-authorization-and-service-access-control.md), the [machine-readable baseline](authorization-baseline.json) and [human-readable contract](authorization-baseline.md).
+
+The receiver authenticates the actual unique D-Bus sender and bus/kernel-provided Unix UID and SELinux label; PID is supplementary only. D-Bus routing policy, SELinux MAC and receiver-side method authorization are independent layers. The existing [method authorization matrix](dbus-selinux-authorization-matrix.json) covers the initial Identity & Profile, Session Manager and Authentication contracts only; every new privileged method must be added before exposure. Signals and properties require explicit subscriber rules too.
+
+Installable-app identity is derived by the trusted portal from the live sandbox/runtime connection and Package Manager package/publisher metadata. The privileged backend authenticates the portal's own system-bus sender and applies its own method allowlist. Caller-supplied app IDs or publisher strings are never proof.
+
 ## Naming and compatibility
 
 The initial Identity & Profile Service contract uses:
