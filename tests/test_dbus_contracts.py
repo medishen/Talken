@@ -761,7 +761,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         model = json.loads(
             (INTERFACE_DIR / "service-process-isolation-model.json").read_text(encoding="utf-8")
         )
-        self.assertEqual(model["decision_status"], "ACCEPTED")
+        self.assertEqual(model["decision_status"], "PROPOSED")
         self.assertFalse(model["evidence_boundary"]["implementation_present"])
         self.assertFalse(model["evidence_boundary"]["systemd_units_present"])
         self.assertFalse(model["evidence_boundary"]["selinux_policy_present"])
@@ -814,7 +814,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         model = json.loads(
             (INTERFACE_DIR / "service-lifecycle-readiness-contract.json").read_text(encoding="utf-8")
         )
-        self.assertEqual(model["decision_status"], "PROPOSED")
+        self.assertEqual(model["decision_status"], "ACCEPTED")
         self.assertFalse(model["evidence_boundary"]["implementation_present"])
         self.assertFalse(model["evidence_boundary"]["systemd_units_present"])
         self.assertEqual(model["evidence_boundary"]["g0"], "BLOCKED")
@@ -1023,7 +1023,7 @@ class PowerManagerDbusContractTests(unittest.TestCase):
         self.assertIn("normal", policy)
         self.assertIn("low_power", policy)
         self.assertIn("thermal_protection", policy)
-        self.assertIn("not user-selectable", policy)
+        self.assertIn("cannot be selected by the user", policy)
         self.assertIn("overrides", policy)
 
     def test_suspend_requires_authoritative_guards_and_no_live_inhibitor(self) -> None:
@@ -1031,7 +1031,7 @@ class PowerManagerDbusContractTests(unittest.TestCase):
             "critical participant",
             "authenticated update",
             "owner-data reset",
-            "no unexpired",
+            "no valid inhibitor remains",
             "wake source",
             "supported by the selected board/driver",
         )
@@ -1041,13 +1041,13 @@ class PowerManagerDbusContractTests(unittest.TestCase):
     def test_inhibitors_are_sender_bound_bounded_and_expiring(self) -> None:
         policy = self.documentation.lower()
         for phrase in (
-            "bounded lease",
-            "unique dbus sender",
+            "bounded suspend-inhibitor lease",
+            "unique d-bus sender",
             "peer credentials",
-            "monotonic clock",
-            "no indefinite",
-            "expires automatically",
-            "ordinary applications",
+            "monotonic expiry",
+            "indefinite leases",
+            "expiry or explicit release",
+            "installable applications",
         ):
             self.assertIn(phrase, policy)
 
@@ -1057,10 +1057,10 @@ class PowerManagerDbusContractTests(unittest.TestCase):
             "prepare/suspend rejection",
             "a failed resume",
             "power manager restart begins not-ready",
-            "suspend is denied",
+            "denies new suspend requests",
         ):
             self.assertIn(phrase, policy)
-        self.assertIn("hardware protection remains authoritative", policy)
+        self.assertIn("independent electrical/thermal protection always wins", policy)
         self.assertIn("bounded backoff", policy)
 
 
@@ -1077,11 +1077,11 @@ class PowerManagerDbusContractTests(unittest.TestCase):
 
     def test_interface_never_grants_applications_raw_power_control(self) -> None:
         policy = self.documentation.lower()
-        self.assertIn("ordinary applications", policy)
+        self.assertIn("installable applications", policy)
         self.assertIn("must not call this interface", policy)
         self.assertIn("does not expose pmic registers", policy)
         self.assertIn("runtime d-bus", policy)
-        self.assertIn("does not claim", policy)
+        self.assertIn("do not claim a running service or hardware validation", policy)
 
 
 if __name__ == "__main__":

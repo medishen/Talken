@@ -54,7 +54,7 @@ class ServiceReadinessMatrixTests(unittest.TestCase):
             facades["settings-ui-api"]["classification"],
             "client-facade-not-authoritative-service",
         )
-        self.assertIn("no independent policy/data owner", facades["settings-ui-api"]["rule"])
+        self.assertIn("no independent policy/data owner", facades["settings-ui-api"]["rule"].lower())
 
     def test_provider_failure_is_capability_scoped_not_global(self) -> None:
         telephony = next(item for item in self.matrix["services"] if item["id"] == "telephony")
@@ -62,7 +62,7 @@ class ServiceReadinessMatrixTests(unittest.TestCase):
         audio = next(item for item in self.matrix["services"] if item["id"] == "audio-policy")
         self.assertIn("must not disable local services", telephony["isolation"])
         self.assertIn("must not affect Telephony", camera["isolation"])
-        self.assertIn("does not terminate Telephony", audio["isolation"])
+        self.assertIn("must not terminate Telephony call control", audio["isolation"].lower())
         key_broker = next(item for item in self.matrix["services"] if item["id"] == "key-broker")
         self.assertIn("must not cause Authentication to claim unlocked", key_broker["isolation"])
 
