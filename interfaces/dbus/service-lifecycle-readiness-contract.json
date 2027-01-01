@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "decision_status": "PROPOSED",
+  "decision_status": "ACCEPTED",
   "title": "TALKEN critical service lifecycle and readiness contract",
   "evidence_boundary": {
     "level": "architecture-design-and-static-contract-only",
@@ -291,9 +291,20 @@
   "open_items": [
     "Numeric start/readiness/dependency/shutdown deadlines and watchdog intervals.",
     "Exact systemd unit types, dependencies, watchdog configuration and restart limits on pinned Yocto release.",
-    "Exact health transport/API and access policy from SPEC/27.",
-    "Per-service optional capability taxonomy and user-visible degraded behavior.",
     "Crash recovery and storage fsync semantics for each service-owned store.",
     "Runtime test harness and target-device evidence; all TC-LIFE scenarios are planned only."
-  ]
+  ],
+  "service_readiness_matrix": {
+    "canonical_json": "interfaces/dbus/service-readiness-matrix.json",
+    "human_readable": "interfaces/dbus/service-readiness-matrix.md",
+    "logical_service_count": 24,
+    "status": "ACCEPTED"
+  },
+  "health_interface": {
+    "canonical_xml": "interfaces/dbus/org.talken.Health1.Service.xml",
+    "companion_contract": "interfaces/dbus/service-health-contract.md",
+    "interface": "org.talken.Health1.Service",
+    "object_path": "/org/talken/Health1/Service",
+    "purpose": "read-only observational health; never authorization"
+  }
 }
