@@ -28,7 +28,7 @@ This document does not select a visual design, hardware privacy switch, biometri
 
 ### 3.1 Policy authority
 
-- Permission / Portal Broker is authoritative for application grants, caller identity binding, scope, duration and revocation.
+- Permission / Portal Broker is authoritative for application grants, caller identity binding, scope, duration and revocation. Caller identity for a portal request is derived from the live sandbox/process connection and trusted Package Manager metadata; services MUST NOT trust app IDs or publisher strings supplied as request arguments. Privileged backend services authenticate the portal's own D-Bus sender under [ADR-0040](decisions/ADR-0040-dbus-sender-authorization-and-service-access-control.md).
 - Camera Service, Audio Policy Service/PipeWire policy, Location Service, Sensor Service, Connectivity Service, Clipboard broker (if implemented), and other domain owners are authoritative for actual resource/session state.
 - Authentication Service and Key Broker enforce owner authentication and protected-data access.
 - Notification Service owns notification delivery/history; the shell owns presentation.
@@ -263,6 +263,8 @@ The permission and dashboard experience MUST support localization, RTL layouts a
 - **PRV-013:** The system MUST NOT expose a global device ID or raw hardware/subscriber identifiers to ordinary apps; exceptional releases MUST be purpose- and caller-scoped under ADR-0039.
 - **PRV-014:** Wi-Fi/Bluetooth selection and nearby-device metadata MUST be mediated by trusted portals; broad scan results and persistent BSSID/MAC history are not available to ordinary apps by default.
 - **PRV-015:** Local privacy history MAY use a protected local package reference for owner attribution, but this reference MUST NOT enter default remote telemetry, metrics, traces, crash records or diagnostic exports.
+- **PRV-016:** Permission and portal decisions MUST bind to the actual live caller and verified package/publisher identity from the trusted runtime; caller-supplied app identifiers MUST NOT authorize access.
+- **PRV-017:** Any privileged backend call from a portal MUST independently authenticate the portal's D-Bus sender and apply receiver-side method authorization; a portal grant is limited to its named capability and resource scope.
 
 ## 13. Open decisions
 
@@ -305,6 +307,7 @@ The permission and dashboard experience MUST support localization, RTL layouts a
 - [20 — Connectivity and Network Security Architecture](20-connectivity-and-network-security-architecture.md)
 - [ADR-0018 — Privacy Controls and Permission Transparency](decisions/ADR-0018-privacy-controls-and-permission-transparency.md)
 - [ADR-0039 — Purpose-Scoped Device and Application Identifiers](decisions/ADR-0039-purpose-scoped-device-and-application-identifiers.md)
+- [ADR-0040 — D-Bus Sender Authorization and Service Access Control](decisions/ADR-0040-dbus-sender-authorization-and-service-access-control.md)
 - Issues #47, #101, #112 and the Stage 21 implementation/validation issues.
 
 

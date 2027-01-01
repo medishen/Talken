@@ -479,6 +479,8 @@ Any request that requires personal content or raw memory must be separately just
 - Diagnostic bundle manifest and content digests SHOULD be authenticated by the export mechanism.
 - No universal support credential, remote shell or hidden diagnostics bypass is created.
 
+A privileged D-Bus authorization audit event records only the bounded caller service class, interface/member, allow/deny outcome, stable reason code and short-lived correlation ID. It MUST NOT log the raw D-Bus credential map, Unix UID/PID, SELinux context string, owner/profile ID, app-install ID, credentials, keys or private method arguments. The common sender/receiver policy is defined by [ADR-0040](decisions/ADR-0040-dbus-sender-authorization-and-service-access-control.md).
+
 ## 16. Power and performance overhead
 
 Normal observability is expected to be low overhead.
@@ -581,6 +583,7 @@ Symbols, build manifests, SBOM, provenance and release artifact digests from Sta
 - **OBS-038:** Diagnostics MUST NOT interfere with emergency calling, authentication, security enforcement, update/recovery or safety protections.
 - **OBS-039:** Every service's diagnostic data fields MUST have a documented classification and owner.
 - **OBS-040:** TALKEN MUST NOT claim observability, crash capture, tamper evidence or support access is implemented/secure without retained test evidence.
+- **OBS-043:** D-Bus authorization audit records MUST use bounded caller classes and event fields; raw credential maps, Unix UID/PID, SELinux labels, owner IDs, secrets and private arguments MUST NOT be logged.
 
 ## 20. Validation plan
 
@@ -644,6 +647,7 @@ Tests must be repeated on the selected Yocto release, systemd version, kernel, f
 - [26 — Testing Strategy, Quality Assurance and Verification Engineering](26-testing-strategy-quality-assurance-and-verification-engineering.md)
 - [ADR-0024 — Observability, Diagnostics, Logging and Crash Reporting](decisions/ADR-0024-observability-diagnostics-logging-and-crash-reporting.md)
 - [ADR-0039 — Purpose-Scoped Device and Application Identifiers](decisions/ADR-0039-purpose-scoped-device-and-application-identifiers.md)
+- [ADR-0040 — D-Bus Sender Authorization and Service Access Control](decisions/ADR-0040-dbus-sender-authorization-and-service-access-control.md)
 - [Issue #31 — Production debug, service and authenticated recovery](https://github.com/medishen/Talken/issues/31)
 - [Issue #40 — Privacy-preserving device and application identifier APIs](https://github.com/medishen/Talken/issues/40)
 - [Issue #54 — Service health, readiness, restart and degraded-mode contracts](https://github.com/medishen/Talken/issues/54)

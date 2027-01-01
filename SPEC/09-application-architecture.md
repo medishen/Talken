@@ -180,13 +180,15 @@ Production applications MUST remain confined by SELinux. The project MUST valida
 
 A generic unconfined application domain is prohibited. If the chosen Flatpak integration cannot maintain the required SELinux boundary, the integration is not production-ready and must be fixed or reconsidered through an ADR.
 
-### 6.3 System bus and IPC
-
 Applications MUST NOT receive unrestricted system-bus access.
 
 Applications SHOULD communicate with TALKEN system capabilities through portal APIs and documented client libraries. The privileged service APIs and logical ownership rules behind those portals are defined in [10 — System Services Architecture](10-system-services-architecture.md). The host portal/backend performs caller identity checks and authorization. A sandboxed app's ability to connect to a D-Bus endpoint is not itself a permission.
 
 Unrelated applications MUST NOT receive one another's private D-Bus names or sensitive message payloads.
+
+The application identity used by a portal is derived from the live caller context: actual session-bus unique sender, bus/kernel credentials and SELinux label, plus the trusted sandbox/runtime mapping to the Package Manager's installed package ID and verified publisher/signing record. The app MUST NOT supply its own package ID, publisher, UID/PID or SELinux label as proof. PID is supplementary only. If the selected runtime cannot reliably bind the live connection to the installed package identity, the portal denies the request rather than falling back to a caller claim.
+
+When a portal calls a privileged backend on the system bus, the backend independently authenticates the portal's unique sender, Unix UID and SELinux label and applies its own per-method caller allowlist. The app receives only the capability-scoped result or resource handle; a portal grant never gives it direct backend credentials or privileged system-bus access. These rules follow [ADR-0040](decisions/ADR-0040-dbus-sender-authorization-and-service-access-control.md).
 
 ### 6.4 Brokered host access
 
@@ -383,6 +385,11 @@ A package signature is a statement about package origin/integrity under a config
 - **APP-033:** Application package identity and publisher/signing identity MUST remain local sandbox attribution and MUST NOT be treated as a remote device identity.
 - **APP-034:** Wi-Fi/Bluetooth discovery and selection MUST be mediated by trusted portals; full raw scans and persistent nearby-device histories MUST NOT be exposed to ordinary apps by default.
 - **APP-035:** Any approved remote device-authentication use MUST be brokered with a distinct pairwise relying-party-scoped credential; apps MUST NOT receive the root device key/certificate or a global device ID.
+- **APP-036:** A portal MUST derive application identity from the actual live sandbox/process/connection context and trusted Package Manager installation metadata; caller-supplied app IDs or publisher claims MUST NOT be trusted.
+- **APP-037:** A privileged portal backend MUST independently authenticate the portal's actual system-bus sender, Unix UID and SELinux label and MUST enforce a per-method caller-class allowlist.
+- **APP-038:** Applications MUST NOT receive direct privileged system-bus access; portal grants MUST authorize only the named capability, resource and operation scope.
+- **APP-039:** Unknown, stale or unresolvable app/process/package bindings MUST fail closed without a fallback to caller-provided identity.
+- **APP-040:** Signals, properties and ObjectManager results exposed through portals MUST be limited to the authorized subscriber and data scope; unrelated owner data and sensitive broadcasts are prohibited.
 
 ## 13. Open decisions and required validation
 
@@ -423,6 +430,7 @@ The application architecture can be promoted to an implementation baseline when:
 - [XDG Desktop Portal API Reference](https://docs.flatpak.org/en/latest/portal-api-reference.html)
 - [OpenEmbedded Layer Index: meta-flatpak status](https://layers.openembedded.org/layerindex/branch/master/layer/meta-flatpak/)
 - [Flatpak SELinux policy package](https://packages.fedoraproject.org/pkgs/flatpak/flatpak-selinux/)
+- [ADR-0040 — D-Bus Sender Authorization and Service Access Control](decisions/ADR-0040-dbus-sender-authorization-and-service-access-control.md)
 - [08 — Data and Identity Architecture](08-data-and-identity-architecture.md)
 - [07 — Security Architecture](07-security-architecture.md)
 - [06 — Power Architecture](06-power-architecture.md)
