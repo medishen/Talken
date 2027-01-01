@@ -337,7 +337,7 @@ class ValidatorTests(unittest.TestCase):
                 'TC-DOCVAL-001,HW-001,inspection,static,planned,QA,,"Checks parsing, including quoted commas"',
             ]
             (tests_dir / "traceability.csv").write_text(
-                "\\n".join(rows) + "\\n", encoding="utf-8"
+                "\n".join(rows) + "\n", encoding="utf-8"
             )
             errors, row_count, mapped = validator.validate_traceability_registry(
                 root, {"HW-001"}
@@ -356,7 +356,7 @@ class ValidatorTests(unittest.TestCase):
                 "TC-DOCVAL-001,HW-001,inspection,static,planned,QA,,Note with, unquoted comma",
             ]
             (tests_dir / "traceability.csv").write_text(
-                "\\n".join(rows) + "\\n", encoding="utf-8"
+                "\n".join(rows) + "\n", encoding="utf-8"
             )
             errors, row_count, mapped = validator.validate_traceability_registry(
                 root, {"HW-001"}
