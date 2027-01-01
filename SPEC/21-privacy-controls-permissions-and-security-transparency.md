@@ -97,6 +97,16 @@ Revocation MUST:
 
 App update MUST NOT silently expand capability access. A new capability or materially broader purpose requires owner review. App removal revokes all app grants. Reinstall behavior and retained data are governed by application identity and owner data-retention policy.
 
+### 5.5 Application installation identity and permission grants
+
+Application permission grants are bound to the verified package/signer trust, OS per-install ID, runtime identity, named capability, purpose, resource scope, access mode, duration and policy generation under [ADR-0041](decisions/ADR-0041-application-identity-sandbox-and-permission-grants.md).
+
+A package manifest or finish-args permission is only a request, not a grant. Package Manager verifies the signed remote commit and signer trust; the portal derives the app from the actual live sandbox connection and trusted runtime mapping. Host UID alone is not app identity. If signer, installation, runtime/MCS binding or grant generation is stale or unknown, sensitive access is denied.
+
+Grants default to DENIED/PROMPT_REQUIRED. One-shot, while-in-use and time-bounded scopes are preferred. Persistent sensitive grants require an explicit reviewed purpose and owner choice. Updates by the same signer preserve only existing scoped grants; new capabilities require review. A signer change blocks activation pending trust review. Reinstall receives a new install ID and MCS pair, and grants are not restored.
+
+Revocation blocks new operations, invalidates handles and stops service-owned streams. Already transferred ordinary file descriptors may remain open until closed or the app process terminates; high-risk paths must use revocable broker handles or process termination and must not claim universal instant FD revocation. Uninstall stops processes and revokes grants; retained data is quarantined until verified same-signer reinstall and trusted migration.
+
 ### 5.4 Permission categories
 
 The UI and policy catalogue SHOULD cover, where supported:
@@ -265,6 +275,11 @@ The permission and dashboard experience MUST support localization, RTL layouts a
 - **PRV-015:** Local privacy history MAY use a protected local package reference for owner attribution, but this reference MUST NOT enter default remote telemetry, metrics, traces, crash records or diagnostic exports.
 - **PRV-016:** Permission and portal decisions MUST bind to the actual live caller and verified package/publisher identity from the trusted runtime; caller-supplied app identifiers MUST NOT authorize access.
 - **PRV-017:** Any privileged backend call from a portal MUST independently authenticate the portal's D-Bus sender and apply receiver-side method authorization; a portal grant is limited to its named capability and resource scope.
+- **PRV-018:** Application grants MUST bind verified app/signer trust, per-install identity, capability, purpose, resource scope, access mode, duration and policy generation.
+- **PRV-019:** Package permission declarations MUST NOT themselves grant access; actual runtime caller binding and current broker grant are required.
+- **PRV-020:** New capabilities requested by an update MUST require owner review; signer/remote trust changes MUST block activation pending authenticated review.
+- **PRV-021:** Reinstall MUST receive a new install ID/MCS pair and MUST NOT restore old permission grants, even when app data retention was selected.
+- **PRV-022:** Revocation MUST block new operations and stop/revoke service-owned streams/handles where supported; limitations of already transferred raw file descriptors MUST be disclosed accurately.
 
 ## 13. Open decisions
 
