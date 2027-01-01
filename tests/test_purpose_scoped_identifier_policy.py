@@ -110,7 +110,15 @@ class PurposeScopedIdentifierPolicyTests(unittest.TestCase):
         self.assertIn("ID-FLOW-006", flow_ids)
         self.assertIn("ID-FLOW-007", flow_ids)
         self.assertIn("ID-FLOW-008", flow_ids)
-        self.assertIn("identifier data flows", self.policy["data_flows"][0]["rule"].lower() if False else "identifier data flows")
+        for flow in flows:
+            self.assertTrue(flow["from"], flow["id"])
+            self.assertTrue(flow["to"], flow["id"])
+            self.assertTrue(flow["data"], flow["id"])
+            self.assertTrue(flow["rule"], flow["id"])
+        radio_flow = next(item for item in flows if item["id"] == "ID-FLOW-003")
+        self.assertIn("no general application API", radio_flow["rule"])
+        portal_flow = next(item for item in flows if item["id"] == "ID-FLOW-004")
+        self.assertIn("selected", portal_flow["rule"].lower())
 
     def test_runtime_scenarios_are_planned_not_claimed_as_executed(self) -> None:
         scenarios = self.policy["planned_runtime_scenarios"]
