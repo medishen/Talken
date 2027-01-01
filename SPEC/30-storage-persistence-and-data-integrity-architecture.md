@@ -152,7 +152,7 @@ The normative policy is [ADR-0038 — Portable Backup, Restore, Owner Reset and 
 
 ### 7.1 Backup/export
 
-Local-first remains the baseline; no cloud backup is mandatory. Export is owner-initiated, AFU + interactive UNLOCKED, category-selectable, encrypted before writing to destination, versioned and integrity-verified. The selected portable archive uses Argon2id v1.3 (RFC 9106 memory-constrained profile) and chunked AES-256-GCM. Its clear header contains only non-personal cryptographic/framing parameters; manifest, categories, record names and data are encrypted.
+Local-first remains the baseline; no cloud backup is mandatory. Export is owner-initiated, AFU + interactive UNLOCKED, category-selectable, encrypted before writing to destination, versioned and integrity-verified. The selected portable archive uses RFC 9580 OpenPGP v6 (Argon2 S2K + AES-128-OCB) around a POSIX PAX archive. PAX manifest, categories, record names and data are encrypted; only the standard OpenPGP packet/S2K metadata is visible.
 
 Export is logical and domain-owned, not a raw filesystem/database/device image. It excludes DE/CE/K_AUTH, wrapped key objects, owner credentials/verifiers, device identity keys/certificates as continuity credentials, boot/update/recovery keys, SIM/eSIM secrets, sessions, app grants, caches and crash data. The user is told that losing the export passphrase makes the archive unrecoverable and that exported copies remain outside device reset authority.
 
