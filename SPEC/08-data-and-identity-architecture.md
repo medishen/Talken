@@ -123,9 +123,7 @@ Privileged device-management actions are exposed through narrow system services 
 
 ### 5.2 Biometrics
 
-Biometric authentication is **not required for the first-generation baseline**.
-
-It MAY be added as a convenience factor only after the hardware-backed matching and key-release architecture is evaluated. Biometrics MUST NOT be the only recovery mechanism or be treated as a replaceable secret equivalent to a passphrase.
+Biometrics are NOT REQUIRED and are not selected for the first-generation baseline. Any later biometric option must follow [ADR-0035](decisions/ADR-0035-local-owner-credential-and-authentication-throttling.md): it may be a convenience activation factor only, must be bound to a protected physical authenticator, must retain a usable non-biometric alternative, and must be evaluated for presentation-attack detection, accuracy, retry limits and privacy. A biometric characteristic alone MUST NOT release owner keys. Biometrics do not replace the owner PIN/passphrase or the separately defined recovery flow.
 
 ### 5.3 First Unlock and After First Unlock
 
