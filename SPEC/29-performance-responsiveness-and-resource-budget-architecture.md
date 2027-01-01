@@ -592,7 +592,7 @@ For each selected WKL profile, the budget derivation MUST:
 3. Identify the existing logical policy owner and domain data/state owner without transferring one service's authority to another.
 4. Identify the actual measurement source and evidence class. A service that owns a state is not automatically the calibrated measurement instrument or the owner of every budget dimension.
 5. Create one or more versioned records under §5.8, each with a named accountable human owner, reviewer, authorized approver, allocation, margin, test and evidence.
-6. Keep hardware-dependent and optional profiles conditional until the capability, platform, market and safe fixture are selected. In particular, WKL-005..WKL-012 contain hardware-dependent or optional profiles; they must not be used to imply hardware selection or v1 capability approval.
+6. Keep hardware-dependent and optional profiles conditional until the capability, platform, market and safe fixture are selected. In particular, WKL-005, WKL-006 and WKL-008..WKL-012 contain hardware-dependent or optional profiles; they must not be used to imply hardware selection or v1 capability approval.
 
 The existing Power Manager and Application Lifecycle Manager remain policy authorities only within their specified domains. The subsystem services remain authoritative for their own state and data, and the kernel/platform enforces only controls demonstrated on the pinned target. No central service is inferred to own every resource dimension.
 
