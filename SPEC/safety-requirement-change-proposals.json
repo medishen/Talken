@@ -1962,8 +1962,8 @@
         {
           "requirement_id": "RAD-023",
           "source_path": "SPEC/15-connectivity-radio-and-rf-architecture.md",
-          "source_line": 612,
-          "source_blob_sha": "1e8ff375fab339087f611e101b1d582b76d48015",
+          "source_line": 616,
+          "source_blob_sha": "a8e4b2bdedf48c2649ffb3b301e6ff1ef5890dd4",
           "source_definition": "| RAD-023 | Emergency caller-location behavior MUST be validated against each applicable launch market and operator requirement. | Emergency-service interoperability evidence |"
         },
         {
@@ -2167,8 +2167,8 @@
         {
           "requirement_id": "RAD-023",
           "source_path": "SPEC/15-connectivity-radio-and-rf-architecture.md",
-          "source_line": 612,
-          "source_blob_sha": "1e8ff375fab339087f611e101b1d582b76d48015",
+          "source_line": 616,
+          "source_blob_sha": "a8e4b2bdedf48c2649ffb3b301e6ff1ef5890dd4",
           "source_definition": "| RAD-023 | Emergency caller-location behavior MUST be validated against each applicable launch market and operator requirement. | Emergency-service interoperability evidence |"
         }
       ],
@@ -2249,8 +2249,8 @@
         {
           "requirement_id": "RAD-023",
           "source_path": "SPEC/15-connectivity-radio-and-rf-architecture.md",
-          "source_line": 612,
-          "source_blob_sha": "1e8ff375fab339087f611e101b1d582b76d48015",
+          "source_line": 616,
+          "source_blob_sha": "a8e4b2bdedf48c2649ffb3b301e6ff1ef5890dd4",
           "source_definition": "| RAD-023 | Emergency caller-location behavior MUST be validated against each applicable launch market and operator requirement. | Emergency-service interoperability evidence |"
         },
         {
