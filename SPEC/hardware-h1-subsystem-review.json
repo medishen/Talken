@@ -3,8 +3,8 @@
   "status": "PROPOSED_HARDWARE_H1_REVIEW_ROUTING_NOT_ASSURANCE_EVIDENCE",
   "prepared_on": "2027-01-01",
   "counts": {
-    "hardware_domain_h1_requirements": 149,
-    "explicit_sca_reference_count": 97,
+    "hardware_domain_h1_requirements": 147,
+    "explicit_sca_reference_count": 95,
     "hardware_domain_h1_control_reference_gaps": 52,
     "security_control_candidate_review": 15,
     "safety_regulatory_physical_review": 23,
