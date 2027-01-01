@@ -350,6 +350,14 @@ The service deployment model has four broad groups:
 
 The final number of processes and which logical services share a process are implementation decisions. Shared process placement MUST NOT collapse distinct data ownership or authorization requirements.
 
+## 10.1 Application package and runtime authority
+
+Package Manager owns signed package installation records, configured remote trust, app ID, signer key fingerprint, version/ref and commit checksum. A trusted Application Runtime Coordinator (logical responsibility, not an automatic new-daemon requirement) binds each launch to a random runtime-instance ID, the OS install ID, MCS pair, cgroup v2 scope and actual live IPC sender. Permission & Portal Broker owns the grant ledger and prompts; domain services remain authoritative for their own operations/data.
+
+The host UID identifies the owner session and is not unique per app. The trusted runtime/package identity tuple and SELinux MCS/TE label provide app-level attribution. Cgroup v2 is used for resource/lifecycle control and is not sufficient identity evidence. See [ADR-0041](decisions/ADR-0041-application-identity-sandbox-and-permission-grants.md) and the [application identity policy](application-identity-sandbox-permission-policy.md).
+
+The system MUST NOT activate an app unless the signed package, runtime binding, SELinux Enforcing/MCS constraints and private-data label are valid. Permission Broker failures or stale grant state deny sensitive capabilities. Persistent grants are exceptional and explicitly owner-approved. Updates cannot silently widen capabilities; uninstall revokes grants and handles. Retained app data remains quarantined until verified reinstall and trusted migration.
+
 ## 11. Observability and diagnostics
 
 Every service MUST expose a minimal health/readiness state to authorized diagnostic tooling.
@@ -411,6 +419,12 @@ Production diagnostics MUST be exportable through an owner-authorized and privac
 - **SRV-053:** D-Bus routing policy, SELinux MAC and receiver-side authorization MUST be applied as independent layers for privileged IPC.
 - **SRV-054:** Portals MUST bind app package/publisher identity to the live sandbox caller using trusted Package Manager/runtime metadata and pass only a scoped request to the privileged backend.
 - **SRV-055:** Signals, properties and ObjectManager enumeration MUST have explicit authorized publisher/subscriber policy and MUST NOT bypass method-level access control.
+- **SRV-056:** Package Manager MUST persist verified Flatpak remote signer, app ID, architecture/ref and signed commit provenance before activation.
+- **SRV-057:** Application Runtime Coordinator MUST bind live sandbox instances to install ID, package/signer trust, MCS pair, process scope and actual IPC sender credentials.
+- **SRV-058:** Permission & Portal Broker grants MUST be capability-, purpose-, resource-, duration- and install-generation-scoped; receiver services remain authoritative.
+- **SRV-059:** Sensitive capability access MUST fail closed when the grant store, caller binding, SELinux enforcement or MCS constraints are unavailable/unknown.
+- **SRV-060:** Revocation and uninstall MUST invalidate app grants, broker handles and runtime registration; retained data is quarantined until trusted reinstall migration.
+- **SRV-061:** New app capabilities requested by an update MUST remain denied until owner review; signer trust changes require authenticated rotation/review.
 
 ## 13. Open decisions and required validation
 
