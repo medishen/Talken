@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import build_hardware_h1_review_register as builder  # noqa: E402
+import validate_spec as validator  # noqa: E402
 CSV_PATH = ROOT / "tests" / "hardware-h1-control-gap-review.csv"
 JSON_PATH = ROOT / "SPEC" / "hardware-h1-subsystem-review.json"
 MATRIX_PATH = ROOT / "SPEC" / "security-control-allocation-and-verification-matrix.json"
@@ -21,6 +22,12 @@ class HardwareH1ReviewTests(unittest.TestCase):
             cls.rows = list(csv.DictReader(stream))
         cls.summary = json.loads(JSON_PATH.read_text(encoding="utf-8"))
         cls.matrix = json.loads(MATRIX_PATH.read_text(encoding="utf-8"))
+        cls.canonical_requirement_ids: set[str] = set()
+        for document in sorted((ROOT / "SPEC").glob("[0-9][0-9]-*.md")):
+            for line in document.read_text(encoding="utf-8").splitlines():
+                identifier = validator.parse_requirement_definition(line)
+                if identifier is not None:
+                    cls.canonical_requirement_ids.add(identifier)
 
     def test_generated_outputs_match_builder(self) -> None:
         rows, summary = builder.build_outputs()
@@ -56,6 +63,12 @@ class HardwareH1ReviewTests(unittest.TestCase):
             self.assertTrue(candidates.issubset(known), row["requirement_id"])
             self.assertEqual(bool(candidates), row["review_lane"] == "SECURITY_CONTROL_CANDIDATE_REVIEW")
             self.assertEqual(row["review_state"], "UNREVIEWED_CANDIDATE_ROUTING")
+
+    def test_non_security_assurance_references_exist_in_canonical_spec(self) -> None:
+        for row in self.rows:
+            references = set(filter(None, row["non_security_assurance_references"].split(";")))
+            unknown = references - self.canonical_requirement_ids
+            self.assertFalse(unknown, f"{row['requirement_id']}: unknown assurance references {sorted(unknown)}")
 
     def test_source_fields_and_phase_gates_are_preserved(self) -> None:
         with (ROOT / "tests" / "h1-security-review-crosswalk.csv").open(encoding="utf-8-sig", newline="") as stream:
