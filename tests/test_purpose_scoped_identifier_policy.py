@@ -77,7 +77,7 @@ class PurposeScopedIdentifierPolicyTests(unittest.TestCase):
 
     def test_exceptional_identifier_release_is_authoritative_and_purpose_scoped(self) -> None:
         release = self.policy["permissions_and_retention"]["identifier_release"]
-        self.assertIn("actual trusted caller principal", " ".join(release["required_checks"]))
+        self.assertIn("actual caller identity derived from the trusted platform/sandbox principal", " ".join(release["required_checks"]))
         self.assertIn("caller-supplied app ID", " ".join(release["non_authorization_inputs"]))
         self.assertIn("receiver-side method", self.adr)
 
