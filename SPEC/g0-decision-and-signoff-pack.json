@@ -188,7 +188,7 @@
           "execution_or_pass_claimed": false
         }
       },
-      "closure_evidence": "CI run #186 passed structural tests; traceability remains incomplete and must receive an explicit evidence-backed disposition."
+      "closure_evidence": "CI run #53163653475 passed structural specification validation and 283 static/unit tests on the repaired 33-row traceability registry (19 unique mapped IDs, 792 unmapped). G0-006 remains PARTIAL because traceability is incomplete; planned scenarios are not execution evidence."
     },
     {
       "id": "G0-007",
