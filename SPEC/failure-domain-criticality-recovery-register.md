@@ -83,7 +83,7 @@ The proposed baseline allows at most one automatic retry for a classified transi
 | OPEN-006 | Independent hardware safety behavior | Requires selected charger/cell/PMIC/thermal/watchdog evidence |
 | OPEN-007 | Verification and evidence | Scenarios remain planned; no runtime or hardware execution is claimed |
 
-## 8. Evidence and scope boundary
+## 9. Evidence and scope boundary
 
 This register is an architecture/planning deliverable only. It does not close implementation work, approve ADR-0025, unblock G0, authorize P0, or claim product-image, QEMU, prototype or production-hardware validation. All unresolved hardware-dependent behavior remains OPEN.
 

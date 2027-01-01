@@ -66,16 +66,25 @@
       "failure_containment": "Alarm scheduling or RTC failure must not stop Telephony, Authentication, emergency calling, Update & Recovery or general system startup.",
       "recovery_profile": "power-safety",
       "automatic_recovery": {
-        "trigger": "Only the profile-specific trigger above; a process-exists signal or missing diagnostic event alone is insufficient.",
-        "action": "retain independent hardware protection and enter safe degraded policy",
+        "trigger": "RTC/wakeup provider unavailable, authoritative time uncertain, or allowlisted alarm-store integrity check fails.",
+        "action": "Mark only alarm capability unavailable; preserve schedule records; re-enumerate RTC/wakeup path only after provider generation and time authority are revalidated.",
         "deadline_ms": null,
         "deadline_status": "OPEN_PLATFORM_AND_OPERATION_SPECIFIC; must be finite before implementation",
         "retry_budget": {
           "max_automatic_retries": 1,
-          "scope": "single bounded recovery attempt; no retry for permanent, security, integrity or safety faults",
-          "numeric_value_status": "PROPOSED_POLICY_NOT_RUNTIME_VALIDATED"
+          "retry_only_for": "classified transient and idempotent operation with authoritative outcome reconciliation",
+          "never_retry": [
+            "permanent",
+            "authorization",
+            "security",
+            "integrity",
+            "safety",
+            "unknown",
+            "non-idempotent-without-durable-operation-id"
+          ],
+          "total_elapsed_time_budget": "FINITE_REQUIRED_NUMERIC_VALUE_OPEN"
         },
-        "backoff": "No immediate loop; any subsequent attempt requires supervisor rate limit and operation-specific backoff/jitter configuration (numeric values OPEN).",
+        "backoff": "Bounded exponential backoff with jitter and supervisor rate limit; numeric base/cap/window OPEN. No retry loop or synchronized retry storm.",
         "data_preservation": "Preserve all last-known committed authoritative state; never infer rollback from timeout; never format, recreate owner data, revoke/restore keys or erase data as crash recovery.",
         "idempotency": "Required for repeated coordinator/provider recovery; reuse durable operation identity or reconcile authoritative status before replay.",
         "terminal_outcomes": [
@@ -87,7 +96,9 @@
           "FAILED",
           "UNKNOWN"
         ],
-        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED"
+        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED",
+        "safe_fallback": "Never claim armed/delivered without confirmed wakeup and output completion; keep unrelated telephony/auth/recovery services available.",
+        "deadline_contract": "Every provider/process request and each recovery phase has a finite monotonic deadline and cancellation contract. Exact numeric deadline is intentionally OPEN until selected platform and representative workload measurement; no unbounded wait is permitted."
       }
     },
     {
@@ -123,16 +134,25 @@
       "failure_containment": "Catalog or remote failure must not disable installed apps, system services or the base OS.",
       "recovery_profile": "stateful-service",
       "automatic_recovery": {
-        "trigger": "Only the profile-specific trigger above; a process-exists signal or missing diagnostic event alone is insufficient.",
-        "action": "quiesce, restart conditionally, reconstruct authoritative state and reconcile in-flight operation identities",
+        "trigger": "Trusted remote signature/metadata validation fails, package backend becomes unavailable, or catalog process exits during an install transaction.",
+        "action": "Stop new catalog mutations; reconcile package transaction state from package manager; resume only with trusted metadata and verified package identity.",
         "deadline_ms": null,
         "deadline_status": "OPEN_PLATFORM_AND_OPERATION_SPECIFIC; must be finite before implementation",
         "retry_budget": {
           "max_automatic_retries": 1,
-          "scope": "single bounded recovery attempt; no retry for permanent, security, integrity or safety faults",
-          "numeric_value_status": "PROPOSED_POLICY_NOT_RUNTIME_VALIDATED"
+          "retry_only_for": "classified transient and idempotent operation with authoritative outcome reconciliation",
+          "never_retry": [
+            "permanent",
+            "authorization",
+            "security",
+            "integrity",
+            "safety",
+            "unknown",
+            "non-idempotent-without-durable-operation-id"
+          ],
+          "total_elapsed_time_budget": "FINITE_REQUIRED_NUMERIC_VALUE_OPEN"
         },
-        "backoff": "No immediate loop; any subsequent attempt requires supervisor rate limit and operation-specific backoff/jitter configuration (numeric values OPEN).",
+        "backoff": "Bounded exponential backoff with jitter and supervisor rate limit; numeric base/cap/window OPEN. No retry loop or synchronized retry storm.",
         "data_preservation": "Preserve all last-known committed authoritative state; never infer rollback from timeout; never format, recreate owner data, revoke/restore keys or erase data as crash recovery.",
         "idempotency": "Required for repeated coordinator/provider recovery; reuse durable operation identity or reconcile authoritative status before replay.",
         "terminal_outcomes": [
@@ -144,7 +164,9 @@
           "FAILED",
           "UNKNOWN"
         ],
-        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED"
+        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED",
+        "safe_fallback": "Disable remote install/update; keep installed apps enumerable and runnable.",
+        "deadline_contract": "Every provider/process request and each recovery phase has a finite monotonic deadline and cancellation contract. Exact numeric deadline is intentionally OPEN until selected platform and representative workload measurement; no unbounded wait is permitted."
       }
     },
     {
@@ -184,16 +206,25 @@
       "failure_containment": "An application crash must not restart the manager or unrelated applications; resource pressure is contained per app.",
       "recovery_profile": "stateful-service",
       "automatic_recovery": {
-        "trigger": "Only the profile-specific trigger above; a process-exists signal or missing diagnostic event alone is insufficient.",
-        "action": "quiesce, restart conditionally, reconstruct authoritative state and reconcile in-flight operation identities",
+        "trigger": "Lifecycle manager exits, runtime endpoint disappears, or cgroup/resource-control enforcement cannot be confirmed for a launch/background transition.",
+        "action": "Reject new launches/background grants; reconcile process identity and sandbox state; restart manager only after runtime and permission broker readiness return.",
         "deadline_ms": null,
         "deadline_status": "OPEN_PLATFORM_AND_OPERATION_SPECIFIC; must be finite before implementation",
         "retry_budget": {
           "max_automatic_retries": 1,
-          "scope": "single bounded recovery attempt; no retry for permanent, security, integrity or safety faults",
-          "numeric_value_status": "PROPOSED_POLICY_NOT_RUNTIME_VALIDATED"
+          "retry_only_for": "classified transient and idempotent operation with authoritative outcome reconciliation",
+          "never_retry": [
+            "permanent",
+            "authorization",
+            "security",
+            "integrity",
+            "safety",
+            "unknown",
+            "non-idempotent-without-durable-operation-id"
+          ],
+          "total_elapsed_time_budget": "FINITE_REQUIRED_NUMERIC_VALUE_OPEN"
         },
-        "backoff": "No immediate loop; any subsequent attempt requires supervisor rate limit and operation-specific backoff/jitter configuration (numeric values OPEN).",
+        "backoff": "Bounded exponential backoff with jitter and supervisor rate limit; numeric base/cap/window OPEN. No retry loop or synchronized retry storm.",
         "data_preservation": "Preserve all last-known committed authoritative state; never infer rollback from timeout; never format, recreate owner data, revoke/restore keys or erase data as crash recovery.",
         "idempotency": "Required for repeated coordinator/provider recovery; reuse durable operation identity or reconcile authoritative status before replay.",
         "terminal_outcomes": [
@@ -205,7 +236,9 @@
           "FAILED",
           "UNKNOWN"
         ],
-        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED"
+        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED",
+        "safe_fallback": "Do not launch unsandboxed; contain one app crash to that app; preserve unrelated applications.",
+        "deadline_contract": "Every provider/process request and each recovery phase has a finite monotonic deadline and cancellation contract. Exact numeric deadline is intentionally OPEN until selected platform and representative workload measurement; no unbounded wait is permitted."
       }
     },
     {
@@ -242,16 +275,25 @@
       "failure_containment": "Audio failure may degrade call media but must not terminate Telephony call control or Authentication.",
       "recovery_profile": "provider-isolated",
       "automatic_recovery": {
-        "trigger": "Only the profile-specific trigger above; a process-exists signal or missing diagnostic event alone is insufficient.",
-        "action": "mark dependent capability unavailable and perform bounded provider re-enumeration only when supported",
+        "trigger": "Audio graph/policy endpoint disappears, selected route fails, or route state diverges from authoritative call/media state.",
+        "action": "Mark only affected route unavailable; re-enumerate route and rebuild graph after provider generation changes; do not restart telephony call control.",
         "deadline_ms": null,
         "deadline_status": "OPEN_PLATFORM_AND_OPERATION_SPECIFIC; must be finite before implementation",
         "retry_budget": {
           "max_automatic_retries": 1,
-          "scope": "single bounded recovery attempt; no retry for permanent, security, integrity or safety faults",
-          "numeric_value_status": "PROPOSED_POLICY_NOT_RUNTIME_VALIDATED"
+          "retry_only_for": "classified transient and idempotent operation with authoritative outcome reconciliation",
+          "never_retry": [
+            "permanent",
+            "authorization",
+            "security",
+            "integrity",
+            "safety",
+            "unknown",
+            "non-idempotent-without-durable-operation-id"
+          ],
+          "total_elapsed_time_budget": "FINITE_REQUIRED_NUMERIC_VALUE_OPEN"
         },
-        "backoff": "No immediate loop; any subsequent attempt requires supervisor rate limit and operation-specific backoff/jitter configuration (numeric values OPEN).",
+        "backoff": "Bounded exponential backoff with jitter and supervisor rate limit; numeric base/cap/window OPEN. No retry loop or synchronized retry storm.",
         "data_preservation": "Preserve all last-known committed authoritative state; never infer rollback from timeout; never format, recreate owner data, revoke/restore keys or erase data as crash recovery.",
         "idempotency": "Required for repeated coordinator/provider recovery; reuse durable operation identity or reconcile authoritative status before replay.",
         "terminal_outcomes": [
@@ -263,7 +305,9 @@
           "FAILED",
           "UNKNOWN"
         ],
-        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED"
+        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED",
+        "safe_fallback": "Expose call-control and call-audio availability separately; preserve emergency/safety path and do not claim audio success.",
+        "deadline_contract": "Every provider/process request and each recovery phase has a finite monotonic deadline and cancellation contract. Exact numeric deadline is intentionally OPEN until selected platform and representative workload measurement; no unbounded wait is permitted."
       }
     },
     {
@@ -305,16 +349,25 @@
       "failure_containment": "Authentication failure must not stop Telephony, Update & Recovery or recovery UI; CE access remains denied.",
       "recovery_profile": "fail-closed-security",
       "automatic_recovery": {
-        "trigger": "Only the profile-specific trigger above; a process-exists signal or missing diagnostic event alone is insufficient.",
-        "action": "deny protected operation and retain locked/denied state",
+        "trigger": "Credential backend fails integrity/availability checks, rate-limit state is missing, or credential result is ambiguous.",
+        "action": "Deny unlock and retain LOCKED/BFU; recover backend only through approved provider reinitialization; require fresh credential verification.",
         "deadline_ms": null,
         "deadline_status": "OPEN_PLATFORM_AND_OPERATION_SPECIFIC; must be finite before implementation",
         "retry_budget": {
           "max_automatic_retries": 0,
-          "scope": "single bounded recovery attempt; no retry for permanent, security, integrity or safety faults",
-          "numeric_value_status": "PROPOSED_POLICY_NOT_RUNTIME_VALIDATED"
+          "retry_only_for": "classified transient and idempotent operation with authoritative outcome reconciliation",
+          "never_retry": [
+            "permanent",
+            "authorization",
+            "security",
+            "integrity",
+            "safety",
+            "unknown",
+            "non-idempotent-without-durable-operation-id"
+          ],
+          "total_elapsed_time_budget": "FINITE_REQUIRED_NUMERIC_VALUE_OPEN"
         },
-        "backoff": "No immediate loop; any subsequent attempt requires supervisor rate limit and operation-specific backoff/jitter configuration (numeric values OPEN).",
+        "backoff": "Bounded exponential backoff with jitter and supervisor rate limit; numeric base/cap/window OPEN. No retry loop or synchronized retry storm.",
         "data_preservation": "Preserve all last-known committed authoritative state; never infer rollback from timeout; never format, recreate owner data, revoke/restore keys or erase data as crash recovery.",
         "idempotency": "Required for repeated coordinator/provider recovery; reuse durable operation identity or reconcile authoritative status before replay.",
         "terminal_outcomes": [
@@ -326,7 +379,9 @@
           "FAILED",
           "UNKNOWN"
         ],
-        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED"
+        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED",
+        "safe_fallback": "No cached success, no CE key activation, no transition to AFU/UNLOCKED.",
+        "deadline_contract": "Every provider/process request and each recovery phase has a finite monotonic deadline and cancellation contract. Exact numeric deadline is intentionally OPEN until selected platform and representative workload measurement; no unbounded wait is permitted."
       }
     },
     {
@@ -362,16 +417,25 @@
       "failure_containment": "Call-history failure must not affect live call control or emergency path.",
       "recovery_profile": "stateful-service",
       "automatic_recovery": {
-        "trigger": "Only the profile-specific trigger above; a process-exists signal or missing diagnostic event alone is insufficient.",
-        "action": "quiesce, restart conditionally, reconstruct authoritative state and reconcile in-flight operation identities",
+        "trigger": "History store integrity/readiness fails, telephony event sequence has a gap, or durable commit outcome is uncertain.",
+        "action": "Keep live telephony independent; pause ingestion, reconcile by durable event/operation identity, and resume from authoritative cursor.",
         "deadline_ms": null,
         "deadline_status": "OPEN_PLATFORM_AND_OPERATION_SPECIFIC; must be finite before implementation",
         "retry_budget": {
           "max_automatic_retries": 1,
-          "scope": "single bounded recovery attempt; no retry for permanent, security, integrity or safety faults",
-          "numeric_value_status": "PROPOSED_POLICY_NOT_RUNTIME_VALIDATED"
+          "retry_only_for": "classified transient and idempotent operation with authoritative outcome reconciliation",
+          "never_retry": [
+            "permanent",
+            "authorization",
+            "security",
+            "integrity",
+            "safety",
+            "unknown",
+            "non-idempotent-without-durable-operation-id"
+          ],
+          "total_elapsed_time_budget": "FINITE_REQUIRED_NUMERIC_VALUE_OPEN"
         },
-        "backoff": "No immediate loop; any subsequent attempt requires supervisor rate limit and operation-specific backoff/jitter configuration (numeric values OPEN).",
+        "backoff": "Bounded exponential backoff with jitter and supervisor rate limit; numeric base/cap/window OPEN. No retry loop or synchronized retry storm.",
         "data_preservation": "Preserve all last-known committed authoritative state; never infer rollback from timeout; never format, recreate owner data, revoke/restore keys or erase data as crash recovery.",
         "idempotency": "Required for repeated coordinator/provider recovery; reuse durable operation identity or reconcile authoritative status before replay.",
         "terminal_outcomes": [
@@ -383,7 +447,9 @@
           "FAILED",
           "UNKNOWN"
         ],
-        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED"
+        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED",
+        "safe_fallback": "History may be marked delayed/incomplete; never fabricate call records or affect emergency/live call control.",
+        "deadline_contract": "Every provider/process request and each recovery phase has a finite monotonic deadline and cancellation contract. Exact numeric deadline is intentionally OPEN until selected platform and representative workload measurement; no unbounded wait is permitted."
       }
     },
     {
@@ -420,16 +486,25 @@
       "failure_containment": "Camera/provider crash must not affect Telephony, Authentication, Audio Policy or Recovery.",
       "recovery_profile": "provider-isolated",
       "automatic_recovery": {
-        "trigger": "Only the profile-specific trigger above; a process-exists signal or missing diagnostic event alone is insufficient.",
-        "action": "mark dependent capability unavailable and perform bounded provider re-enumeration only when supported",
+        "trigger": "Camera sensor/ISP/media graph disappears, capture provider changes incarnation, or permission/privacy state becomes stale.",
+        "action": "Stop affected capture session and invalidate handles; re-enumerate only that camera graph and re-check permission before reopening.",
         "deadline_ms": null,
         "deadline_status": "OPEN_PLATFORM_AND_OPERATION_SPECIFIC; must be finite before implementation",
         "retry_budget": {
           "max_automatic_retries": 1,
-          "scope": "single bounded recovery attempt; no retry for permanent, security, integrity or safety faults",
-          "numeric_value_status": "PROPOSED_POLICY_NOT_RUNTIME_VALIDATED"
+          "retry_only_for": "classified transient and idempotent operation with authoritative outcome reconciliation",
+          "never_retry": [
+            "permanent",
+            "authorization",
+            "security",
+            "integrity",
+            "safety",
+            "unknown",
+            "non-idempotent-without-durable-operation-id"
+          ],
+          "total_elapsed_time_budget": "FINITE_REQUIRED_NUMERIC_VALUE_OPEN"
         },
-        "backoff": "No immediate loop; any subsequent attempt requires supervisor rate limit and operation-specific backoff/jitter configuration (numeric values OPEN).",
+        "backoff": "Bounded exponential backoff with jitter and supervisor rate limit; numeric base/cap/window OPEN. No retry loop or synchronized retry storm.",
         "data_preservation": "Preserve all last-known committed authoritative state; never infer rollback from timeout; never format, recreate owner data, revoke/restore keys or erase data as crash recovery.",
         "idempotency": "Required for repeated coordinator/provider recovery; reuse durable operation identity or reconcile authoritative status before replay.",
         "terminal_outcomes": [
@@ -441,7 +516,9 @@
           "FAILED",
           "UNKNOWN"
         ],
-        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED"
+        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED",
+        "safe_fallback": "Return UNAVAILABLE/NOT_CONFIGURED; never bypass Permission Broker or expose raw device nodes.",
+        "deadline_contract": "Every provider/process request and each recovery phase has a finite monotonic deadline and cancellation contract. Exact numeric deadline is intentionally OPEN until selected platform and representative workload measurement; no unbounded wait is permitted."
       }
     },
     {
@@ -477,16 +554,25 @@
       "failure_containment": "Network loss must not disable offline owner authentication, local settings, recovery or safety functions.",
       "recovery_profile": "provider-isolated",
       "automatic_recovery": {
-        "trigger": "Only the profile-specific trigger above; a process-exists signal or missing diagnostic event alone is insufficient.",
-        "action": "mark dependent capability unavailable and perform bounded provider re-enumeration only when supported",
+        "trigger": "NetworkManager or selected link provider disappears, link state becomes stale, or a network policy request times out.",
+        "action": "Mark affected link/provider unavailable; re-enumerate link and reconcile connection state; keep local/offline capabilities active.",
         "deadline_ms": null,
         "deadline_status": "OPEN_PLATFORM_AND_OPERATION_SPECIFIC; must be finite before implementation",
         "retry_budget": {
           "max_automatic_retries": 1,
-          "scope": "single bounded recovery attempt; no retry for permanent, security, integrity or safety faults",
-          "numeric_value_status": "PROPOSED_POLICY_NOT_RUNTIME_VALIDATED"
+          "retry_only_for": "classified transient and idempotent operation with authoritative outcome reconciliation",
+          "never_retry": [
+            "permanent",
+            "authorization",
+            "security",
+            "integrity",
+            "safety",
+            "unknown",
+            "non-idempotent-without-durable-operation-id"
+          ],
+          "total_elapsed_time_budget": "FINITE_REQUIRED_NUMERIC_VALUE_OPEN"
         },
-        "backoff": "No immediate loop; any subsequent attempt requires supervisor rate limit and operation-specific backoff/jitter configuration (numeric values OPEN).",
+        "backoff": "Bounded exponential backoff with jitter and supervisor rate limit; numeric base/cap/window OPEN. No retry loop or synchronized retry storm.",
         "data_preservation": "Preserve all last-known committed authoritative state; never infer rollback from timeout; never format, recreate owner data, revoke/restore keys or erase data as crash recovery.",
         "idempotency": "Required for repeated coordinator/provider recovery; reuse durable operation identity or reconcile authoritative status before replay.",
         "terminal_outcomes": [
@@ -498,7 +584,9 @@
           "FAILED",
           "UNKNOWN"
         ],
-        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED"
+        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED",
+        "safe_fallback": "No fabricated connectivity; offline authentication, local settings and recovery remain available.",
+        "deadline_contract": "Every provider/process request and each recovery phase has a finite monotonic deadline and cancellation contract. Exact numeric deadline is intentionally OPEN until selected platform and representative workload measurement; no unbounded wait is permitted."
       }
     },
     {
@@ -534,16 +622,25 @@
       "failure_containment": "Contacts failure must not disable emergency calling, authentication or Telephony control.",
       "recovery_profile": "stateful-service",
       "automatic_recovery": {
-        "trigger": "Only the profile-specific trigger above; a process-exists signal or missing diagnostic event alone is insufficient.",
-        "action": "quiesce, restart conditionally, reconstruct authoritative state and reconcile in-flight operation identities",
+        "trigger": "CE store or key activation unavailable, contacts index/store integrity is unknown, or owner authorization becomes stale.",
+        "action": "Deny content access; reopen only after current owner authorization, Key Broker and store integrity checks succeed.",
         "deadline_ms": null,
         "deadline_status": "OPEN_PLATFORM_AND_OPERATION_SPECIFIC; must be finite before implementation",
         "retry_budget": {
           "max_automatic_retries": 1,
-          "scope": "single bounded recovery attempt; no retry for permanent, security, integrity or safety faults",
-          "numeric_value_status": "PROPOSED_POLICY_NOT_RUNTIME_VALIDATED"
+          "retry_only_for": "classified transient and idempotent operation with authoritative outcome reconciliation",
+          "never_retry": [
+            "permanent",
+            "authorization",
+            "security",
+            "integrity",
+            "safety",
+            "unknown",
+            "non-idempotent-without-durable-operation-id"
+          ],
+          "total_elapsed_time_budget": "FINITE_REQUIRED_NUMERIC_VALUE_OPEN"
         },
-        "backoff": "No immediate loop; any subsequent attempt requires supervisor rate limit and operation-specific backoff/jitter configuration (numeric values OPEN).",
+        "backoff": "Bounded exponential backoff with jitter and supervisor rate limit; numeric base/cap/window OPEN. No retry loop or synchronized retry storm.",
         "data_preservation": "Preserve all last-known committed authoritative state; never infer rollback from timeout; never format, recreate owner data, revoke/restore keys or erase data as crash recovery.",
         "idempotency": "Required for repeated coordinator/provider recovery; reuse durable operation identity or reconcile authoritative status before replay.",
         "terminal_outcomes": [
@@ -555,7 +652,9 @@
           "FAILED",
           "UNKNOWN"
         ],
-        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED"
+        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED",
+        "safe_fallback": "No cached authorization or BFU exposure; telephony/emergency call control remains independent.",
+        "deadline_contract": "Every provider/process request and each recovery phase has a finite monotonic deadline and cancellation contract. Exact numeric deadline is intentionally OPEN until selected platform and representative workload measurement; no unbounded wait is permitted."
       }
     },
     {
@@ -589,16 +688,25 @@
       "failure_containment": "Domain-specific policy remains with its owning service; Settings UI remains a client.",
       "recovery_profile": "stateful-service",
       "automatic_recovery": {
-        "trigger": "Only the profile-specific trigger above; a process-exists signal or missing diagnostic event alone is insufficient.",
-        "action": "quiesce, restart conditionally, reconstruct authoritative state and reconcile in-flight operation identities",
+        "trigger": "Configuration store fails integrity/readiness or authoritative domain service is unavailable for a setting operation.",
+        "action": "Reject or defer only the affected setting; query the domain owner and reconcile revision before retrying.",
         "deadline_ms": null,
         "deadline_status": "OPEN_PLATFORM_AND_OPERATION_SPECIFIC; must be finite before implementation",
         "retry_budget": {
           "max_automatic_retries": 1,
-          "scope": "single bounded recovery attempt; no retry for permanent, security, integrity or safety faults",
-          "numeric_value_status": "PROPOSED_POLICY_NOT_RUNTIME_VALIDATED"
+          "retry_only_for": "classified transient and idempotent operation with authoritative outcome reconciliation",
+          "never_retry": [
+            "permanent",
+            "authorization",
+            "security",
+            "integrity",
+            "safety",
+            "unknown",
+            "non-idempotent-without-durable-operation-id"
+          ],
+          "total_elapsed_time_budget": "FINITE_REQUIRED_NUMERIC_VALUE_OPEN"
         },
-        "backoff": "No immediate loop; any subsequent attempt requires supervisor rate limit and operation-specific backoff/jitter configuration (numeric values OPEN).",
+        "backoff": "Bounded exponential backoff with jitter and supervisor rate limit; numeric base/cap/window OPEN. No retry loop or synchronized retry storm.",
         "data_preservation": "Preserve all last-known committed authoritative state; never infer rollback from timeout; never format, recreate owner data, revoke/restore keys or erase data as crash recovery.",
         "idempotency": "Required for repeated coordinator/provider recovery; reuse durable operation identity or reconcile authoritative status before replay.",
         "terminal_outcomes": [
@@ -610,7 +718,9 @@
           "FAILED",
           "UNKNOWN"
         ],
-        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED"
+        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED",
+        "safe_fallback": "Never create duplicate policy state or treat Settings UI cache as authoritative.",
+        "deadline_contract": "Every provider/process request and each recovery phase has a finite monotonic deadline and cancellation contract. Exact numeric deadline is intentionally OPEN until selected platform and representative workload measurement; no unbounded wait is permitted."
       }
     },
     {
@@ -647,16 +757,25 @@
       "failure_containment": "Diagnostics failure must never block service operation, authentication, telephony, safety or recovery.",
       "recovery_profile": "stateful-service",
       "automatic_recovery": {
-        "trigger": "Only the profile-specific trigger above; a process-exists signal or missing diagnostic event alone is insufficient.",
-        "action": "quiesce, restart conditionally, reconstruct authoritative state and reconcile in-flight operation identities",
+        "trigger": "Health/event ingestion, journal storage or diagnostic exporter becomes unavailable or stale.",
+        "action": "Drop or bound non-critical diagnostics according to retention policy; restart exporter/ingestion independently and mark observations UNKNOWN/STALE.",
         "deadline_ms": null,
         "deadline_status": "OPEN_PLATFORM_AND_OPERATION_SPECIFIC; must be finite before implementation",
         "retry_budget": {
           "max_automatic_retries": 1,
-          "scope": "single bounded recovery attempt; no retry for permanent, security, integrity or safety faults",
-          "numeric_value_status": "PROPOSED_POLICY_NOT_RUNTIME_VALIDATED"
+          "retry_only_for": "classified transient and idempotent operation with authoritative outcome reconciliation",
+          "never_retry": [
+            "permanent",
+            "authorization",
+            "security",
+            "integrity",
+            "safety",
+            "unknown",
+            "non-idempotent-without-durable-operation-id"
+          ],
+          "total_elapsed_time_budget": "FINITE_REQUIRED_NUMERIC_VALUE_OPEN"
         },
-        "backoff": "No immediate loop; any subsequent attempt requires supervisor rate limit and operation-specific backoff/jitter configuration (numeric values OPEN).",
+        "backoff": "Bounded exponential backoff with jitter and supervisor rate limit; numeric base/cap/window OPEN. No retry loop or synchronized retry storm.",
         "data_preservation": "Preserve all last-known committed authoritative state; never infer rollback from timeout; never format, recreate owner data, revoke/restore keys or erase data as crash recovery.",
         "idempotency": "Required for repeated coordinator/provider recovery; reuse durable operation identity or reconcile authoritative status before replay.",
         "terminal_outcomes": [
@@ -668,7 +787,9 @@
           "FAILED",
           "UNKNOWN"
         ],
-        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED"
+        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED",
+        "safe_fallback": "Must not block primary operation, authentication, telephony, safety or recovery; no automatic network export.",
+        "deadline_contract": "Every provider/process request and each recovery phase has a finite monotonic deadline and cancellation contract. Exact numeric deadline is intentionally OPEN until selected platform and representative workload measurement; no unbounded wait is permitted."
       }
     },
     {
@@ -705,16 +826,25 @@
       "failure_containment": "Storage failure must not cause automatic format or cross-service database access.",
       "recovery_profile": "stateful-service",
       "automatic_recovery": {
-        "trigger": "Only the profile-specific trigger above; a process-exists signal or missing diagnostic event alone is insufficient.",
-        "action": "quiesce, restart conditionally, reconstruct authoritative state and reconcile in-flight operation identities",
+        "trigger": "Permission Broker, mount state, filesystem provider or scoped document handle becomes unavailable or changes generation.",
+        "action": "Invalidate affected handles; deny new access until mount, owner authorization and broker state are revalidated.",
         "deadline_ms": null,
         "deadline_status": "OPEN_PLATFORM_AND_OPERATION_SPECIFIC; must be finite before implementation",
         "retry_budget": {
           "max_automatic_retries": 1,
-          "scope": "single bounded recovery attempt; no retry for permanent, security, integrity or safety faults",
-          "numeric_value_status": "PROPOSED_POLICY_NOT_RUNTIME_VALIDATED"
+          "retry_only_for": "classified transient and idempotent operation with authoritative outcome reconciliation",
+          "never_retry": [
+            "permanent",
+            "authorization",
+            "security",
+            "integrity",
+            "safety",
+            "unknown",
+            "non-idempotent-without-durable-operation-id"
+          ],
+          "total_elapsed_time_budget": "FINITE_REQUIRED_NUMERIC_VALUE_OPEN"
         },
-        "backoff": "No immediate loop; any subsequent attempt requires supervisor rate limit and operation-specific backoff/jitter configuration (numeric values OPEN).",
+        "backoff": "Bounded exponential backoff with jitter and supervisor rate limit; numeric base/cap/window OPEN. No retry loop or synchronized retry storm.",
         "data_preservation": "Preserve all last-known committed authoritative state; never infer rollback from timeout; never format, recreate owner data, revoke/restore keys or erase data as crash recovery.",
         "idempotency": "Required for repeated coordinator/provider recovery; reuse durable operation identity or reconcile authoritative status before replay.",
         "terminal_outcomes": [
@@ -726,7 +856,9 @@
           "FAILED",
           "UNKNOWN"
         ],
-        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED"
+        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED",
+        "safe_fallback": "No broad filesystem fallback, raw mount access or automatic formatting.",
+        "deadline_contract": "Every provider/process request and each recovery phase has a finite monotonic deadline and cancellation contract. Exact numeric deadline is intentionally OPEN until selected platform and representative workload measurement; no unbounded wait is permitted."
       }
     },
     {
@@ -768,16 +900,25 @@
       "failure_containment": "A failure must not disable Authentication, Key Broker, Telephony or Update & Recovery.",
       "recovery_profile": "fail-closed-security",
       "automatic_recovery": {
-        "trigger": "Only the profile-specific trigger above; a process-exists signal or missing diagnostic event alone is insufficient.",
-        "action": "deny protected operation and retain locked/denied state",
+        "trigger": "Owner-profile store integrity/readiness fails, live session/auth binding changes, or lock-barrier drain is not acknowledged.",
+        "action": "Close protected-operation admission; retain CE locked; reconcile store and lock generation; reopen only after fresh Authentication, Key Broker and Session Manager checks.",
         "deadline_ms": null,
         "deadline_status": "OPEN_PLATFORM_AND_OPERATION_SPECIFIC; must be finite before implementation",
         "retry_budget": {
           "max_automatic_retries": 0,
-          "scope": "single bounded recovery attempt; no retry for permanent, security, integrity or safety faults",
-          "numeric_value_status": "PROPOSED_POLICY_NOT_RUNTIME_VALIDATED"
+          "retry_only_for": "classified transient and idempotent operation with authoritative outcome reconciliation",
+          "never_retry": [
+            "permanent",
+            "authorization",
+            "security",
+            "integrity",
+            "safety",
+            "unknown",
+            "non-idempotent-without-durable-operation-id"
+          ],
+          "total_elapsed_time_budget": "FINITE_REQUIRED_NUMERIC_VALUE_OPEN"
         },
-        "backoff": "No immediate loop; any subsequent attempt requires supervisor rate limit and operation-specific backoff/jitter configuration (numeric values OPEN).",
+        "backoff": "Bounded exponential backoff with jitter and supervisor rate limit; numeric base/cap/window OPEN. No retry loop or synchronized retry storm.",
         "data_preservation": "Preserve all last-known committed authoritative state; never infer rollback from timeout; never format, recreate owner data, revoke/restore keys or erase data as crash recovery.",
         "idempotency": "Required for repeated coordinator/provider recovery; reuse durable operation identity or reconcile authoritative status before replay.",
         "terminal_outcomes": [
@@ -789,7 +930,9 @@
           "FAILED",
           "UNKNOWN"
         ],
-        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED"
+        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED",
+        "safe_fallback": "Deny protected profile access; never recreate profile/key hierarchy or trust cached session state.",
+        "deadline_contract": "Every provider/process request and each recovery phase has a finite monotonic deadline and cancellation contract. Exact numeric deadline is intentionally OPEN until selected platform and representative workload measurement; no unbounded wait is permitted."
       }
     },
     {
@@ -828,16 +971,25 @@
       "failure_containment": "Provider failure must not cause Authentication to claim unlocked or cause owner data to be recreated.",
       "recovery_profile": "fail-closed-security",
       "automatic_recovery": {
-        "trigger": "Only the profile-specific trigger above; a process-exists signal or missing diagnostic event alone is insufficient.",
-        "action": "deny protected operation and retain locked/denied state",
+        "trigger": "Approved TEE/secure-element/key provider disappears, attestation/integrity fails, or a key operation has ambiguous completion.",
+        "action": "Fail closed; reconcile key inventory with provider before any repeated mutation; only reinitialize through approved provider lifecycle.",
         "deadline_ms": null,
         "deadline_status": "OPEN_PLATFORM_AND_OPERATION_SPECIFIC; must be finite before implementation",
         "retry_budget": {
           "max_automatic_retries": 0,
-          "scope": "single bounded recovery attempt; no retry for permanent, security, integrity or safety faults",
-          "numeric_value_status": "PROPOSED_POLICY_NOT_RUNTIME_VALIDATED"
+          "retry_only_for": "classified transient and idempotent operation with authoritative outcome reconciliation",
+          "never_retry": [
+            "permanent",
+            "authorization",
+            "security",
+            "integrity",
+            "safety",
+            "unknown",
+            "non-idempotent-without-durable-operation-id"
+          ],
+          "total_elapsed_time_budget": "FINITE_REQUIRED_NUMERIC_VALUE_OPEN"
         },
-        "backoff": "No immediate loop; any subsequent attempt requires supervisor rate limit and operation-specific backoff/jitter configuration (numeric values OPEN).",
+        "backoff": "Bounded exponential backoff with jitter and supervisor rate limit; numeric base/cap/window OPEN. No retry loop or synchronized retry storm.",
         "data_preservation": "Preserve all last-known committed authoritative state; never infer rollback from timeout; never format, recreate owner data, revoke/restore keys or erase data as crash recovery.",
         "idempotency": "Required for repeated coordinator/provider recovery; reuse durable operation identity or reconcile authoritative status before replay.",
         "terminal_outcomes": [
@@ -849,7 +1001,9 @@
           "FAILED",
           "UNKNOWN"
         ],
-        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED"
+        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED",
+        "safe_fallback": "Keep CE unavailable; no software-only downgrade, raw key export or false revocation/erasure claim.",
+        "deadline_contract": "Every provider/process request and each recovery phase has a finite monotonic deadline and cancellation contract. Exact numeric deadline is intentionally OPEN until selected platform and representative workload measurement; no unbounded wait is permitted."
       }
     },
     {
@@ -885,16 +1039,25 @@
       "failure_containment": "Location-provider failure must not disable Sensor Service, Telephony control or emergency OS recovery.",
       "recovery_profile": "provider-isolated",
       "automatic_recovery": {
-        "trigger": "Only the profile-specific trigger above; a process-exists signal or missing diagnostic event alone is insufficient.",
-        "action": "mark dependent capability unavailable and perform bounded provider re-enumeration only when supported",
+        "trigger": "GNSS/network location provider disappears or fix is stale, invalid or inconsistent with source generation.",
+        "action": "Mark affected source unavailable; reacquire only from approved provider and current permission; do not reuse stale fix as current.",
         "deadline_ms": null,
         "deadline_status": "OPEN_PLATFORM_AND_OPERATION_SPECIFIC; must be finite before implementation",
         "retry_budget": {
           "max_automatic_retries": 1,
-          "scope": "single bounded recovery attempt; no retry for permanent, security, integrity or safety faults",
-          "numeric_value_status": "PROPOSED_POLICY_NOT_RUNTIME_VALIDATED"
+          "retry_only_for": "classified transient and idempotent operation with authoritative outcome reconciliation",
+          "never_retry": [
+            "permanent",
+            "authorization",
+            "security",
+            "integrity",
+            "safety",
+            "unknown",
+            "non-idempotent-without-durable-operation-id"
+          ],
+          "total_elapsed_time_budget": "FINITE_REQUIRED_NUMERIC_VALUE_OPEN"
         },
-        "backoff": "No immediate loop; any subsequent attempt requires supervisor rate limit and operation-specific backoff/jitter configuration (numeric values OPEN).",
+        "backoff": "Bounded exponential backoff with jitter and supervisor rate limit; numeric base/cap/window OPEN. No retry loop or synchronized retry storm.",
         "data_preservation": "Preserve all last-known committed authoritative state; never infer rollback from timeout; never format, recreate owner data, revoke/restore keys or erase data as crash recovery.",
         "idempotency": "Required for repeated coordinator/provider recovery; reuse durable operation identity or reconcile authoritative status before replay.",
         "terminal_outcomes": [
@@ -906,7 +1069,9 @@
           "FAILED",
           "UNKNOWN"
         ],
-        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED"
+        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED",
+        "safe_fallback": "Return unknown/unavailable location; sensor and telephony functions remain independent.",
+        "deadline_contract": "Every provider/process request and each recovery phase has a finite monotonic deadline and cancellation contract. Exact numeric deadline is intentionally OPEN until selected platform and representative workload measurement; no unbounded wait is permitted."
       }
     },
     {
@@ -942,16 +1107,25 @@
       "failure_containment": "Media indexing failure must not stop Camera capture, Audio Policy or owner authentication.",
       "recovery_profile": "stateful-service",
       "automatic_recovery": {
-        "trigger": "Only the profile-specific trigger above; a process-exists signal or missing diagnostic event alone is insufficient.",
-        "action": "quiesce, restart conditionally, reconstruct authoritative state and reconcile in-flight operation identities",
+        "trigger": "CE media store, index persistence or codec provider becomes unavailable; index generation no longer matches source store.",
+        "action": "Pause indexing; rebuild derived index from authoritative authorized records after integrity checks; preserve source media.",
         "deadline_ms": null,
         "deadline_status": "OPEN_PLATFORM_AND_OPERATION_SPECIFIC; must be finite before implementation",
         "retry_budget": {
           "max_automatic_retries": 1,
-          "scope": "single bounded recovery attempt; no retry for permanent, security, integrity or safety faults",
-          "numeric_value_status": "PROPOSED_POLICY_NOT_RUNTIME_VALIDATED"
+          "retry_only_for": "classified transient and idempotent operation with authoritative outcome reconciliation",
+          "never_retry": [
+            "permanent",
+            "authorization",
+            "security",
+            "integrity",
+            "safety",
+            "unknown",
+            "non-idempotent-without-durable-operation-id"
+          ],
+          "total_elapsed_time_budget": "FINITE_REQUIRED_NUMERIC_VALUE_OPEN"
         },
-        "backoff": "No immediate loop; any subsequent attempt requires supervisor rate limit and operation-specific backoff/jitter configuration (numeric values OPEN).",
+        "backoff": "Bounded exponential backoff with jitter and supervisor rate limit; numeric base/cap/window OPEN. No retry loop or synchronized retry storm.",
         "data_preservation": "Preserve all last-known committed authoritative state; never infer rollback from timeout; never format, recreate owner data, revoke/restore keys or erase data as crash recovery.",
         "idempotency": "Required for repeated coordinator/provider recovery; reuse durable operation identity or reconcile authoritative status before replay.",
         "terminal_outcomes": [
@@ -963,7 +1137,9 @@
           "FAILED",
           "UNKNOWN"
         ],
-        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED"
+        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED",
+        "safe_fallback": "Media search may degrade; never expose raw paths or alter source media as repair.",
+        "deadline_contract": "Every provider/process request and each recovery phase has a finite monotonic deadline and cancellation contract. Exact numeric deadline is intentionally OPEN until selected platform and representative workload measurement; no unbounded wait is permitted."
       }
     },
     {
@@ -1000,16 +1176,25 @@
       "failure_containment": "Messaging transport/provider failure must not affect Telephony call control or unrelated data services.",
       "recovery_profile": "stateful-service",
       "automatic_recovery": {
-        "trigger": "Only the profile-specific trigger above; a process-exists signal or missing diagnostic event alone is insufficient.",
-        "action": "quiesce, restart conditionally, reconstruct authoritative state and reconcile in-flight operation identities",
+        "trigger": "SMS transport provider disappears, CE message store is unavailable, or send/delivery completion is uncertain.",
+        "action": "Keep message state and transport state distinct; reconcile by durable operation/message identity before any resend; restart only affected provider.",
         "deadline_ms": null,
         "deadline_status": "OPEN_PLATFORM_AND_OPERATION_SPECIFIC; must be finite before implementation",
         "retry_budget": {
           "max_automatic_retries": 1,
-          "scope": "single bounded recovery attempt; no retry for permanent, security, integrity or safety faults",
-          "numeric_value_status": "PROPOSED_POLICY_NOT_RUNTIME_VALIDATED"
+          "retry_only_for": "classified transient and idempotent operation with authoritative outcome reconciliation",
+          "never_retry": [
+            "permanent",
+            "authorization",
+            "security",
+            "integrity",
+            "safety",
+            "unknown",
+            "non-idempotent-without-durable-operation-id"
+          ],
+          "total_elapsed_time_budget": "FINITE_REQUIRED_NUMERIC_VALUE_OPEN"
         },
-        "backoff": "No immediate loop; any subsequent attempt requires supervisor rate limit and operation-specific backoff/jitter configuration (numeric values OPEN).",
+        "backoff": "Bounded exponential backoff with jitter and supervisor rate limit; numeric base/cap/window OPEN. No retry loop or synchronized retry storm.",
         "data_preservation": "Preserve all last-known committed authoritative state; never infer rollback from timeout; never format, recreate owner data, revoke/restore keys or erase data as crash recovery.",
         "idempotency": "Required for repeated coordinator/provider recovery; reuse durable operation identity or reconcile authoritative status before replay.",
         "terminal_outcomes": [
@@ -1021,7 +1206,9 @@
           "FAILED",
           "UNKNOWN"
         ],
-        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED"
+        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED",
+        "safe_fallback": "Do not claim sent/delivered from timeout; preserve queued state only where policy explicitly permits.",
+        "deadline_contract": "Every provider/process request and each recovery phase has a finite monotonic deadline and cancellation contract. Exact numeric deadline is intentionally OPEN until selected platform and representative workload measurement; no unbounded wait is permitted."
       }
     },
     {
@@ -1059,16 +1246,25 @@
       "failure_containment": "Notification provider failure must not affect Authentication, Telephony or Recovery.",
       "recovery_profile": "stateful-service",
       "automatic_recovery": {
-        "trigger": "Only the profile-specific trigger above; a process-exists signal or missing diagnostic event alone is insufficient.",
-        "action": "quiesce, restart conditionally, reconstruct authoritative state and reconcile in-flight operation identities",
+        "trigger": "Notification store, trusted shell endpoint or lock-state source becomes unavailable/stale.",
+        "action": "Preserve authoritative notification records; mark presentation unavailable and rebind only to a fresh trusted session/lock generation.",
         "deadline_ms": null,
         "deadline_status": "OPEN_PLATFORM_AND_OPERATION_SPECIFIC; must be finite before implementation",
         "retry_budget": {
           "max_automatic_retries": 1,
-          "scope": "single bounded recovery attempt; no retry for permanent, security, integrity or safety faults",
-          "numeric_value_status": "PROPOSED_POLICY_NOT_RUNTIME_VALIDATED"
+          "retry_only_for": "classified transient and idempotent operation with authoritative outcome reconciliation",
+          "never_retry": [
+            "permanent",
+            "authorization",
+            "security",
+            "integrity",
+            "safety",
+            "unknown",
+            "non-idempotent-without-durable-operation-id"
+          ],
+          "total_elapsed_time_budget": "FINITE_REQUIRED_NUMERIC_VALUE_OPEN"
         },
-        "backoff": "No immediate loop; any subsequent attempt requires supervisor rate limit and operation-specific backoff/jitter configuration (numeric values OPEN).",
+        "backoff": "Bounded exponential backoff with jitter and supervisor rate limit; numeric base/cap/window OPEN. No retry loop or synchronized retry storm.",
         "data_preservation": "Preserve all last-known committed authoritative state; never infer rollback from timeout; never format, recreate owner data, revoke/restore keys or erase data as crash recovery.",
         "idempotency": "Required for repeated coordinator/provider recovery; reuse durable operation identity or reconcile authoritative status before replay.",
         "terminal_outcomes": [
@@ -1080,7 +1276,9 @@
           "FAILED",
           "UNKNOWN"
         ],
-        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED"
+        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED",
+        "safe_fallback": "Redact by default on uncertain lock state; notification failure cannot affect authentication or telephony.",
+        "deadline_contract": "Every provider/process request and each recovery phase has a finite monotonic deadline and cancellation contract. Exact numeric deadline is intentionally OPEN until selected platform and representative workload measurement; no unbounded wait is permitted."
       }
     },
     {
@@ -1120,16 +1318,25 @@
       "failure_containment": "Portal failure must not grant broad host access or stop unrelated system services.",
       "recovery_profile": "fail-closed-security",
       "automatic_recovery": {
-        "trigger": "Only the profile-specific trigger above; a process-exists signal or missing diagnostic event alone is insufficient.",
-        "action": "deny protected operation and retain locked/denied state",
+        "trigger": "App identity, SELinux policy, authoritative grant store or revocation registry becomes unavailable/inconsistent.",
+        "action": "Default deny; invalidate affected handles and grants; restore service only after policy and revocation state are reloaded and reconciled.",
         "deadline_ms": null,
         "deadline_status": "OPEN_PLATFORM_AND_OPERATION_SPECIFIC; must be finite before implementation",
         "retry_budget": {
           "max_automatic_retries": 0,
-          "scope": "single bounded recovery attempt; no retry for permanent, security, integrity or safety faults",
-          "numeric_value_status": "PROPOSED_POLICY_NOT_RUNTIME_VALIDATED"
+          "retry_only_for": "classified transient and idempotent operation with authoritative outcome reconciliation",
+          "never_retry": [
+            "permanent",
+            "authorization",
+            "security",
+            "integrity",
+            "safety",
+            "unknown",
+            "non-idempotent-without-durable-operation-id"
+          ],
+          "total_elapsed_time_budget": "FINITE_REQUIRED_NUMERIC_VALUE_OPEN"
         },
-        "backoff": "No immediate loop; any subsequent attempt requires supervisor rate limit and operation-specific backoff/jitter configuration (numeric values OPEN).",
+        "backoff": "Bounded exponential backoff with jitter and supervisor rate limit; numeric base/cap/window OPEN. No retry loop or synchronized retry storm.",
         "data_preservation": "Preserve all last-known committed authoritative state; never infer rollback from timeout; never format, recreate owner data, revoke/restore keys or erase data as crash recovery.",
         "idempotency": "Required for repeated coordinator/provider recovery; reuse durable operation identity or reconcile authoritative status before replay.",
         "terminal_outcomes": [
@@ -1141,7 +1348,9 @@
           "FAILED",
           "UNKNOWN"
         ],
-        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED"
+        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED",
+        "safe_fallback": "Never grant broad host access or preserve stale permission after service restart.",
+        "deadline_contract": "Every provider/process request and each recovery phase has a finite monotonic deadline and cancellation contract. Exact numeric deadline is intentionally OPEN until selected platform and representative workload measurement; no unbounded wait is permitted."
       }
     },
     {
@@ -1178,16 +1387,25 @@
       "failure_containment": "A portal backend failure must not grant raw system-bus/device access or stop other portal interfaces.",
       "recovery_profile": "stateful-service",
       "automatic_recovery": {
-        "trigger": "Only the profile-specific trigger above; a process-exists signal or missing diagnostic event alone is insufficient.",
-        "action": "quiesce, restart conditionally, reconstruct authoritative state and reconcile in-flight operation identities",
+        "trigger": "Session bus or Permission Broker disappears, or application caller identity cannot be resolved for a portal request.",
+        "action": "Fail affected portal request; rebind on a new session generation after caller identity and broker readiness are revalidated.",
         "deadline_ms": null,
         "deadline_status": "OPEN_PLATFORM_AND_OPERATION_SPECIFIC; must be finite before implementation",
         "retry_budget": {
           "max_automatic_retries": 1,
-          "scope": "single bounded recovery attempt; no retry for permanent, security, integrity or safety faults",
-          "numeric_value_status": "PROPOSED_POLICY_NOT_RUNTIME_VALIDATED"
+          "retry_only_for": "classified transient and idempotent operation with authoritative outcome reconciliation",
+          "never_retry": [
+            "permanent",
+            "authorization",
+            "security",
+            "integrity",
+            "safety",
+            "unknown",
+            "non-idempotent-without-durable-operation-id"
+          ],
+          "total_elapsed_time_budget": "FINITE_REQUIRED_NUMERIC_VALUE_OPEN"
         },
-        "backoff": "No immediate loop; any subsequent attempt requires supervisor rate limit and operation-specific backoff/jitter configuration (numeric values OPEN).",
+        "backoff": "Bounded exponential backoff with jitter and supervisor rate limit; numeric base/cap/window OPEN. No retry loop or synchronized retry storm.",
         "data_preservation": "Preserve all last-known committed authoritative state; never infer rollback from timeout; never format, recreate owner data, revoke/restore keys or erase data as crash recovery.",
         "idempotency": "Required for repeated coordinator/provider recovery; reuse durable operation identity or reconcile authoritative status before replay.",
         "terminal_outcomes": [
@@ -1199,7 +1417,9 @@
           "FAILED",
           "UNKNOWN"
         ],
-        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED"
+        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED",
+        "safe_fallback": "Only affected portal capability unavailable; no raw system-bus/device fallback.",
+        "deadline_contract": "Every provider/process request and each recovery phase has a finite monotonic deadline and cancellation contract. Exact numeric deadline is intentionally OPEN until selected platform and representative workload measurement; no unbounded wait is permitted."
       }
     },
     {
@@ -1241,16 +1461,25 @@
       "failure_containment": "Power policy failure must not bypass hardware cutoff, thermal protection or emergency hardware safety.",
       "recovery_profile": "power-safety",
       "automatic_recovery": {
-        "trigger": "Only the profile-specific trigger above; a process-exists signal or missing diagnostic event alone is insufficient.",
-        "action": "retain independent hardware protection and enter safe degraded policy",
+        "trigger": "Required kernel power interface disappears, power/thermal telemetry becomes stale/implausible, or policy state cannot be validated.",
+        "action": "Retain hardware-level battery/charger/thermal protections; inhibit risky suspend/background transitions; reacquire telemetry and policy state.",
         "deadline_ms": null,
         "deadline_status": "OPEN_PLATFORM_AND_OPERATION_SPECIFIC; must be finite before implementation",
         "retry_budget": {
           "max_automatic_retries": 1,
-          "scope": "single bounded recovery attempt; no retry for permanent, security, integrity or safety faults",
-          "numeric_value_status": "PROPOSED_POLICY_NOT_RUNTIME_VALIDATED"
+          "retry_only_for": "classified transient and idempotent operation with authoritative outcome reconciliation",
+          "never_retry": [
+            "permanent",
+            "authorization",
+            "security",
+            "integrity",
+            "safety",
+            "unknown",
+            "non-idempotent-without-durable-operation-id"
+          ],
+          "total_elapsed_time_budget": "FINITE_REQUIRED_NUMERIC_VALUE_OPEN"
         },
-        "backoff": "No immediate loop; any subsequent attempt requires supervisor rate limit and operation-specific backoff/jitter configuration (numeric values OPEN).",
+        "backoff": "Bounded exponential backoff with jitter and supervisor rate limit; numeric base/cap/window OPEN. No retry loop or synchronized retry storm.",
         "data_preservation": "Preserve all last-known committed authoritative state; never infer rollback from timeout; never format, recreate owner data, revoke/restore keys or erase data as crash recovery.",
         "idempotency": "Required for repeated coordinator/provider recovery; reuse durable operation identity or reconcile authoritative status before replay.",
         "terminal_outcomes": [
@@ -1262,7 +1491,9 @@
           "FAILED",
           "UNKNOWN"
         ],
-        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED"
+        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED",
+        "safe_fallback": "Safe degraded power policy; never bypass independent hardware cutoffs or claim suspend succeeded without confirmation.",
+        "deadline_contract": "Every provider/process request and each recovery phase has a finite monotonic deadline and cancellation contract. Exact numeric deadline is intentionally OPEN until selected platform and representative workload measurement; no unbounded wait is permitted."
       }
     },
     {
@@ -1297,16 +1528,25 @@
       "failure_containment": "Sensor failure must not cascade into Location, Telephony or Power Manager.",
       "recovery_profile": "provider-isolated",
       "automatic_recovery": {
-        "trigger": "Only the profile-specific trigger above; a process-exists signal or missing diagnostic event alone is insufficient.",
-        "action": "mark dependent capability unavailable and perform bounded provider re-enumeration only when supported",
+        "trigger": "IIO/input provider disappears, calibration metadata is invalid, or samples become frozen/stale/implausible.",
+        "action": "Invalidate affected stream and generation; re-enumerate sensor and require calibration/metadata validation before resuming.",
         "deadline_ms": null,
         "deadline_status": "OPEN_PLATFORM_AND_OPERATION_SPECIFIC; must be finite before implementation",
         "retry_budget": {
           "max_automatic_retries": 1,
-          "scope": "single bounded recovery attempt; no retry for permanent, security, integrity or safety faults",
-          "numeric_value_status": "PROPOSED_POLICY_NOT_RUNTIME_VALIDATED"
+          "retry_only_for": "classified transient and idempotent operation with authoritative outcome reconciliation",
+          "never_retry": [
+            "permanent",
+            "authorization",
+            "security",
+            "integrity",
+            "safety",
+            "unknown",
+            "non-idempotent-without-durable-operation-id"
+          ],
+          "total_elapsed_time_budget": "FINITE_REQUIRED_NUMERIC_VALUE_OPEN"
         },
-        "backoff": "No immediate loop; any subsequent attempt requires supervisor rate limit and operation-specific backoff/jitter configuration (numeric values OPEN).",
+        "backoff": "Bounded exponential backoff with jitter and supervisor rate limit; numeric base/cap/window OPEN. No retry loop or synchronized retry storm.",
         "data_preservation": "Preserve all last-known committed authoritative state; never infer rollback from timeout; never format, recreate owner data, revoke/restore keys or erase data as crash recovery.",
         "idempotency": "Required for repeated coordinator/provider recovery; reuse durable operation identity or reconcile authoritative status before replay.",
         "terminal_outcomes": [
@@ -1318,7 +1558,9 @@
           "FAILED",
           "UNKNOWN"
         ],
-        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED"
+        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED",
+        "safe_fallback": "Mark only affected sensor unavailable; do not synthesize readings or impair independent thermal hardware protection.",
+        "deadline_contract": "Every provider/process request and each recovery phase has a finite monotonic deadline and cancellation contract. Exact numeric deadline is intentionally OPEN until selected platform and representative workload measurement; no unbounded wait is permitted."
       }
     },
     {
@@ -1355,16 +1597,25 @@
       "failure_containment": "Session restart invalidates bindings; must not change owner data or credential state.",
       "recovery_profile": "fail-closed-security",
       "automatic_recovery": {
-        "trigger": "Only the profile-specific trigger above; a process-exists signal or missing diagnostic event alone is insufficient.",
-        "action": "deny protected operation and retain locked/denied state",
+        "trigger": "Session process exits, D-Bus sender binding generation changes, or lock-barrier participant fails to drain.",
+        "action": "Invalidate all old session bindings; retain LOCKED/recovery UI; rebuild session only after fresh Authentication and owner-store barrier state.",
         "deadline_ms": null,
         "deadline_status": "OPEN_PLATFORM_AND_OPERATION_SPECIFIC; must be finite before implementation",
         "retry_budget": {
           "max_automatic_retries": 0,
-          "scope": "single bounded recovery attempt; no retry for permanent, security, integrity or safety faults",
-          "numeric_value_status": "PROPOSED_POLICY_NOT_RUNTIME_VALIDATED"
+          "retry_only_for": "classified transient and idempotent operation with authoritative outcome reconciliation",
+          "never_retry": [
+            "permanent",
+            "authorization",
+            "security",
+            "integrity",
+            "safety",
+            "unknown",
+            "non-idempotent-without-durable-operation-id"
+          ],
+          "total_elapsed_time_budget": "FINITE_REQUIRED_NUMERIC_VALUE_OPEN"
         },
-        "backoff": "No immediate loop; any subsequent attempt requires supervisor rate limit and operation-specific backoff/jitter configuration (numeric values OPEN).",
+        "backoff": "Bounded exponential backoff with jitter and supervisor rate limit; numeric base/cap/window OPEN. No retry loop or synchronized retry storm.",
         "data_preservation": "Preserve all last-known committed authoritative state; never infer rollback from timeout; never format, recreate owner data, revoke/restore keys or erase data as crash recovery.",
         "idempotency": "Required for repeated coordinator/provider recovery; reuse durable operation identity or reconcile authoritative status before replay.",
         "terminal_outcomes": [
@@ -1376,7 +1627,9 @@
           "FAILED",
           "UNKNOWN"
         ],
-        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED"
+        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED",
+        "safe_fallback": "No stale shell binding or implicit unlock; CE access remains denied.",
+        "deadline_contract": "Every provider/process request and each recovery phase has a finite monotonic deadline and cancellation contract. Exact numeric deadline is intentionally OPEN until selected platform and representative workload measurement; no unbounded wait is permitted."
       }
     },
     {
@@ -1418,16 +1671,25 @@
       "failure_containment": "Modem/provider failure must not disable local services, owner auth, update verification or recovery.",
       "recovery_profile": "provider-isolated",
       "automatic_recovery": {
-        "trigger": "Only the profile-specific trigger above; a process-exists signal or missing diagnostic event alone is insufficient.",
-        "action": "mark dependent capability unavailable and perform bounded provider re-enumeration only when supported",
+        "trigger": "Modem provider changes incarnation, transport is lost, or call/SMS completion becomes uncertain.",
+        "action": "Separate call-control, audio, registration and SMS states; re-enumerate modem under bounded policy; reconcile uncertain operations by durable identifiers.",
         "deadline_ms": null,
         "deadline_status": "OPEN_PLATFORM_AND_OPERATION_SPECIFIC; must be finite before implementation",
         "retry_budget": {
           "max_automatic_retries": 1,
-          "scope": "single bounded recovery attempt; no retry for permanent, security, integrity or safety faults",
-          "numeric_value_status": "PROPOSED_POLICY_NOT_RUNTIME_VALIDATED"
+          "retry_only_for": "classified transient and idempotent operation with authoritative outcome reconciliation",
+          "never_retry": [
+            "permanent",
+            "authorization",
+            "security",
+            "integrity",
+            "safety",
+            "unknown",
+            "non-idempotent-without-durable-operation-id"
+          ],
+          "total_elapsed_time_budget": "FINITE_REQUIRED_NUMERIC_VALUE_OPEN"
         },
-        "backoff": "No immediate loop; any subsequent attempt requires supervisor rate limit and operation-specific backoff/jitter configuration (numeric values OPEN).",
+        "backoff": "Bounded exponential backoff with jitter and supervisor rate limit; numeric base/cap/window OPEN. No retry loop or synchronized retry storm.",
         "data_preservation": "Preserve all last-known committed authoritative state; never infer rollback from timeout; never format, recreate owner data, revoke/restore keys or erase data as crash recovery.",
         "idempotency": "Required for repeated coordinator/provider recovery; reuse durable operation identity or reconcile authoritative status before replay.",
         "terminal_outcomes": [
@@ -1439,7 +1701,9 @@
           "FAILED",
           "UNKNOWN"
         ],
-        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED"
+        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED",
+        "safe_fallback": "Never claim registration/call/audio/emergency availability without each required provider and qualification gate.",
+        "deadline_contract": "Every provider/process request and each recovery phase has a finite monotonic deadline and cancellation contract. Exact numeric deadline is intentionally OPEN until selected platform and representative workload measurement; no unbounded wait is permitted."
       }
     },
     {
@@ -1481,16 +1745,25 @@
       "failure_containment": "Update/recovery failure must not expose owner keys or cause unrelated service restart cascades.",
       "recovery_profile": "platform-coordinated",
       "automatic_recovery": {
-        "trigger": "Only the profile-specific trigger above; a process-exists signal or missing diagnostic event alone is insufficient.",
-        "action": "stop update mutation and enter authenticated recovery decision path",
+        "trigger": "Boot/slot metadata or signed artifact validation fails, power/storage precondition is lost, or update transaction outcome is uncertain.",
+        "action": "Stop mutation; preserve current known-good slot; reconcile durable update journal and compatibility manifest; enter authenticated recovery/rollback only when verified.",
         "deadline_ms": null,
         "deadline_status": "OPEN_PLATFORM_AND_OPERATION_SPECIFIC; must be finite before implementation",
         "retry_budget": {
-          "max_automatic_retries": 1,
-          "scope": "single bounded recovery attempt; no retry for permanent, security, integrity or safety faults",
-          "numeric_value_status": "PROPOSED_POLICY_NOT_RUNTIME_VALIDATED"
+          "max_automatic_retries": 0,
+          "retry_only_for": "classified transient and idempotent operation with authoritative outcome reconciliation",
+          "never_retry": [
+            "permanent",
+            "authorization",
+            "security",
+            "integrity",
+            "safety",
+            "unknown",
+            "non-idempotent-without-durable-operation-id"
+          ],
+          "total_elapsed_time_budget": "FINITE_REQUIRED_NUMERIC_VALUE_OPEN"
         },
-        "backoff": "No immediate loop; any subsequent attempt requires supervisor rate limit and operation-specific backoff/jitter configuration (numeric values OPEN).",
+        "backoff": "Bounded exponential backoff with jitter and supervisor rate limit; numeric base/cap/window OPEN. No retry loop or synchronized retry storm.",
         "data_preservation": "Preserve all last-known committed authoritative state; never infer rollback from timeout; never format, recreate owner data, revoke/restore keys or erase data as crash recovery.",
         "idempotency": "Required for repeated coordinator/provider recovery; reuse durable operation identity or reconcile authoritative status before replay.",
         "terminal_outcomes": [
@@ -1502,7 +1775,9 @@
           "FAILED",
           "UNKNOWN"
         ],
-        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED"
+        "evidence_status": "ARCHITECTURE_ONLY_NOT_IMPLEMENTED_OR_VERIFIED",
+        "safe_fallback": "Never activate mixed/untrusted firmware, erase owner data or claim rollback without boot-result evidence.",
+        "deadline_contract": "Every provider/process request and each recovery phase has a finite monotonic deadline and cancellation contract. Exact numeric deadline is intentionally OPEN until selected platform and representative workload measurement; no unbounded wait is permitted."
       }
     }
   ],
@@ -1672,23 +1947,27 @@
     "error_classes": [
       {
         "id": "TRANSIENT",
-        "policy": "At most one automatic retry in this proposed baseline; finite operation deadline and jittered supervisor backoff required; numeric timing OPEN."
+        "retry": "At most one automatic retry only if idempotent, cancellable, within finite deadline and total elapsed-time budget."
       },
       {
         "id": "PERMANENT",
-        "policy": "No automatic retry; return typed terminal error."
+        "retry": "No automatic retry; return typed terminal failure."
+      },
+      {
+        "id": "AUTHORIZATION",
+        "retry": "No automatic retry; deny and require fresh authorization state."
       },
       {
         "id": "SECURITY_OR_INTEGRITY",
-        "policy": "Fail closed; zero automatic retry for protected mutation; preserve trust and owner data."
+        "retry": "Zero automatic retry; fail closed, preserve data and trust state."
       },
       {
         "id": "SAFETY",
-        "policy": "Do not use ordinary circuit breakers to disable independent safety paths; enter safe degraded state."
+        "retry": "No ordinary circuit-breaker/restart action may disable independent protection; enter safe degraded state."
       },
       {
-        "id": "UNKNOWN",
-        "policy": "Do not guess cause or replay non-idempotent operation; reconcile authoritative state, otherwise remain UNKNOWN."
+        "id": "UNKNOWN_OR_UNCERTAIN_COMPLETION",
+        "retry": "Do not replay mutation; reconcile by durable operation ID/revision or remain UNKNOWN."
       }
     ],
     "recovery_ladder": [
@@ -1772,6 +2051,7 @@
     "services": 25,
     "failure_domains": 12,
     "common_mode_links": 9,
-    "unresolved_items": 7
+    "unresolved_items": 7,
+    "service_recovery_contracts": 25
   }
 }
