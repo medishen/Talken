@@ -172,15 +172,15 @@
       "status": "PARTIAL",
       "owner_issue": 163,
       "traceability": {
-        "csv_rows": 29,
-        "unique_requirement_ids_mapped": 16,
-        "total_requirement_definitions": 768,
-        "unmapped_requirement_ids": 752,
+        "csv_rows": 33,
+        "unique_requirement_ids_mapped": 19,
+        "total_requirement_definitions": 811,
+        "unmapped_requirement_ids": 792,
         "planned_cases_are_execution_evidence": false,
         "gap_register": {
           "path": "tests/traceability-gap-register.csv",
           "analysis_document": "SPEC/requirement-traceability-gap-analysis.md",
-          "rows": 752,
+          "rows": 792,
           "exact_set_difference_of_canonical_requirements_minus_mapped_ids": true,
           "state": "UNMAPPED_PLANNING_ONLY",
           "candidate_routes_are_heuristics": true,
@@ -188,7 +188,7 @@
           "execution_or_pass_claimed": false
         }
       },
-      "closure_evidence": "CI run #186 passed structural tests; traceability remains incomplete and must receive an explicit evidence-backed disposition."
+      "closure_evidence": "CI run #53163653475 passed structural specification validation and 283 static/unit tests on the repaired 33-row traceability registry (19 unique mapped IDs, 792 unmapped). G0-006 remains PARTIAL because traceability is incomplete; planned scenarios are not execution evidence."
     },
     {
       "id": "G0-007",
@@ -231,7 +231,7 @@
     },
     {
       "id": "G0-RE-07",
-      "required": "The 752 unmapped requirements in the traceability gap register have domain-owner/QA-reviewed verification dispositions or approved deferred/not-applicable records, with follow-up ownership; no synthetic tests or pass claims are added.",
+      "required": "The 792 unmapped requirements in the traceability gap register have domain-owner/QA-reviewed verification dispositions or approved deferred/not-applicable records, with follow-up ownership; no synthetic tests or pass claims are added.",
       "satisfied": false
     },
     {

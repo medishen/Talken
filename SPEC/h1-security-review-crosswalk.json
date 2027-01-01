@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "status": "PROPOSED_H1_REVIEW_CROSSWALK_NOT_VERIFICATION_EVIDENCE",
-  "prepared_on": "2026-12-31",
+  "prepared_on": "2027-01-01",
   "scope": "All H1_REVIEW_FIRST rows in the corrected requirement review priority queue. Mapping uses exact explicit requirement references in the security control allocation matrix only.",
   "source_files": [
     "tests/requirement-review-priority-queue.csv",
@@ -10,37 +10,37 @@
     "SPEC/system-data-flow-and-attack-surface-map.json"
   ],
   "counts": {
-    "h1_requirements": 414,
-    "requirements_with_explicit_control_reference": 268,
-    "requirements_without_explicit_control_reference": 146,
-    "explicit_control_reference_rate_percent": 64.7,
+    "h1_requirements": 452,
+    "requirements_with_explicit_control_reference": 266,
+    "requirements_without_explicit_control_reference": 186,
+    "explicit_control_reference_rate_percent": 58.8,
     "unique_linked_controls": 24,
     "unique_linked_threats": 20,
     "unique_linked_verification_scenarios": 41,
     "unique_linked_data_flows": 37,
     "unique_linked_attack_surfaces": 30,
-    "mapped_requirement_control_pairs": 370
+    "mapped_requirement_control_pairs": 368
   },
   "domain_summary": {
     "Network/connectivity security": {
-      "h1_requirement_count": 27,
+      "h1_requirement_count": 31,
       "explicit_control_mapped_count": 27,
-      "control_mapping_gap_count": 0
+      "control_mapping_gap_count": 4
     },
     "Security/privacy/identity": {
-      "h1_requirement_count": 90,
+      "h1_requirement_count": 106,
       "explicit_control_mapped_count": 73,
-      "control_mapping_gap_count": 17
+      "control_mapping_gap_count": 33
     },
     "Software/system": {
-      "h1_requirement_count": 39,
+      "h1_requirement_count": 53,
       "explicit_control_mapped_count": 10,
-      "control_mapping_gap_count": 29
+      "control_mapping_gap_count": 43
     },
     "Build/verification/reliability/lifecycle": {
-      "h1_requirement_count": 83,
+      "h1_requirement_count": 85,
       "explicit_control_mapped_count": 61,
-      "control_mapping_gap_count": 22
+      "control_mapping_gap_count": 24
     },
     "UX/accessibility/localization": {
       "h1_requirement_count": 30,
@@ -48,9 +48,9 @@
       "control_mapping_gap_count": 30
     },
     "Hardware/platform/security integration": {
-      "h1_requirement_count": 145,
-      "explicit_control_mapped_count": 97,
-      "control_mapping_gap_count": 48
+      "h1_requirement_count": 147,
+      "explicit_control_mapped_count": 95,
+      "control_mapping_gap_count": 52
     }
   },
   "linked_control_ids": [
@@ -216,6 +216,7 @@
     "ASURF-WIFI-001"
   ],
   "unmapped_h1_requirement_ids": [
+    "APPNET-007",
     "IDN-001",
     "IDN-002",
     "IDN-004",
@@ -233,6 +234,25 @@
     "IDN-023",
     "IDN-024",
     "IDN-030",
+    "IDN-031",
+    "IDN-032",
+    "IDN-033",
+    "IDN-034",
+    "IDN-035",
+    "IDN-036",
+    "IDN-037",
+    "PRIVNET-006",
+    "PRV-014",
+    "PRV-015",
+    "PRV-016",
+    "PRV-017",
+    "SEC-040",
+    "SEC-041",
+    "SEC-042",
+    "SEC-043",
+    "SEC-044",
+    "WIFI-006",
+    "WIFI-007",
     "APP-023",
     "APP-024",
     "APP-025",
@@ -241,6 +261,15 @@
     "APP-028",
     "APP-029",
     "APP-030",
+    "APP-032",
+    "APP-033",
+    "APP-034",
+    "APP-035",
+    "APP-036",
+    "APP-037",
+    "APP-038",
+    "APP-039",
+    "APP-040",
     "BLD-021",
     "BLD-027",
     "BLD-028",
@@ -258,6 +287,8 @@
     "LIFE-018",
     "LIFE-019",
     "LIFE-020",
+    "OBS-042",
+    "OBS-043",
     "SRV-022",
     "SRV-023",
     "SRV-024",
@@ -276,6 +307,11 @@
     "SRV-045",
     "SRV-048",
     "SRV-049",
+    "SRV-051",
+    "SRV-052",
+    "SRV-053",
+    "SRV-054",
+    "SRV-055",
     "SW-015",
     "SW-016",
     "SYS-005",
@@ -357,6 +393,10 @@
     "RAD-022",
     "RAD-023",
     "RAD-024",
+    "RAD-025",
+    "RAD-026",
+    "RAD-027",
+    "RAD-028",
     "HW-092",
     "HW-125",
     "RAD-009",

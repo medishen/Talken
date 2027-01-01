@@ -1,26 +1,28 @@
 {
   "schema_version": 1,
   "status": "PROPOSED_HARDWARE_H1_REVIEW_ROUTING_NOT_ASSURANCE_EVIDENCE",
-  "prepared_on": "2026-12-31",
+  "prepared_on": "2027-01-01",
   "counts": {
-    "hardware_domain_h1_requirements": 145,
-    "explicit_sca_reference_count": 97,
-    "hardware_domain_h1_control_reference_gaps": 48,
+    "hardware_domain_h1_requirements": 147,
+    "explicit_sca_reference_count": 95,
+    "hardware_domain_h1_control_reference_gaps": 52,
     "security_control_candidate_review": 15,
     "safety_regulatory_physical_review": 23,
     "functional_platform_integration_review": 8,
     "power_performance_review": 2,
-    "p1_candidate_board_or_later": 43,
+    "domain_owner_qa_disposition_required": 4,
+    "p1_candidate_board_or_later": 47,
     "p3_production_qualification": 5
   },
   "lane_counts": {
     "SECURITY_CONTROL_CANDIDATE_REVIEW": 15,
     "FUNCTIONAL_PLATFORM_INTEGRATION_REVIEW": 8,
     "SAFETY_REGULATORY_PHYSICAL_REVIEW": 23,
-    "POWER_PERFORMANCE_REVIEW": 2
+    "POWER_PERFORMANCE_REVIEW": 2,
+    "DOMAIN_OWNER_QA_DISPOSITION_REQUIRED": 4
   },
   "phase_counts": {
-    "P1_CANDIDATE_BOARD_OR_LATER": 43,
+    "P1_CANDIDATE_BOARD_OR_LATER": 47,
     "P3_PRODUCTION_QUALIFICATION": 5
   },
   "candidate_security_controls": [
@@ -49,6 +51,7 @@
   "review_rules": [
     "A missing SCA reference is not automatically a security defect. Use the assurance route appropriate to the requirement.",
     "Only SECURITY_CONTROL_CANDIDATE_REVIEW rows name candidate SCA controls; suggestions require human review.",
+    "New hardware-domain H1 rows without a reviewed route remain DOMAIN_OWNER_QA_DISPOSITION_REQUIRED; no candidate reference is invented.",
     "Safety, regulatory, power/performance and functional integration rows route to SAFE, PWR, PERF or INTG rather than the security matrix.",
     "Optional NFC, secure-element, SIM/eSIM, Wi-Fi and GNSS capabilities remain conditional on product selection.",
     "Preserve candidate phase gates; P1 needs a selected board/component and P3 remains production qualification."

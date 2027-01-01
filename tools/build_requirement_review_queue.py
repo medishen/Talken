@@ -83,8 +83,11 @@ def classify(row: dict[str, str]) -> dict[str, str]:
 def build() -> list[dict[str, str]]:
     with SOURCE.open(encoding="utf-8-sig", newline="") as stream:
         source_rows = list(csv.DictReader(stream))
-    if len(source_rows) != 752:
-        raise ValueError(f"expected 752 source rows, found {len(source_rows)}")
+    if not source_rows:
+        raise ValueError("source gap register is empty")
+    source_ids = [row["requirement_id"] for row in source_rows]
+    if len(source_ids) != len(set(source_ids)):
+        raise ValueError("duplicate requirement IDs in source gap register")
     rows = [classify(row) for row in source_rows]
     order = {"H1_REVIEW_FIRST": 0, "H2_ELEVATED_REVIEW": 1, "H3_STANDARD_REVIEW": 2}
     rows.sort(key=lambda row: (order[row["risk_review_tier"]], row["review_wave"], row["requirement_id"]))

@@ -158,7 +158,7 @@ def validate_traceability_registry(
                 ], 0, 0
 
             for line_number, row in enumerate(reader, start=2):
-                if not any((value or "").strip() for value in row.values()):
+                if not any((row.get(field) or "").strip() for field in TRACEABILITY_FIELDS):
                     continue
                 row_count += 1
                 case_id = (row.get("test_case_id") or "").strip()
@@ -171,6 +171,18 @@ def validate_traceability_registry(
 
                 def report(message: str) -> None:
                     errors.append(f"tests/traceability.csv:{line_number}: {message}")
+
+                extra_columns = row.get(None)
+                if extra_columns:
+                    report(
+                        f"unexpected extra CSV column(s): {len(extra_columns)}; "
+                        "quote commas in notes"
+                    )
+                missing_fields = [
+                    field for field in TRACEABILITY_FIELDS if row.get(field) is None
+                ]
+                if missing_fields:
+                    report(f"missing CSV field(s): {', '.join(missing_fields)}")
 
                 if not TEST_CASE_ID_RE.fullmatch(case_id):
                     report(f"invalid test_case_id {case_id!r}; expected TC-AREA-NNN")

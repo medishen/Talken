@@ -78,7 +78,7 @@ An UNSTAFFED record is **not automatically accepted**. The person or team record
 
 ## 5. Current G0 finding ledger
 
-This is the state recorded by the latest available documentation validation baseline, [CI run #186](https://github.com/medishen/Talken/actions/runs/52832862396), for commit `947c59cf5fe7ec23c4ce0bf166a6ead45175f5fc`.
+The G0 finding statuses below remain unchanged. The current traceability snapshot (33 CSV rows, 19 mapped IDs, 792 unmapped IDs) was structurally validated in [CI run #53163653475](https://github.com/medishen/Talken/actions/runs/53163653475) on commit `db40988218688e61860eb718a06d5803bce2e3d4`. This is static documentation evidence only; G0 remains BLOCKED.
 
 | Finding | Current state | Owner / canonical issue | Meaning |
 |---|---|---|---|
@@ -92,16 +92,16 @@ This is the state recorded by the latest available documentation validation base
 
 ### G0-006 traceability snapshot
 
-- 29 rows in `tests/traceability.csv`.
-- 16 of 768 unique requirement IDs mapped.
-- 752 requirement IDs remain unmapped.
-- The [traceability gap analysis](requirement-traceability-gap-analysis.md) and [752-row planning register](../tests/traceability-gap-register.csv) preserve the exact unmapped set. Candidate verification routes are heuristic proposals for domain-owner/QA review only; they do not add test IDs, count as mappings or provide execution evidence.
+- 33 rows in `tests/traceability.csv`.
+- 19 of 811 unique requirement IDs mapped.
+- 792 requirement IDs remain unmapped.
+- The [traceability gap analysis](requirement-traceability-gap-analysis.md) and [792-row planning register](../tests/traceability-gap-register.csv) preserve the exact unmapped set. Candidate verification routes are heuristic proposals for domain-owner/QA review only; they do not add test IDs, count as mappings or provide execution evidence.
 - Planned runtime scenarios are not executed tests and do not become evidence by being listed.
 - The correct disposition is not to fabricate test cases or mark broad coverage complete. The remaining requirements need real test/analysis mappings or reviewed deferred/not-applicable dispositions with accountable ownership, rationale and a review trigger.
 
 ### What CI #186 actually proves
 
-The successful documentation workflow checked 72 Markdown files, 585 relative links, 768 requirement definitions, 42 registered namespaces, 31 ADR entries, 89 GitHub issue references and 29 traceability rows. It passed 123 unit/static tests.
+At the earlier CI #186 snapshot, the successful documentation workflow checked 72 Markdown files, 585 relative links, 768 requirement definitions, 42 registered namespaces, 31 ADR entries, 89 GitHub issue references and 29 traceability rows. It passed 123 unit/static tests. Those counts are historical and do not describe the current repository inventory.
 
 This is structural and static evidence only. It does not prove a product build, a bootable image, runtime service behavior, security-control execution, target hardware, RF, battery safety or product qualification.
 

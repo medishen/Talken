@@ -117,7 +117,7 @@ An optional feature that is not selected for a product build may be marked not a
 
 ### 5.4 Unmapped requirement inventory and review workflow
 
-The current canonical inventory contains 768 requirement definitions. The canonical `tests/traceability.csv` maps 16 unique requirement IDs; the remaining 752 are recorded in the [Requirement Traceability Gap Analysis](requirement-traceability-gap-analysis.md) and [machine-readable gap register](../tests/traceability-gap-register.csv).
+The current canonical inventory contains 811 requirement definitions. The canonical `tests/traceability.csv` maps 19 unique requirement IDs; the remaining 792 are recorded in the [Requirement Traceability Gap Analysis](requirement-traceability-gap-analysis.md) and [machine-readable gap register](../tests/traceability-gap-register.csv).
 
 The gap register preserves each unmapped requirement's exact source line, source section and candidate verification route. Its method, level, phase and owner-role fields are **heuristic review suggestions**, not approved test plans or actual assignments. The register intentionally contains no test-case IDs, execution states, pass results or evidence references. `tests/test_traceability_gap_register.py` checks that it remains exactly the canonical requirement set minus IDs in `tests/traceability.csv`.
 
