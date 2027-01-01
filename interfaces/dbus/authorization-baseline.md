@@ -46,7 +46,32 @@ Installable apps use session-bus portals or narrow brokers. A portal result auth
 - A reconnect creates a new unique sender and MUST repeat credential lookup, service allowlist and session binding.
 - Never treat a D-Bus sender name, PID, operation ID or correlation ID as a reusable bearer token.
 
-## 5. Receiver-side authorization order
+## 5. Application caller identity through portals
+
+A portal binds an installable app's identity to the **actual live caller**, not to a package ID string supplied by the app.
+
+The trusted Package Manager and sandbox/runtime integration provide the local installation record (package ID and verified publisher/signing identity) and a process/connection binding for the live app instance. The portal also resolves the session-bus unique sender and bus/kernel-provided Unix UID and SELinux security label. These facts are checked together.
+
+An app's manifest, method argument, environment variable, command line, UI state or claimed publisher fingerprint is not runtime proof of caller identity. PID is supplementary and cannot be a persistent identity. If the portal cannot map the live sender to a trusted installed package and publisher, the request is denied.
+
+This mapping is distinct from the privileged backend's identity: when the portal calls a system service on the system bus, that service authenticates the portal process by its actual unique sender, UID and SELinux label and independently applies its receiver-side method policy. The app receives only a scoped resource result or handle; it does not gain backend credentials or general system-bus authority.
+
+## 6. Method-level policy coverage
+
+The current [D-Bus/SELinux authorization matrix](dbus-selinux-authorization-matrix.json) describes the initial Identity & Profile, Session Manager and Authentication Service contracts only. It is not a complete inventory of every TALKEN service method.
+
+Every privileged method must be added to the canonical method-level access matrix before implementation or exposure. Each row states the bus, destination/interface/member, permitted caller class, receiver, D-Bus routing rule, SELinux interaction and receiver-side operation check. An interface/method without an explicit row is denied by default. Static validation cross-checks the XML signature, companion authorization contract and matrix row.
+
+## 7. Signals and properties
+
+Signals, `PropertiesChanged`, readable properties and ObjectManager enumeration are protected data paths:
+- Every signal/property declares its publisher and authorized subscriber classes.
+- Sensitive owner data, credentials, tokens and stable identifiers are not sent through broad broadcast signals.
+- Prefer an authorized unicast method reply or a narrowly targeted signal for sensitive results.
+- A protected method does not justify exposing the same value through an unprotected property or signal.
+- Subscription/read access is checked for the specific data class and capability; a live bus connection is not sufficient.
+
+## 8. Receiver-side authorization order
 
 1. Resolve actual unique sender and required bus/kernel credentials.
 2. Apply D-Bus routing and SELinux constraints.
@@ -58,21 +83,21 @@ Installable apps use session-bus portals or narrow brokers. A portal result auth
 
 For owner-sensitive methods, checks include the live Session Manager and Authentication Service state, BFU/AFU and interactive lock state, the lock Begin/Drain/Complete barrier, current operation state and data classification. A protected mutation is re-authorized immediately before its side effect/commit boundary.
 
-## 6. Polkit boundary
+## 9. Polkit boundary
 
 Polkit may mediate interactive local user actions that fit its subject/action model. It is not the sole authority for service-to-service calls, active session/lock checks, Key Broker key release, service health or app access to protected data. A Polkit result does not replace receiver-side caller identity or become a reusable bearer capability.
 
-## 7. Signals, properties and diagnostics
+## 10. Diagnostics and audit
 
 D-Bus signals and readable properties are data paths and are subject to subscriber authorization. A method may be protected while an overly broad signal leaks the same data; both sides are checked. Audit records are bounded to service class, interface/member, allow/deny, reason code and short-lived correlation ID. They do not include credentials, keys, owner/profile IDs, private values or stable device/subscriber IDs.
 
-## 8. Required contract fields
+## 11. Required contract fields
 
-Every privileged interface documents its bus name/path/version, member signatures, method caller classes, credential source, D-Bus and SELinux enforcement points, receiver-side checks, owner/session/BFU/AFU conditions, typed failures, signal/property visibility, audit constraints and runtime test scenarios.
+Every privileged interface documents its bus name/path/version, member signatures, method caller classes, credential source, D-Bus and SELinux enforcement points, receiver-side checks, owner/session/BFU/AFU conditions, typed failures, signal/property visibility, audit constraints and runtime test scenarios. Method-level caller allowlists are registered in the canonical access matrix before implementation.
 
 Static XML tests prove interface shape and written assertions only. Runtime D-Bus/SELinux enforcement is not considered passed until tests run on the pinned image with the final system-bus policy and SELinux Enforcing profile.
 
-## 9. Planned runtime verification
+## 12. Planned runtime verification
 
 - `TC-DBUSAUTH-001`: unauthenticated or unknown unique sender is denied. (planned, not run)
 - `TC-DBUSAUTH-002`: spoofed well-known service name cannot impersonate the legitimate service owner. (planned, not run)
