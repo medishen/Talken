@@ -1538,8 +1538,8 @@
         {
           "requirement_id": "SRV-030",
           "source_path": "SPEC/10-system-services-architecture.md",
-          "source_line": 378,
-          "source_blob_sha": "ac5e871a0579635fcabc0760225afba17d558eaa",
+          "source_line": 380,
+          "source_blob_sha": "5011ec38f19713c7d4683c46cd596ef100b8d78d",
           "source_definition": "- **SRV-030:** Telephony Service MUST own modem call state while Audio Policy Service owns host audio routing policy; the two MUST coordinate through a versioned API."
         }
       ],
@@ -1631,8 +1631,8 @@
         {
           "requirement_id": "SRV-030",
           "source_path": "SPEC/10-system-services-architecture.md",
-          "source_line": 378,
-          "source_blob_sha": "ac5e871a0579635fcabc0760225afba17d558eaa",
+          "source_line": 380,
+          "source_blob_sha": "5011ec38f19713c7d4683c46cd596ef100b8d78d",
           "source_definition": "- **SRV-030:** Telephony Service MUST own modem call state while Audio Policy Service owns host audio routing policy; the two MUST coordinate through a versioned API."
         }
       ],
@@ -1713,8 +1713,8 @@
         {
           "requirement_id": "SRV-030",
           "source_path": "SPEC/10-system-services-architecture.md",
-          "source_line": 378,
-          "source_blob_sha": "ac5e871a0579635fcabc0760225afba17d558eaa",
+          "source_line": 380,
+          "source_blob_sha": "5011ec38f19713c7d4683c46cd596ef100b8d78d",
           "source_definition": "- **SRV-030:** Telephony Service MUST own modem call state while Audio Policy Service owns host audio routing policy; the two MUST coordinate through a versioned API."
         }
       ],
@@ -1796,8 +1796,8 @@
         {
           "requirement_id": "SRV-030",
           "source_path": "SPEC/10-system-services-architecture.md",
-          "source_line": 378,
-          "source_blob_sha": "ac5e871a0579635fcabc0760225afba17d558eaa",
+          "source_line": 380,
+          "source_blob_sha": "5011ec38f19713c7d4683c46cd596ef100b8d78d",
           "source_definition": "- **SRV-030:** Telephony Service MUST own modem call state while Audio Policy Service owns host audio routing policy; the two MUST coordinate through a versioned API."
         }
       ],
@@ -1969,8 +1969,8 @@
         {
           "requirement_id": "SRV-040",
           "source_path": "SPEC/10-system-services-architecture.md",
-          "source_line": 388,
-          "source_blob_sha": "ac5e871a0579635fcabc0760225afba17d558eaa",
+          "source_line": 390,
+          "source_blob_sha": "5011ec38f19713c7d4683c46cd596ef100b8d78d",
           "source_definition": "- **SRV-040:** Location Service MUST own normalized location requests, provider arbitration, source/quality metadata, permission enforcement, and provider lifecycle."
         }
       ],
@@ -2061,15 +2061,15 @@
         {
           "requirement_id": "SRV-042",
           "source_path": "SPEC/10-system-services-architecture.md",
-          "source_line": 390,
-          "source_blob_sha": "ac5e871a0579635fcabc0760225afba17d558eaa",
+          "source_line": 392,
+          "source_blob_sha": "5011ec38f19713c7d4683c46cd596ef100b8d78d",
           "source_definition": "- **SRV-042:** Sensor and location results MUST expose relevant units, coordinate frames, timestamps, validity, provenance, and accuracy/uncertainty metadata where supported."
         },
         {
           "requirement_id": "SRV-044",
           "source_path": "SPEC/10-system-services-architecture.md",
-          "source_line": 392,
-          "source_blob_sha": "ac5e871a0579635fcabc0760225afba17d558eaa",
+          "source_line": 394,
+          "source_blob_sha": "5011ec38f19713c7d4683c46cd596ef100b8d78d",
           "source_definition": "- **SRV-044:** Location Service MUST distinguish GNSS, network-derived, assisted, and sensor-fused results and MUST NOT present stale or degraded results as fresh precise fixes."
         }
       ],
@@ -2153,15 +2153,15 @@
         {
           "requirement_id": "SRV-040",
           "source_path": "SPEC/10-system-services-architecture.md",
-          "source_line": 388,
-          "source_blob_sha": "ac5e871a0579635fcabc0760225afba17d558eaa",
+          "source_line": 390,
+          "source_blob_sha": "5011ec38f19713c7d4683c46cd596ef100b8d78d",
           "source_definition": "- **SRV-040:** Location Service MUST own normalized location requests, provider arbitration, source/quality metadata, permission enforcement, and provider lifecycle."
         },
         {
           "requirement_id": "SRV-044",
           "source_path": "SPEC/10-system-services-architecture.md",
-          "source_line": 392,
-          "source_blob_sha": "ac5e871a0579635fcabc0760225afba17d558eaa",
+          "source_line": 394,
+          "source_blob_sha": "5011ec38f19713c7d4683c46cd596ef100b8d78d",
           "source_definition": "- **SRV-044:** Location Service MUST distinguish GNSS, network-derived, assisted, and sensor-fused results and MUST NOT present stale or degraded results as fresh precise fixes."
         },
         {
