@@ -28,7 +28,7 @@ The repository validator currently recognizes 811 canonical requirement definiti
 | Gap-register rows with actual test-case IDs | 0 |
 | Gap-register rows claiming execution or pass | 0 |
 
-The gap register was generated from the canonical parser syntax in `tools/validate_spec.py`, across SPEC/00–34, excluding local G0/OPN tracking labels. The 792 identifiers are the exact set difference between the 811 definitions and the 17 IDs in the canonical traceability CSV at this snapshot.
+The gap register was generated from the canonical parser syntax in `tools/validate_spec.py`, across SPEC/00–34, excluding local G0/OPN tracking labels. The 792 identifiers are the exact set difference between the 811 definitions and the 19 IDs in the canonical traceability CSV at this snapshot.
 
 ## 3. Initial domain grouping
 
