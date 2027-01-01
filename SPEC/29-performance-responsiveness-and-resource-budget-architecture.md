@@ -749,9 +749,9 @@ Do not add percentages from unlike sources or count the same variation in both t
 
 For additive capacity budgets, a reconciliation may use a symbolic balance only when all terms are disjoint and share the same unit and boundary:
 
-`usable capacity = fixed cost + protected reserve + workload allocations + transient headroom + operational allowance + unallocated headroom`
+`usable capacity = fixed cost + protected reserve + workload allocations + transient headroom + approved lifecycle/growth reserve + unallocated headroom`
 
-This identity is an accounting check, not a prescribed percentage split. Report measurement uncertainty alongside the balance and explain how the conservative bound was selected. Independent safety limits are external constraints on the balance, not a pool available for allocation.
+This identity is an accounting check, not a prescribed percentage split. Include only disjoint capacity buckets that are applicable to the resource and declared boundary. Report measurement uncertainty alongside the balance and explain how the conservative bound was selected; uncertainty is not an allocatable capacity pool. Where an independent safety reserve is represented as a capacity bucket, show it separately and keep it unavailable to ordinary workloads. Otherwise treat the safety limit as an external constraint on the balance. Neither case makes safety margin available for performance allocation.
 
 For non-additive constraints such as latency distributions, I/O service curves, thermal transients and radio coexistence, provide the appropriate separate constraint/evidence model rather than applying the capacity identity.
 
