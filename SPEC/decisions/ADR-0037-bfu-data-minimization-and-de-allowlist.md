@@ -107,12 +107,12 @@ The allowlist is an architecture baseline. Runtime tests must verify that CE pat
 
 ## References
 
-- [SPEC/08 — Data and Identity Architecture](08-data-and-identity-architecture.md)
-- [SPEC/10 — System Services Architecture](10-system-services-architecture.md)
-- [SPEC/21 — Privacy Controls and Permissions](21-privacy-controls-permissions-and-security-transparency.md)
-- [SPEC/24 — Device Setup and Lifecycle](24-device-setup-provisioning-and-lifecycle.md)
-- [ADR-0032 — Owner-Data Encryption and Key Release](decisions/ADR-0032-owner-data-encryption-and-key-release.md)
-- [ADR-0035 — Local Owner Credential and Authentication Throttling](decisions/ADR-0035-local-owner-credential-and-authentication-throttling.md)
+- [SPEC/08 — Data and Identity Architecture](../08-data-and-identity-architecture.md)
+- [SPEC/10 — System Services Architecture](../10-system-services-architecture.md)
+- [SPEC/21 — Privacy Controls and Permissions](../21-privacy-controls-permissions-and-security-transparency.md)
+- [SPEC/24 — Device Setup and Lifecycle](../24-device-setup-provisioning-and-lifecycle.md)
+- [ADR-0032 — Owner-Data Encryption and Key Release](ADR-0032-owner-data-encryption-and-key-release.md)
+- [ADR-0035 — Local Owner Credential and Authentication Throttling](ADR-0035-local-owner-credential-and-authentication-throttling.md)
 - [NIST SP 800-53 Rev. 5, AC-6 — Least Privilege](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final)
 - [NIST SP 800-122 — Protecting the Confidentiality of PII](https://csrc.nist.gov/pubs/sp/800/122/final)
 - [Android Direct Boot documentation](https://developer.android.com/privacy-and-security/direct-boot) (comparative precedent only)
