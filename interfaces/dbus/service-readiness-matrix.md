@@ -33,7 +33,7 @@ The canonical JSON also defines the allowed lifecycle transitions and a closed r
 
 ## 3. Logical service matrix
 
-The following table is a summary. The JSON file is canonical and includes capability-specific dependencies, safe failure behavior and non-cascade rules for all 24 logical services.
+The following table is a summary. The JSON file is canonical and includes capability-specific dependencies, safe failure behavior and non-cascade rules for all 25 logical services.
 
 | Service ID | Logical service | Criticality | Base readiness prerequisites | Capabilities whose readiness is checked per operation |
 |---|---|---|---|---|
@@ -44,6 +44,7 @@ The following table is a summary. The JSON file is canonical and includes capabi
 | `power-manager` | Power Manager | core | system D-Bus identity established; supported kernel power interfaces discovered; power policy state initialized | `profile-policy`, `system-suspend`, `battery-telemetry` |
 | `application-lifecycle` | Application Lifecycle Manager | core | system D-Bus identity established; application runtime integration discovered; cgroup/resource-control interface available or explicitly marked unsupported | `app-launch`, `background-policy` |
 | `notification` | Notification Service | core | system D-Bus identity established; notification state store available | `notification-submit`, `lockscreen-presentation` |
+| `alarm-service` | Alarm Service | core | system D-Bus identity and receiver policy; minimal DE alarm store; authoritative clock/time-zone state | `alarm-management`, `preunlock-alarm-trigger`, `alarm-presentation` |
 | `update-recovery` | Update & Recovery Manager | security-critical | system D-Bus identity established; boot/slot metadata can be read and validated; update trust configuration loaded | `update-install`, `recovery` |
 | `device-configuration` | Device Configuration Service | core | system D-Bus identity established; device-configuration store validated | `device-settings` |
 | `diagnostics` | Diagnostics Service | supporting | system D-Bus identity established; local event/health ingestion initialized | `health-aggregation`, `diagnostic-export` |

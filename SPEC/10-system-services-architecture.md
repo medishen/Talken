@@ -140,6 +140,7 @@ The services below are logical contracts. The final process count and exact daem
 | Power Manager | Product power profiles, suspend coordination, wakeup policy | Linux PM, power supply, modem/network state |
 | Application Lifecycle Manager | App lifecycle policy and coordination | Flatpak, compositor, cgroups v2, Power Manager |
 | Notification Service | Notification records, delivery state, lock-screen redaction metadata | Application identity, owner/lock state, portals |
+| Alarm Service | Owner alarm schedules, recurrence, minimal BFU trigger metadata and alarm delivery | Device Setup & Lifecycle, Power Manager, trusted clock/RTC and Audio Policy |
 | Update & Recovery Manager | Update authorization/status and recovery coordination | RAUC, boot metadata, verified boot |
 | Device Configuration Service | Device-wide configuration policy, system defaults, and device-level configuration state; it does not own owner-profile preference records or policies owned by domain services | Identity/Profile, hardware services |
 | Diagnostics Service | Bounded system/security diagnostics and health state | systemd/journald, service health interfaces |
@@ -237,6 +238,7 @@ Each data owner is authoritative for writes and schema changes.
 | Active calls and modem state | Telephony Service | Restricted telephony capability |
 | Call history | Call History Service | Owner UI and explicit grants |
 | Notifications | Notification Service | Submit/query/acknowledge through authorized API |
+| Owner alarm schedules and trigger state | Alarm Service | Owner-authorized schedule API; allowlisted minimal BFU trigger state |
 | Documents and file selections | Storage/Document Broker | Scoped file handles or document IDs |
 | Media metadata | Media Library Service | Scoped media queries/selections |
 | Connectivity state | Connectivity Service | Read-only state; privileged mutations brokered |

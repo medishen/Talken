@@ -177,16 +177,19 @@ Security-event export MUST be off by default, initiated by the owner, previewabl
 
 ## 9. BFU, AFU and locked-device behavior
 
-The existing BFU/AFU model remains unchanged:
-- After boot and before first successful owner unlock, CE data is unavailable and third-party apps do not run by default.
-- BFU notifications and dashboard surfaces MUST redact personal content.
-- Only a documented DE allowlist may support essential pre-unlock behavior.
+The existing BFU/AFU model remains unchanged and follows [ADR-0037 — BFU Data Minimization and DE Allowlist](decisions/ADR-0037-bfu-data-minimization-and-de-allowlist.md):
+
+- After boot and before first successful owner unlock, CE data is unavailable and installable third-party apps do not execute.
+- The only persistent owner-DE filesystem records are the lock-screen presentation projection and the minimal alarm schedule defined in the [field-level allowlist](bfu-de-allowlist.md) and [machine-readable registry](bfu-de-allowlist.json).
+- Authentication verifier and retry state remain inside the protected authenticator provider, not in readable DE files.
+- BFU notifications have no persistent content/history and no app identity or preview. A generic live event indication may exist only in volatile memory.
+- Telephony may maintain live call-control state in volatile memory. BFU incoming-call presentation is generic and exposes no number, contact, photo, call history, transcript or recording.
+- Personal message content is CE-only. The first-generation baseline does not claim durable BFU SMS/MMS content storage or previews.
+- Alarm Service reads only the minimal DE schedule; Power Manager owns wake policy and receives an authorized wake request, not alarm labels or content.
 - After first unlock, owner-authorized background services may continue under policy while the screen is locked.
 - Screen lock does not automatically destroy every AFU key; it blocks interactive access and requires re-authentication according to the authentication policy.
 
-Before unlock, the owner may see minimal device/security status and redacted events that are safe to store in DE. The dashboard MUST NOT reveal personal app names, message details, contacts, precise locations or sensitive access history unless explicitly justified by the DE policy. Permission changes requiring owner authentication MUST remain unavailable until authentication.
-
-Emergency calls and trusted system safety functions remain separate from ordinary app permissions. They must be narrowly scoped, attributable and tested.
+The dashboard MUST NOT reveal personal app names, message details, contacts, precise locations, alarm labels, sender identity or sensitive access history in BFU. Permission changes requiring owner authentication remain unavailable until authentication. Emergency calls and trusted safety functions use narrowly scoped, attributable system paths and do not depend on CE contacts or owner data.
 
 ## 10. Accessibility, localization and interaction
 

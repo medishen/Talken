@@ -28,7 +28,7 @@ class ServiceReadinessMatrixTests(unittest.TestCase):
         services = self.matrix["services"]
         ids = [item["id"] for item in services]
         names = [item["name"] for item in services]
-        self.assertEqual(len(services), 24)
+        self.assertEqual(len(services), 25)
         self.assertEqual(len(ids), len(set(ids)))
         self.assertEqual(len(names), len(set(names)))
         for item in services:
@@ -40,6 +40,13 @@ class ServiceReadinessMatrixTests(unittest.TestCase):
             for capability in item["capabilities"]:
                 self.assertTrue(capability["requires"], f"{item['id']}:{capability['id']}")
                 self.assertTrue(capability["missing"], f"{item['id']}:{capability['id']}")
+
+    def test_alarm_service_has_minimal_preunlock_capability(self) -> None:
+        alarm = next(item for item in self.matrix["services"] if item["id"] == "alarm-service")
+        capabilities = {item["id"]: item for item in alarm["capabilities"]}
+        self.assertIn("preunlock-alarm-trigger", capabilities)
+        self.assertIn("allowlisted minimal DE alarm record", " ".join(capabilities["preunlock-alarm-trigger"]["requires"]))
+        self.assertIn("must not stop Telephony", alarm["isolation"])
 
     def test_settings_is_facade_not_an_authoritative_service(self) -> None:
         facades = {item["id"]: item for item in self.matrix["non_service_facades"]}
