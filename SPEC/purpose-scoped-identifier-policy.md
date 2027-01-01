@@ -44,7 +44,7 @@ No general `GetDeviceId()` or equivalent API is provided. Hardware/subscriber id
 
 ## 4. Per-install app identity
 
-The package identity is the OS sandbox principal. Any per-install instance ID is random, has at least 128 bits of entropy and is visible only to the installed app itself. It is not derived from owner ID, device identity, serial, radio identifiers or another app. Uninstall/reinstall creates a new identifier by default. A user-selected retention of app data for reinstall does not retain permissions or a remote identity credential.
+The package identity is the OS sandbox principal. Any per-install instance ID is generated from a cryptographically secure random source, has at least 128 bits of entropy and is visible only to the installed app's trusted process context. It remains stable across ordinary updates. It is not derived from owner ID, device identity, serial, radio identifiers or another app. Uninstall/reinstall creates a new identifier by default. A user-selected retention of app data for reinstall does not retain permissions or a remote identity credential.
 
 Apps are not prevented from creating their own account identifiers, but TALKEN does not provide a global system identifier or help correlate one app with another. Apps remain responsible for transparent privacy behavior and owner-granted network access.
 
@@ -58,13 +58,37 @@ The exact protocol, pairwise derivation algorithm, certificate profile, key hier
 
 Remote attestation is not a first-generation application capability. Apps cannot query TEE/SE attestation keys or obtain reusable attestation certificates. Any future feature requires a separate ADR covering verifier, nonce freshness, anti-replay, claims minimization, owner transparency, pairwise unlinkability, retention and revocation.
 
-## 7. Permissions, privacy dashboard and logs
+## 7. Radio and nearby-device metadata
+
+Ordinary apps do not receive full raw Wi-Fi scan lists, persistent BSSID history, hardware MAC addresses, raw cellular cell IDs or unfiltered nearby-device observations by default.
+
+A trusted system Wi-Fi or Bluetooth selection portal presents choices. The app receives only the selected network/device result or a narrow, revocable handle with the minimum fields required for its operation. Background/continuous scans require a separately named capability, specific purpose, owner authorization, bounded rate/duration and revocation semantics. Modem, SIM/eUICC, GNSS, Wi-Fi and Bluetooth providers retain their underlying identifiers; Location Service returns approved location results under location permission, not raw provider/subscriber identifiers.
+
+## 8. SIM/eSIM and device lifecycle
+
+SIM removal/replacement, eSIM profile changes and carrier changes do not change owner profile ID or production device identity. Mainboard/SoC trust-bearing assembly replacement creates a new production device identity under ADR-0034. Owner/factory reset revokes owner-scoped pairwise relationships, app grants and sessions without silently regenerating immutable device identity. App uninstall/reinstall generates a new per-install ID by default.
+
+## 9. Exceptional release and audit
+
+Every exceptional identifier release is evaluated by the owning service using the actual trusted caller principal, identifier class/fields, specific purpose/capability, owner consent or approved essential-system basis, scope/duration/rate/retention, and revocation state. D-Bus connectivity, package declaration, first-party status, or caller-supplied UID/PID/app ID/owner/session/authenticated Boolean is not authorization. Runtime D-Bus and SELinux enforcement belongs to #41.
+
+The Privacy Dashboard may report requesting app/trusted service, purpose, identifier class and outcome where appropriate; it MUST NOT echo the raw identifier.
+
+## 10. Logs and diagnostics
+
+Default operational logs, metrics, traces, privacy events, crash summaries and diagnostic bundles exclude stable device, subscriber, owner, app-install, package/publisher and certificate identifiers. Use stable event codes and short-lived random boot/session/operation correlations only. Do not reuse correlation IDs across unrelated sessions/relying parties or put high-cardinality identities in aggregate metric labels. Source-side minimization is mandatory; downstream redaction is defense in depth.
+
+## 11. Permissions and privacy dashboard
+
+Exceptional identity release is purpose-, caller-, data- and retention-scoped. Owner reset revokes owner-scoped relationships and app grants without silently regenerating production device identity. No general hardware-identifier permission is introduced.
+
+
 
 Exceptional identity release is purpose-, caller-, data- and retention-scoped. The Privacy Dashboard should identify the requesting first-party service/relying party, purpose, identifier class and retention where applicable. Owner reset revokes owner-scoped relationships and app grants without silently regenerating the production device identity.
 
 Routine logs, traces, metrics and crash reports use event codes and short-lived random correlation IDs; they do not include stable device, subscriber, owner or certificate identifiers.
 
-## 8. Runtime qualification
+## 12. Runtime qualification
 
 The canonical JSON lists the initial runtime cases. They are planned, not executed:
 
