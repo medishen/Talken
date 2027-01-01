@@ -31,7 +31,7 @@ class HardwareH1ReviewTests(unittest.TestCase):
                     cls.defined_spec_requirement_ids.add(identifier)
                 # Some assurance-requirement lists use a bold ID without the
                 # colon required by the canonical SPEC inventory parser.
-                match = re.match(r"^\\s*-\\s+\\*\\*([A-Z][A-Z0-9]*-\\d{3})\\*\\*:?\\s+", line)
+                match = re.match(r"^\s*-\s+\*\*([A-Z][A-Z0-9]*-\d{3})\*\*:?\s+", line)
                 if match is not None:
                     cls.defined_spec_requirement_ids.add(match.group(1))
 
