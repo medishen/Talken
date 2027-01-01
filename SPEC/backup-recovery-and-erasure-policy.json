@@ -16,7 +16,7 @@
     "NIST SP 800-88 Rev. 2",
     "NIST SP 800-57 Part 1 Rev. 5",
     "RFC 9580",
-    "POSIX.1-2017 pax interchange format"
+    "POSIX.1-2024 pax interchange format"
   ],
   "evidence_boundary": {
     "export_implementation": false,
@@ -103,7 +103,7 @@
       "final_authentication": "The RFC 9580 final empty-plaintext authentication tag binds the total plaintext octet count and detects truncation. All chunk tags and the final tag MUST verify before restore staging is accepted."
     },
     "inner_archive": {
-      "format": "POSIX pax interchange format (POSIX.1-2017 / IEEE Std 1003.1)",
+      "format": "POSIX pax interchange format (POSIX.1-2024 / IEEE Std 1003.1-2024 / Issue 8)",
       "contents": [
         "encrypted manifest.json",
         "selected logical owner records",
