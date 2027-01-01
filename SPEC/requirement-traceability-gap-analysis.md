@@ -17,18 +17,18 @@ The canonical mapping remains `tests/traceability.csv`. Do not add placeholder t
 
 ## 2. Coverage snapshot
 
-The repository validator currently recognizes 811 canonical requirement definitions. The canonical traceability registry maps 17 unique requirement IDs; therefore 794 remain unmapped.
+The repository validator currently recognizes 811 canonical requirement definitions. The canonical traceability registry maps 19 unique requirement IDs; therefore 792 remain unmapped.
 
 | Measure | Count |
 |---|---:|
 | Canonical requirement definitions | 811 |
-| Unique requirement IDs already mapped | 17 |
-| Unmapped requirements in gap register | 794 |
+| Unique requirement IDs already mapped | 19 |
+| Unmapped requirements in gap register | 792 |
 | Duplicate IDs in gap register | 0 |
 | Gap-register rows with actual test-case IDs | 0 |
 | Gap-register rows claiming execution or pass | 0 |
 
-The gap register was generated from the canonical parser syntax in `tools/validate_spec.py`, across SPEC/00–34, excluding local G0/OPN tracking labels. The 794 identifiers are the exact set difference between the 811 definitions and the 17 IDs in the canonical traceability CSV at this snapshot.
+The gap register was generated from the canonical parser syntax in `tools/validate_spec.py`, across SPEC/00–34, excluding local G0/OPN tracking labels. The 792 identifiers are the exact set difference between the 811 definitions and the 17 IDs in the canonical traceability CSV at this snapshot.
 
 ## 3. Initial domain grouping
 
@@ -42,7 +42,7 @@ These group labels are triage conveniences, not a reassignment of requirement ow
 | UX/accessibility/localization | 84 |
 | Software/system | 116 |
 | Network/connectivity security | 41 |
-| **Total** | **794** |
+| **Total** | **792** |
 
 ## 4. Candidate verification-method distribution
 
@@ -57,7 +57,7 @@ The values below count one heuristic candidate method per gap-register row. They
 | Contract | 8 |
 | Integrated-handset test | 3 |
 | Development-board test | 2 |
-| **Total** | **794** |
+| **Total** | **792** |
 
 The proposed test-level distribution is:
 
@@ -71,7 +71,7 @@ The proposed test-level distribution is:
 | Qualification | 8 |
 | Contract | 8 |
 | Integrated-handset | 3 |
-| **Total** | **794** |
+| **Total** | **792** |
 
 A row may nominate a method and level that ultimately prove unsuitable. Hardware-dependent claims must stay on real target hardware or an approved lab path; software emulation is not a substitute for physical evidence.
 
@@ -85,7 +85,7 @@ A row may nominate a method and level that ultimately prove unsuitable. Hardware
 | P1 candidate board or later | 279 | A specific candidate board, BSP, firmware or physical subsystem is needed. |
 | P2 integrated handset | 5 | End-to-end physical integration or handset-specific behavior is needed. |
 | P3 production qualification | 8 | The claim requires production-intent configuration, applicable market assessment or approved qualification evidence. |
-| **Total** | **794** | |
+| **Total** | **792** | |
 
 These are routing suggestions only. A requirement may need evidence at multiple levels. The final plan must identify the lowest valid level and every higher-level evidence dependency.
 
