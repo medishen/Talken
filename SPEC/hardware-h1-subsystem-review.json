@@ -51,7 +51,7 @@
   "review_rules": [
     "A missing SCA reference is not automatically a security defect. Use the assurance route appropriate to the requirement.",
     "Only SECURITY_CONTROL_CANDIDATE_REVIEW rows name candidate SCA controls; suggestions require human review.",
-    "Newly introduced hardware-domain H1 rows without a reviewed route remain DOMAIN_OWNER_QA_DISPOSITION_REQUIRED; no candidate reference is invented.",
+    "New hardware-domain H1 rows without a reviewed route remain DOMAIN_OWNER_QA_DISPOSITION_REQUIRED; no candidate reference is invented.",
     "Safety, regulatory, power/performance and functional integration rows route to SAFE, PWR, PERF or INTG rather than the security matrix.",
     "Optional NFC, secure-element, SIM/eSIM, Wi-Fi and GNSS capabilities remain conditional on product selection.",
     "Preserve candidate phase gates; P1 needs a selected board/component and P3 remains production qualification."
