@@ -1,13 +1,13 @@
 # TALKEN critical service lifecycle and readiness contract
 
-- **Status:** PROPOSED architecture contract; not an accepted ADR or implementation instruction.
+- **Status:** Accepted critical-service lifecycle baseline under [ADR-0033](../../SPEC/decisions/ADR-0033-service-readiness-and-failure-containment.md); implementation is not claimed.
 - **Scope:** Identity & Profile Service, Session Manager, Authentication Service and trusted system shell.
 - **Evidence boundary:** Design and static consistency only. No service binary, systemd unit, watchdog, health endpoint or runtime test is claimed.
 - **Gate:** G0 BLOCKED; ADR-0031 PROPOSED; P0 NOT STARTED.
 
 ## 1. Purpose and design rule
 
-This contract defines when a service may claim readiness, how dependency loss affects admission, and how startup, restart and shutdown preserve security and durability. It complements the process-isolation model and the private Session/Auth D-Bus contract.
+This contract defines when the four security-critical owner-session principals may claim readiness, how dependency loss affects admission, and how startup, restart and shutdown preserve security and durability. The other logical services in SPEC/10 are defined in the [24-service readiness matrix](service-readiness-matrix.md). This contract complements the process-isolation model and private Session/Auth D-Bus contract.
 
 A process being alive, a systemd unit being active, or a health endpoint responding is **not** sufficient evidence that the service can safely perform its operations. Readiness is capability-specific and depends on live authorities and owned state. Health is observational; it is never an authorization token.
 
@@ -74,7 +74,11 @@ The JSON contract lists TC-LIFE-001..014. They cover dependency loss, readiness 
 
 These scenarios are **planned, not implemented or executed**. Static tests can verify consistency of this written contract only.
 
-## 10. Open decisions
+## 10. Relationship to the full logical-service matrix
+
+The four profiles in this document define the security-critical Identity & Profile, Session Manager, Authentication and trusted-shell lifecycle. The full set of 24 SPEC/10 logical services is governed by [service-readiness-matrix.json](service-readiness-matrix.json) and [service-readiness-matrix.md](service-readiness-matrix.md). Optional hardware and portal providers may degrade their own capabilities without making unrelated services unready.
+
+## 11. Open decisions
 
 - Numeric readiness, dependency, shutdown and watchdog deadlines.
 - Exact systemd unit types, dependency edges, watchdog configuration and restart limits on the pinned Yocto release.
@@ -83,7 +87,7 @@ These scenarios are **planned, not implemented or executed**. Static tests can v
 - Per-store crash recovery and durability details.
 - Runtime harness and target-device evidence.
 
-## References
+## 12. References
 
 - [Service process isolation](service-process-isolation.md)
 - [Private Session/Auth wire contract](internal-session-auth-wire-contract.md)
