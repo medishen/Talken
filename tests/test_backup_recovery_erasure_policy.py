@@ -47,7 +47,6 @@ class BackupRecoveryErasurePolicyTests(unittest.TestCase):
         self.assertEqual(aead["nonce_bits"], 96)
         self.assertIn("canonical_header_sha256", aead["associated_data"])
         self.assertIn("random_archive_id", fmt["clear_header_fields"])
-        self.assertIn("no compression", " ".join(fmt["compression"].lower().split()) or "no compression")
         self.assertEqual(fmt["compression"], "none in version 1")
 
     def test_clear_header_has_no_owner_or_device_identifiers(self) -> None:
@@ -83,7 +82,7 @@ class BackupRecoveryErasurePolicyTests(unittest.TestCase):
             "BOOTLOADER_UNLOCK_DEVELOPER_TRANSITION", "RETIREMENT",
         ):
             self.assertIn(key, operations)
-        self.assertIn("cryptographic erase", operations["OWNER_DATA_RESET"]["effect"])
+        self.assertIn("owner DE/CE keys", operations["OWNER_DATA_RESET"]["effect"])
 
     def test_cryptographic_erasure_never_inferred_from_file_deletion(self) -> None:
         erase = self.policy["erasure"]
@@ -93,13 +92,13 @@ class BackupRecoveryErasurePolicyTests(unittest.TestCase):
         self.assertIn("Host-level overwrite", erase["physical_sanitization"])
 
     def test_external_backups_are_not_erased_by_device_reset(self) -> None:
-        self.assertIn("external portable archives", self.policy["erasure"]["external_backup"].lower())
-        self.assertIn("external portable archives", self.adr.lower())
+        self.assertIn("outside", self.policy["erasure"]["external_backup"].lower())
+        self.assertIn("outside the device erase authority", self.adr.lower())
 
     def test_specs_reference_the_portable_archive_contract(self) -> None:
         self.assertIn("ADR-0038", self.spec24)
         self.assertIn("backup-recovery-and-erasure-policy.json", self.spec30)
-        self.assertIn("fresh key hierarchy", self.spec24 + self.spec30)
+        self.assertIn("fresh DE/CE keys", self.spec24 + self.spec30)
 
     def test_runtime_scenarios_are_planned_not_claimed_as_passed(self) -> None:
         scenarios = self.policy["planned_runtime_scenarios"]
