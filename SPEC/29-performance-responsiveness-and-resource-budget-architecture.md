@@ -363,7 +363,7 @@ The common workload-contract requirements apply across the catalogue: PERF-001, 
 | PERF-024 | WKL-003, WKL-008–WKL-012, WKL-014, WKL-018 | Idle and inactive-state behavior is represented; subsystem-specific low-power states still depend on selected hardware and domain contracts. |
 | PERF-025 | WKL-005, WKL-008, WKL-010, WKL-011, WKL-013, WKL-015, WKL-017, WKL-018 | Sustained call/radio/media/app/update/pressure/soak profiles can expose throttling; physically meaningful thermal claims require physical evidence. |
 | PERF-026 | WKL-003, WKL-005, WKL-008, WKL-010, WKL-011, WKL-017, WKL-018 | Thermal-pressure and sustained workloads can exercise the safety-priority boundary; thermal policy must remain authoritative over benchmark performance. |
-| PERF-027 | WKL-003, WKL-005, WKL-006, WKL-008, WKL-010–WKL-012, WKL-014, WKL-018 | Physical battery/energy, thermal, acoustic and RF claims require appropriate physical evidence. Display/input, camera-image and GNSS/sensor claims have separate boundaries in workload definitions and domain specifications; whether to enumerate them here is OPEN for domain review. |
+| PERF-027 | WKL-003, WKL-004, WKL-005, WKL-006, WKL-008, WKL-010–WKL-012, WKL-014, WKL-018 | Physical-device evidence is required for battery/charging/energy, thermal, acoustic, RF/antenna, display/touch, camera/imaging, GNSS/location and physical-sensor claims. SPEC/12 and SPEC/14–SPEC/18 retain subsystem-specific criteria; SPEC/26 governs evidence level and verification method. |
 | PERF-028 | WKL-001–WKL-018 | §7.1 and SPEC/26 §6.2 provide environment, build, board/emulator, firmware, network and fixture identity fields. |
 | PERF-029 | WKL-001–WKL-018 | §7.3 requires repeated-run structure, variability and uncertainty; numeric run counts remain OPEN until justified in procedure revisions. |
 | PERF-030 | WKL-001–WKL-018 | §7.5 defines observer-effect measurement; no assumed fixed overhead may be subtracted. |
@@ -375,10 +375,10 @@ The common workload-contract requirements apply across the catalogue: PERF-001, 
 
 #### Requirement review outcomes
 
-- **Adequately represented in the current architecture:** PERF-001, PERF-002, PERF-004–PERF-019, PERF-021–PERF-026 and PERF-028–PERF-034 have a corresponding catalogue, budget, subsystem, measurement or acceptance-policy location. This is specification-level coverage, not verification evidence.
+- **Adequately represented in the current architecture:** PERF-001, PERF-002, PERF-004–PERF-019 and PERF-021–PERF-034 have a corresponding catalogue, budget, subsystem, measurement or acceptance-policy location. This is specification-level coverage, not verification evidence.
 - **Clarified in this increment:** PERF-003 now has explicit profile-state classification; PERF-020 is reflected in WKL-004 through conditional accessibility/alternative-input profiles.
 - **Keep separate from workload IDs:** PERF-006 and PERF-032 concern budget records and release-threshold governance, not benchmark families; they remain relevant to #154 and §8.
-- **OPEN for domain review:** PERF-027's enumerated physical-claim list may need an explicit decision on whether to include display/input, camera-image and GNSS/sensor claims, or leave those boundaries to their domain requirements and SPEC/26 evidence policy.
+- **Physical-evidence boundary clarified:** PERF-027 explicitly enumerates physical-device claim classes; subsystem-specific criteria remain in SPEC/12 and SPEC/14–SPEC/18, while SPEC/26 governs evidence level and verification method.
 - **Not yet traceable to executed tests:** PERF-035 cannot be satisfied by the WKL relationship table. No test case, executed result or evidence reference is created here.
 
 ## 5. Budget architecture
@@ -586,7 +586,7 @@ If performance and safety/security conflict, safety and security win. If a targe
 - **PERF-024** Every major subsystem shall expose a justified inactive/low-power behavior.
 - **PERF-025** Sustained tests shall detect thermal throttling and distinguish peak from sustained performance.
 - **PERF-026** Thermal safety policy shall override user-selected performance profiles.
-- **PERF-027** Battery, thermal, acoustic and RF claims shall be backed by appropriate physical test evidence.
+- **PERF-027** Physical claims for battery, charging and energy, thermal, acoustic, RF and antenna, display and touch, camera and imaging, GNSS and location, and physical sensor performance shall be backed by appropriate physical-device evidence. Software-only or emulated evidence may support only the software behavior actually exercised; it shall not substantiate physical quality, RF, energy, thermal or accuracy claims.
 - **PERF-028** Benchmark conditions shall identify board, firmware, build, network and fixture.
 - **PERF-029** Results shall include repeated-run variation and uncertainty.
 - **PERF-030** Diagnostic instrumentation overhead shall be quantified.
