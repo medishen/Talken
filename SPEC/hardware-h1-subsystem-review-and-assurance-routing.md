@@ -13,16 +13,16 @@
 
 The prior priority classifier incorrectly used the broad domain label as a risk-signal input. Since “Hardware/platform/security integration” contains the word “security”, it could promote otherwise ordinary hardware requirements to H1. The corrected generator excludes domain labels, uses requirement ID/text and source section only, separates safety, security, data, connectivity and power/performance signals, and treats RF as a word-boundary token.
 
-The corrected queue contains 454 H1, 129 H2 and 211 H3 rows among 794 unmapped requirements. The rebuilt H1 crosswalk contains:
+The corrected queue contains 452 H1, 129 H2 and 211 H3 rows among 794 unmapped requirements. The rebuilt H1 crosswalk contains:
 
 | Measure | Result |
 |---|---:|
-| H1 requirements | 454 |
-| With explicit SCA matrix requirement reference | 268 |
+| H1 requirements | 452 |
+| With explicit SCA matrix requirement reference | 266 |
 | Without explicit SCA matrix reference | 186 |
-| Explicit-reference rate | 59.0% |
-| H1 hardware/platform/security integration domain | 149 |
-| Hardware-domain H1 with explicit SCA reference | 97 |
+| Explicit-reference rate | 58.8% |
+| H1 hardware/platform/security integration domain | 147 |
+| Hardware-domain H1 with explicit SCA reference | 95 |
 | Hardware-domain H1 without explicit SCA reference | 52 |
 
 This is a reference-presence measure, not a security-coverage or pass rate.
