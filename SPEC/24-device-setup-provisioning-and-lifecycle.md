@@ -182,7 +182,7 @@ If an integrity check fails, the device must follow the authenticated recovery/f
 
 ### 7.2 Recommended setup sequence
 
-The exact visual sequence is a UX decision, but it MUST cover these capabilities with clear explanations:
+The exact visual sequence is a UX decision, but it MUST cover these capabilities with clear explanations. Owner creation and commit follow the [Identity & Profile owner-lifecycle API](../interfaces/dbus/org.talken.Identity1.OwnerLifecycle.xml) and [ADR-0036](decisions/ADR-0036-owner-profile-lifecycle-and-identity-service-contract.md); the UI is not the authority and does not call Auth, Key Broker or profile stores directly:
 
 1. Choose UI language, accessibility preferences and basic presentation settings.
 2. Set region/time-zone preferences only where needed, explaining that these preferences do not verify location or market eligibility.
@@ -198,14 +198,14 @@ The device MUST be usable for essential local setup and ownership without a SIM,
 
 ### 7.3 Resumability and atomic commit
 
-First-run setup MUST be resumable and idempotent.
+First-run setup MUST be resumable and idempotent. The authoritative profile-state transitions are ABSENT, ENROLLMENT_PENDING and ACTIVE in Identity & Profile Service; the coordinator owns the durable cross-service operation journal.
 
 - Each step MUST declare whether it is reversible, repeatable or committing.
 - Checkpoints MUST contain only the minimum non-secret progress metadata.
 - Secret material and partially initialized key state MUST not be copied into ordinary progress logs.
 - The system MUST validate actual owner/key/data state on resume rather than trusting a UI progress marker.
-- Owner enrollment MUST have one atomic logical commit point.
-- If protected owner-data initialization fails, the system MUST not expose a partially enrolled owner profile as active.
+- Owner enrollment MUST have one atomic logical commit point. Identity & Profile remains ENROLLMENT_PENDING until Authentication Service, Key Broker, protected storage and the initial session prerequisites have been reconciled; only the trusted coordinator may request the final ACTIVE commit. The Device Setup & Lifecycle Coordinator owns the durable cross-service operation journal; Identity & Profile owns only profile metadata and its lifecycle revision. Auth, Key Broker, Session Manager and domain services confirm their own participant state before the coordinator requests ACTIVE commit.
+- If protected owner-data initialization fails, the system MUST not expose a partially enrolled owner profile as active. Identity & Profile remains ENROLLMENT_PENDING until every partial credential/key/storage side effect has been compensated or reconciled; only then may the coordinator abort to ABSENT.
 - Repeating a completed step MUST not duplicate owner identities, credentials, keys, SIM profiles or imported records.
 - Failure messages MUST distinguish retryable conditions from conditions requiring authenticated recovery or service.
 
@@ -325,11 +325,11 @@ Where a step is irreversible, the UI MUST identify the commit boundary. A reset 
 
 ### 12.4 Interruption safety
 
-After the reset commit point, power loss, reboot or UI failure MUST continue the erasure transaction. Old owner data MUST not become available merely because the operation did not reach its final UI screen.
+After the reset commit point, power loss, reboot or UI failure MUST continue the erasure transaction. Old owner data MUST not become available merely because the operation did not reach its final UI screen. Identity & Profile remains REMOVAL_PENDING and MUST NOT transition back to ACTIVE after any irreversible key or grant revocation begins. Completion returns to ABSENT only after the coordinator has durable confirmations from Key Broker, Permission & Portal Broker and the required domain data owners.
 
 Before the commit point, cancellation may be allowed only if no irreversible key/data destruction has begun. After commit, cancellation MUST NOT restore the old owner.
 
-The implementation MUST define safe power conditions, battery reserve, progress persistence, retries and failure/quarantine behavior. Hardware battery/thermal protection always takes precedence.
+The implementation MUST define safe power conditions, battery reserve, progress persistence, retries and failure/quarantine behavior. Hardware battery/thermal protection always takes precedence. The coordinator must reconcile by operation ID after restart; it must not infer success from timeout or blindly repeat key destruction.
 
 ## 13. Trusted recovery and system restoration
 

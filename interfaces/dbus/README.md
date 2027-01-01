@@ -135,6 +135,14 @@ Static checks in `tests/test_dbus_contracts.py` verify the XML shape and the wri
 
 The read-only [org.talken.Health1.Service.xml](org.talken.Health1.Service.xml) interface provides a bounded lifecycle/capability/dependency observation to trusted Diagnostics and system roles. Its semantics, access restrictions, freshness, privacy and error contract are in [service-health-contract.md](service-health-contract.md). Per-service readiness and failure boundaries for all 24 SPEC/10 logical services are in [service-readiness-matrix.json](service-readiness-matrix.json) and [service-readiness-matrix.md](service-readiness-matrix.md). Health is not an authorization decision and no application receives this interface.
 
+## Owner profile lifecycle contract
+
+The versioned [org.talken.Identity1.OwnerLifecycle.xml](org.talken.Identity1.OwnerLifecycle.xml) interface exposes lifecycle state and operation-bound enrollment/removal transitions to the trusted Device Setup & Lifecycle Coordinator. Its authorization, state machine, idempotency, participant ordering and restart semantics are defined in [owner-lifecycle-contract.md](owner-lifecycle-contract.md), under [ADR-0036](../../SPEC/decisions/ADR-0036-owner-profile-lifecycle-and-identity-service-contract.md). It does not expose owner IDs, credentials, raw keys or generic owner data. Authentication, Key Broker, Session Manager, Permission Broker and domain data ownership remain separate.
+
+## Owner profile lifecycle
+
+The canonical [org.talken.Identity1.OwnerLifecycle.xml](org.talken.Identity1.OwnerLifecycle.xml) API controls only owner-profile lifecycle metadata and state transitions. The authorization, operation-ID idempotency, state machine, enrollment/removal sequence, failure and restart semantics are defined in [owner-lifecycle-contract.md](owner-lifecycle-contract.md), under [ADR-0036](../../SPEC/decisions/ADR-0036-owner-profile-lifecycle-and-identity-service-contract.md). The API is restricted to the trusted Device Setup & Lifecycle Coordinator and trusted observers; it does not accept profile IDs, credentials, keys or authentication Booleans.
+
 ## References
 
 - [SPEC/08 — Data and Identity](../../SPEC/08-data-and-identity-architecture.md)
