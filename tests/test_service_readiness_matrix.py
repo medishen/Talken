@@ -53,10 +53,11 @@ class ServiceReadinessMatrixTests(unittest.TestCase):
         telephony = next(item for item in self.matrix["services"] if item["id"] == "telephony")
         camera = next(item for item in self.matrix["services"] if item["id"] == "camera")
         audio = next(item for item in self.matrix["services"] if item["id"] == "audio-policy")
-        self.assertIn("must not disable Authentication", telephony["isolation"])
+        self.assertIn("must not disable local services", telephony["isolation"])
         self.assertIn("must not affect Telephony", camera["isolation"])
         self.assertIn("does not terminate Telephony", audio["isolation"])
-        self.assertIn("never unlocks CE", " ".join(self.matrix["services"][2]["isolation"] for _ in [0]) + " " + " ".join(self.matrix["services"][2]["must_not_cascade_to"]))
+        key_broker = next(item for item in self.matrix["services"] if item["id"] == "key-broker")
+        self.assertIn("must not cause Authentication to claim unlocked", key_broker["isolation"])
 
     def test_lifecycle_and_capability_vocabularies_are_consistent(self) -> None:
         taxonomy = self.matrix["taxonomy"]
@@ -101,7 +102,7 @@ class ServiceReadinessMatrixTests(unittest.TestCase):
         for phrase in (
             "read-only and observational",
             "installable applications must not query",
-            "not authorization",
+            "never an authorization token",
             "clock_monotonic",
             "owner ids",
             "profile values",
