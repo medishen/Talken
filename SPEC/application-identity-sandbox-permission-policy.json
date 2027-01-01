@@ -1,0 +1,220 @@
+{
+  "schema_version": "1.0.0",
+  "policy_id": "TALKEN-APP-IDENTITY-SANDBOX-GRANTS",
+  "decision_status": "ACCEPTED",
+  "governing_adr": "ADR-0041",
+  "normative_dependencies": [
+    "ADR-0004",
+    "ADR-0006",
+    "ADR-0038",
+    "ADR-0039",
+    "ADR-0040",
+    "SPEC/07",
+    "SPEC/09",
+    "SPEC/10",
+    "SPEC/21"
+  ],
+  "evidence_boundary": {
+    "flatpak_target_integration": "not-qualified",
+    "app_signature_verification": "not-run",
+    "selinux_enforcing_mcs": "not-demonstrated",
+    "portal_caller_binding": "not-implemented",
+    "permission_grant_runtime": "not-implemented",
+    "revocation_runtime": "not-tested",
+    "g0": "BLOCKED",
+    "adr_0031": "PROPOSED",
+    "p0": "NOT_STARTED"
+  },
+  "principles": [
+    "Package trust, per-install identity, runtime instance and OS confinement are separate identity layers.",
+    "Host UID is the owner session identity and is not a unique application identity.",
+    "App identity is derived from trusted Package Manager and live sandbox/runtime state, never from caller-supplied package or publisher strings.",
+    "D-Bus routing policy, SELinux MAC and receiver-side authorization are independent mandatory layers.",
+    "Flatpak and bubblewrap sandbox permissions start deny-by-default; manifest permission is not an owner grant.",
+    "One common confined SELinux app domain uses a unique MCS category pair for each installed app instance; no unconfined or shared-category fallback.",
+    "A new install or reinstall receives a new OS install ID and MCS pair; an ordinary trusted update preserves them.",
+    "Every app capability grant is scoped by install identity, signer trust, capability, purpose, resource, duration and policy generation.",
+    "Unknown identity, stale runtime state, unavailable Permission Broker or SELinux non-Enforcing state fails closed."
+  ],
+  "package_trust": {
+    "accepted_package_system": "Flatpak under ADR-0006",
+    "trusted_remotes": "TALKEN-controlled production remote by default; any additional remote requires explicit trust-policy approval.",
+    "verification": [
+      "verify configured remote trust key and repository signature",
+      "verify signed OSTree commit and repository metadata",
+      "record app ID, remote ID, signer key fingerprint, architecture, branch/ref, commit checksum and required runtime",
+      "reject unsigned, modified, revoked or unexpected remote content"
+    ],
+    "publisher_semantics": "A repository signing key authenticates that repository trust domain. If one aggregate remote key signs multiple apps, it is not proof of a unique independent human publisher for each app. Publisher identity is asserted only when a distinct verified publisher signature/attestation is actually present.",
+    "metadata_not_proof": [
+      "developer_name",
+      "manifest publisher string",
+      "desktop metadata",
+      "environment variable",
+      "caller-supplied signing fingerprint"
+    ],
+    "trust_rotation": "Signer/remote change blocks activation until an authenticated trust-rotation policy and owner review succeeds."
+  },
+  "identities": {
+    "package_identity": {
+      "authority": "Package Manager",
+      "fields": [
+        "reverse-DNS app ID",
+        "configured remote ID",
+        "verified repository signer key fingerprint",
+        "architecture",
+        "branch/ref",
+        "signed commit checksum"
+      ],
+      "scope": "Local package namespace and trust provenance; not a global device or remote identity."
+    },
+    "installation_identity": {
+      "authority": "Package Manager",
+      "generation": "cryptographically random OS-issued ID with at least 128 bits of entropy",
+      "stable_across": "ordinary updates with the same verified app and signer lineage",
+      "changes_on": "uninstall/reinstall by default",
+      "derivation_prohibited": [
+        "owner ID",
+        "device identity",
+        "SIM/subscriber identity",
+        "hardware serial",
+        "MAC/BSSID",
+        "another app ID or install ID"
+      ],
+      "grants": "A new installation identity does not inherit permission grants."
+    },
+    "runtime_instance": {
+      "authority": "Trusted Application Runtime Coordinator",
+      "scope": "one sandbox launch/process group",
+      "generation": "random short-lived ID per launch/restart",
+      "fields": [
+        "runtime instance ID",
+        "actual session-bus unique sender",
+        "bus/kernel Unix UID and SELinux label",
+        "sandbox/runtime process membership",
+        "cgroup v2 scope",
+        "MCS pair",
+        "Flatpak ref and commit checksum"
+      ],
+      "binding": "The portal resolves a live D-Bus connection to a trusted launch record and verifies the actual peer credentials and process/sandbox membership. PID alone is insufficient; use a process-instance-safe reference such as pidfd where supported, or an equally strong validated mechanism.",
+      "failure": "missing, stale or contradictory binding denies the portal request."
+    },
+    "host_uid": {
+      "meaning": "Owner session account for normal Flatpak user installs",
+      "rule": "Not a unique app identifier or a sufficient authorization boundary."
+    }
+  },
+  "isolation": {
+    "process_type": "talken_flatpak_app_t (logical policy type; not yet implemented)",
+    "app_data_type": "talken_app_data_t (logical policy type; not yet implemented)",
+    "mcs": {
+      "model": "one unique unordered category pair at sensitivity s0 per installed app instance",
+      "process_and_data": "all processes in one app installation and that installation's private data use the same pair",
+      "required_policy": "both application process and app-data types must be members of the selected policy's MCS-constrained type set; Type Enforcement and Unix DAC remain separately required",
+      "allocator": "trusted Package Manager / runtime coordinator; applications cannot choose, widen or relabel categories",
+      "capacity": "derived from the category range reserved by the selected target policy; allocator checks available pairs and reserved categories",
+      "exhaustion": "deny new installation/activation; never fall back to s0, shared categories or an unconfined type",
+      "reuse": "only after processes, handles, mappings, file descriptors and retained data references are gone or data is securely deleted/quarantined",
+      "validation": "cross-category read/write, relabel and stale-label tests must run with SELinux Enforcing on the target image"
+    },
+    "namespaces": [
+      "mount",
+      "user",
+      "PID",
+      "IPC"
+    ],
+    "network_namespace": "isolated/disabled by default; a separate approved network capability enables network access",
+    "filesystem": "read-only app/runtime/base view; only installation-private data/cache/state writable; no arbitrary host home or other app data",
+    "devices": "no raw device nodes by default; only narrow platform graphics/input/audio interfaces when approved",
+    "process_access": "no host process enumeration, ptrace or cross-app process control",
+    "syscalls": "Flatpak/runtime seccomp baseline plus reviewed TALKEN restrictions",
+    "privileges": "no-new-privileges; no ambient/file Linux capabilities; no setuid or privilege-escalation helper",
+    "graphics": "Wayland only, no X11; render node access only when required and narrowly scoped",
+    "audio": "PipeWire/portal mediated",
+    "dbus": "filtered session bus for own namespace and approved portal names only; no unrestricted session bus and no system bus",
+    "lifecycle": "cgroup v2 accounting and termination; cgroup is not the authorization identity",
+    "mandatory_mac": "SELinux Enforcing and per-install MCS label in production"
+  },
+  "grants": {
+    "authority": "Permission & Portal Broker; domain service remains authoritative for its own data/operation.",
+    "states": [
+      "DENIED",
+      "PROMPT_REQUIRED",
+      "GRANTED",
+      "REVOKED",
+      "EXPIRED",
+      "BLOCKED_BY_POLICY"
+    ],
+    "required_binding": [
+      "app ID",
+      "verified signer trust reference",
+      "per-install ID and install generation",
+      "capability",
+      "purpose",
+      "resource scope",
+      "access mode",
+      "duration/lifecycle class",
+      "permission policy generation"
+    ],
+    "grant_id": "Opaque record identifier only; never a bearer credential.",
+    "duration_classes": {
+      "one_shot": "one selected resource or operation; default for document/contact/device selection",
+      "while_in_use": "active foreground session/stream; ends under owner/service lifecycle policy",
+      "time_bounded": "specific capability and resource scope with explicit expiry",
+      "persistent": "only for reviewed capability when necessary and explicitly chosen by owner; not default for highly sensitive capabilities"
+    },
+    "update_policy": [
+      "same verified app and signer lineage preserve only existing scoped grants",
+      "newly declared capabilities remain PROMPT_REQUIRED until owner review",
+      "signer/remote trust change blocks update until verified trust rotation and owner review",
+      "permissions and grants are never widened silently"
+    ],
+    "authorization": "receiver checks actual caller and current grant/operation/resource scope at the side-effect/commit boundary; caller-supplied grant ID or allowed=true is not authorization"
+  },
+  "revocation": {
+    "steps": [
+      "increment grant/policy generation and deny new operations",
+      "notify the owning domain service and invalidate portal/broker handles",
+      "terminate active service-owned streams and sessions where the domain service owns them",
+      "close/revoke service-owned descriptors and subscriptions where supported",
+      "terminate the app process for high-risk access where a transferred raw descriptor cannot be revoked"
+    ],
+    "raw_fd_limit": "An ordinary Linux file descriptor already transferred to an app cannot universally be revoked; it may remain usable until close/process termination. High-risk data paths use broker-owned handles or app termination. Do not claim universal instant revocation.",
+    "audit": "bounded local owner-visible event; no resource content or stable device identifier."
+  },
+  "lifecycle": {
+    "update": "same verified app ID and signer lineage preserves install ID, MCS pair and existing scoped grants; newly requested capabilities require owner review.",
+    "signer_change": "block activation pending authenticated trust rotation and owner review; do not transfer old grants automatically.",
+    "uninstall": "stop app processes; revoke grants, bus names, portals and runtime registration; remove install ID.",
+    "default_data": "delete app-private data on uninstall under ADR-0038.",
+    "retain_data": "only explicit owner choice; retained data is quarantined under old MCS pair, inaccessible to apps until verified reinstall of same app ID and signer lineage and a trusted migration/relabel to the new install ID/MCS pair. Grants are not restored.",
+    "reinstall": "new OS install ID and new MCS pair by default, even if data retention was selected."
+  },
+  "failure": {
+    "signature_or_commit_invalid": "deny installation/update",
+    "package_runtime_binding_missing": "deny portal request",
+    "selinux_not_enforcing_or_mcs_missing": "app is not launchable in production",
+    "category_pool_exhausted": "deny new app activation; no shared-label fallback",
+    "permission_broker_unavailable": "sensitive capabilities remain denied",
+    "stale_grant": "deny; never authorize from stale cached policy",
+    "retained_data_unverified": "keep quarantined; do not expose to the new installation"
+  },
+  "planned_runtime_scenarios": [
+    "TC-APPID-001: repository signature/commit verification rejects untrusted signer, modified commit and unauthorized remote.",
+    "TC-APPID-002: install record binds app ID, remote signer, architecture, branch, commit checksum and runtime compatibility.",
+    "TC-APPID-003: same-signer update preserves install ID/MCS; new capability requires owner approval; signer change blocks activation.",
+    "TC-APPID-004: shared host UID does not allow app A to impersonate app B; portal binds actual D-Bus sender to correct install/runtime instance.",
+    "TC-APPID-005: two apps receive distinct MCS pairs; cross-app data read/write and relabel attempts are denied with SELinux Enforcing.",
+    "TC-APPID-006: app cannot access host files, other app data, raw devices, host processes, system D-Bus or ungranted network/device resources.",
+    "TC-APPID-007: permission grants are default-deny, exact-scope and bound to install/signer; caller-supplied app/grant ID does not authorize.",
+    "TC-APPID-008: revocation denies new operations, stops service-owned streams and invalidates handles; raw-FD limits match contract.",
+    "TC-APPID-009: uninstall deletes data by default; retained data stays quarantined and is rebound only after verified reinstall; grants are not restored.",
+    "TC-APPID-010: MCS allocator exhaustion denies activation with no shared-label or unconfined fallback.",
+    "TC-APPID-011: failed update/rollback leaves prior trusted app and grants unchanged.",
+    "TC-APPID-012: SELinux Disabled/Permissive, wrong type, missing MCS constraint or label mismatch prevents production app activation."
+  ],
+  "counts": {
+    "identity_layers": 5,
+    "planned_runtime_scenarios": 12
+  }
+}
