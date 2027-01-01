@@ -62,6 +62,96 @@
       "A service process disappearance is reported by the supervisor/observer as STOPPED or UNKNOWN; a dead process cannot authoritatively publish FAILED.",
       "A live service that cannot safely accept any declared base operation reports NOT_READY or FAILED.",
       "Provider, app and feature failures are isolated to their owning service and capability; no optional-provider failure may cascade into unrelated critical services."
+    ],
+    "allowed_transitions": [
+      [
+        "STOPPED",
+        "STARTING"
+      ],
+      [
+        "STARTING",
+        "NOT_READY"
+      ],
+      [
+        "STARTING",
+        "READY"
+      ],
+      [
+        "STARTING",
+        "DEGRADED"
+      ],
+      [
+        "STARTING",
+        "FAILED"
+      ],
+      [
+        "NOT_READY",
+        "READY"
+      ],
+      [
+        "NOT_READY",
+        "DEGRADED"
+      ],
+      [
+        "NOT_READY",
+        "QUIESCING"
+      ],
+      [
+        "NOT_READY",
+        "FAILED"
+      ],
+      [
+        "READY",
+        "DEGRADED"
+      ],
+      [
+        "READY",
+        "NOT_READY"
+      ],
+      [
+        "READY",
+        "QUIESCING"
+      ],
+      [
+        "READY",
+        "FAILED"
+      ],
+      [
+        "DEGRADED",
+        "READY"
+      ],
+      [
+        "DEGRADED",
+        "NOT_READY"
+      ],
+      [
+        "DEGRADED",
+        "QUIESCING"
+      ],
+      [
+        "DEGRADED",
+        "FAILED"
+      ],
+      [
+        "QUIESCING",
+        "STOPPING"
+      ],
+      [
+        "QUIESCING",
+        "FAILED"
+      ],
+      [
+        "STOPPING",
+        "STOPPED"
+      ],
+      [
+        "STOPPING",
+        "FAILED"
+      ],
+      [
+        "FAILED",
+        "STARTING"
+      ]
     ]
   },
   "services": [
@@ -890,5 +980,51 @@
     "TC-SVC-014: service bus disconnect/restart invalidates all sender identities and re-resolves fresh service state.",
     "TC-SVC-015: optional hardware not selected is marked NOT_CONFIGURED, not a crash loop or a fabricated successful capability."
   ],
-  "services_count": 24
+  "services_count": 24,
+  "reason_code_registry": [
+    {
+      "code": "NONE",
+      "meaning": "No current degradation reason."
+    },
+    {
+      "code": "BASE_DEPENDENCY_UNAVAILABLE",
+      "meaning": "A mandatory base dependency is unavailable."
+    },
+    {
+      "code": "CAPABILITY_PROVIDER_UNAVAILABLE",
+      "meaning": "A selected optional/feature provider is unavailable."
+    },
+    {
+      "code": "CAPABILITY_NOT_CONFIGURED",
+      "meaning": "The product configuration does not include this capability."
+    },
+    {
+      "code": "AUTHORITY_STATE_STALE",
+      "meaning": "A required security authority or binding is stale or unknown."
+    },
+    {
+      "code": "OWNED_STATE_UNAVAILABLE",
+      "meaning": "The service-owned store or authoritative state is unavailable."
+    },
+    {
+      "code": "OWNED_STATE_INTEGRITY_FAILED",
+      "meaning": "Integrity validation of service-owned state failed."
+    },
+    {
+      "code": "RESOURCE_LIMITED",
+      "meaning": "A bounded resource limit prevents one or more operations."
+    },
+    {
+      "code": "QUIESCING",
+      "meaning": "The service is closing admission for shutdown or lock transition."
+    },
+    {
+      "code": "RESTART_RECOVERY",
+      "meaning": "The service is reconstructing state after a process or bus restart."
+    },
+    {
+      "code": "DIAGNOSTICS_DEGRADED",
+      "meaning": "The diagnostic observer/export path is unavailable or dropping records."
+    }
+  ]
 }
