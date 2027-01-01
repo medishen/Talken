@@ -62,7 +62,7 @@ class ServiceReadinessMatrixTests(unittest.TestCase):
         audio = next(item for item in self.matrix["services"] if item["id"] == "audio-policy")
         self.assertIn("must not disable local services", telephony["isolation"])
         self.assertIn("must not affect Telephony", camera["isolation"])
-        self.assertIn("must not terminate Telephony call control", audio["isolation"].lower())
+        self.assertIn("must not terminate telephony call control", audio["isolation"].lower())
         key_broker = next(item for item in self.matrix["services"] if item["id"] == "key-broker")
         self.assertIn("must not cause Authentication to claim unlocked", key_broker["isolation"])
 

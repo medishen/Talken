@@ -50,7 +50,7 @@ class DbusAuthorizationBaselineTests(unittest.TestCase):
         identity = self.policy["caller_identity"]
         self.assertIn("ProcessID", identity["supplementary_credentials"])
         self.assertIn("never used as a persistent identity", identity["identity_binding"])
-        self.assertIn("fail closed", identity["fallback"].lower())
+        self.assertIn("deny the method", identity["fallback"].lower())
 
     def test_authorization_cache_is_bound_to_unique_sender_lifetime(self) -> None:
         cache = self.policy["cache_policy"]

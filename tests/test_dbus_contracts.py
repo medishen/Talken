@@ -1076,12 +1076,12 @@ class PowerManagerDbusContractTests(unittest.TestCase):
             self.assertIn(phrase, self.specification)
 
     def test_interface_never_grants_applications_raw_power_control(self) -> None:
-        policy = self.documentation.lower()
+        policy = self.documentation.lower().replace("**", "").replace("`", "")
         self.assertIn("installable applications", policy)
         self.assertIn("must not call this interface", policy)
         self.assertIn("does not expose pmic registers", policy)
         self.assertIn("runtime d-bus", policy)
-        self.assertIn("do not claim a running service or hardware validation", policy)
+        self.assertIn("do not validate a running power manager", policy)
 
 
 if __name__ == "__main__":

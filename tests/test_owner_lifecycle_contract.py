@@ -103,7 +103,8 @@ class OwnerLifecycleContractTests(unittest.TestCase):
             self.assertIn(state, contract)
         self.assertIn("there is no transition from removal_pending back to active", contract)
         self.assertIn("operation id", contract)
-        self.assertIn("revision conflict", contract)
+        self.assertIn("expected revision", contract)
+        self.assertIn("revisionconflict", contract)
         self.assertIn("bf u", contract.replace("bfu", "bf u"))
 
     def test_authority_boundaries_are_explicit_in_specs(self) -> None:
