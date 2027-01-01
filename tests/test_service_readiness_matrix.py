@@ -47,7 +47,7 @@ class ServiceReadinessMatrixTests(unittest.TestCase):
             facades["settings-ui-api"]["classification"],
             "client-facade-not-authoritative-service",
         )
-        self.assertIn("not an authoritative service", facades["settings-ui-api"]["rule"])
+        self.assertIn("no independent policy/data owner", facades["settings-ui-api"]["rule"])
 
     def test_provider_failure_is_capability_scoped_not_global(self) -> None:
         telephony = next(item for item in self.matrix["services"] if item["id"] == "telephony")
