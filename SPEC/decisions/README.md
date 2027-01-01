@@ -42,6 +42,7 @@ An ADR records not only the selected option, but also the context, constraints, 
 - [ADR-0033 — Service Readiness, Health and Failure Containment](ADR-0033-service-readiness-and-failure-containment.md) — ACCEPTED
 - [ADR-0034 — Device Identity and Manufacturing Provisioning Lifecycle](ADR-0034-device-identity-and-manufacturing-provisioning.md) — ACCEPTED
 - [ADR-0035 — Local Owner Credential and Authentication Throttling](ADR-0035-local-owner-credential-and-authentication-throttling.md) — ACCEPTED
+- [ADR-0036 — Owner Profile Lifecycle and Identity Service Contract](ADR-0036-owner-profile-lifecycle-and-identity-service-contract.md) — ACCEPTED
 
 ## When to create an ADR
 
