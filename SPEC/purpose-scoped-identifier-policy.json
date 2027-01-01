@@ -77,7 +77,7 @@
       "owner": "Package Manager / Application Identity authority",
       "purpose": "Local installation instance binding for app-private storage, permission attribution and audit.",
       "app_access": "The installed app's own process context only; no API enumerates another app's ID.",
-      "scope": "Random at least 128-bit OS-issued ID; stable across ordinary updates; regenerated on uninstall/reinstall by default. It is not restored from retained app data, although app-authored identifiers may exist in retained data; never derived from hardware, subscriber or owner identity."
+      "scope": "Random OS-issued identifier with at least 128 bits of entropy; stable across ordinary updates; regenerated on uninstall/reinstall by default. It is not restored from retained app data, although app-authored identifiers may exist in retained data; never derived from hardware, subscriber or owner identity."
     },
     {
       "id": "PAIRWISE_RELYING_PARTY_CREDENTIAL",
