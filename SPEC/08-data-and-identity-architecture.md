@@ -168,7 +168,7 @@ The proposed private method signatures, caller allowlists, error namespaces and 
 
 There MUST NOT be a universal vendor or factory credential that bypasses owner authentication.
 
-The exact user-controlled recovery-key, trusted backup, credential-reset, and data-wipe choices remain OPEN. A credential reset that cannot prove access to existing encryption keys MUST NOT silently decrypt or preserve the previous owner's data. The safe fallback may be a cryptographic wipe and new owner setup.
+The first-generation key-release and encrypted-storage architecture is defined by [ADR-0032](decisions/ADR-0032-owner-data-encryption-and-key-release.md). The exact user-controlled recovery-key, trusted backup, credential-reset, export and data-wipe flows remain tracked by Issue #39. A credential reset that cannot prove access to existing encryption keys MUST NOT silently decrypt or preserve the previous owner's data. The safe fallback is an explicitly authorized owner-data reset and new owner setup.
 
 ## 6. Data classification
 
@@ -217,13 +217,60 @@ The exact DE/CE directory and service map is tracked in [Issue #38](https://gith
 
 ### 7.3 Encryption mechanism
 
-The security architecture requires encryption at rest. The exact filesystem and block layout are OPEN.
+**Decision — ADR-0032:** The first-generation owner-data baseline uses Linux **fscrypt policy v2** for filesystem-level encryption of DE and CE directory trees. New encrypted directories MUST use v2. Deprecated v1 policies MUST NOT be used. The final filesystem remains an evidence-based choice between maintained candidates that implement fscrypt v2 (currently ext4 and F2FS); Issue #155 owns the exact filesystem, kernel/BSP and storage-media qualification.
 
-fscrypt is the preferred candidate for per-directory encryption of CE areas when the selected filesystem and hardware support it. If adopted, new directories MUST use fscrypt policy v2; deprecated v1 policies MUST NOT be used. The team MUST account for metadata that fscrypt does not encrypt, hardware inline-encryption constraints, key removal/eviction, backups, and filesystem recovery. While a key is active, ordinary kernel access controls (Unix permissions, ACLs, SELinux, and process isolation) remain the access boundary; fscrypt is not an application sandbox and does not by itself protect against a compromised running kernel.
+The baseline encryption-mode pair is:
+- File contents: **AES-256-XTS**.
+- Filenames: **AES-256-CBC-CTS** (the fscrypt API name is `FSCRYPT_MODE_AES_256_CTS`).
 
-Block-level encryption MAY be combined with fscrypt if the final threat model requires metadata protection or a broader encrypted boundary. The project MUST NOT select an encryption arrangement solely by performance claims without measuring it on target hardware.
+This is the upstream kernel documentation's recommended default pair and is the portable baseline. AES-256-HCTR2 for filenames MAY be evaluated later, but it is not required for the first-generation baseline unless the pinned kernel, tools and compatibility tests support it end to end. Algorithm changes require a versioned migration plan; existing encrypted trees MUST NOT be silently reinterpreted under a new policy.
 
-### 7.4 Backup and export
+The Key Broker provisions independent, cryptographically random master keys for each security domain:
+- `K_DE`: device-bound key for the explicitly allowlisted pre-unlock DE trees.
+- `K_CE`: owner-profile key for CE owner data. It is distinct from device identity, boot trust, update-signing, SIM/subscriber and application identity keys.
+- Application-private trees MAY receive separately wrapped per-application keys when the package/data lifecycle requires independent cryptographic revocation. The exact per-app key inventory is part of Issue #37 and MUST NOT weaken the mandatory DE/CE boundary.
+
+A master key MUST be generated from a cryptographically secure random source and MUST be at least 256 bits for the selected AES-256 modes. A PIN or passphrase MUST NOT be used directly as an fscrypt master key, shortened/zero-padded into one, or reused as a key for another purpose. Credential verification and key release are separate operations: Authentication Service verifies the local credential; Key Broker authorizes and activates the appropriate random key hierarchy. The fscrypt v2 kernel KDF derives per-file and per-mode keys from the master key; the credential policy, hardware-backed throttling and any credential-verifier KDF remain with Issue #36 and the selected platform provider.
+
+The Key Broker is the only logical owner of owner-data key lifecycle. Ordinary applications and unrelated services MUST NOT receive raw master keys, key-wrapping material, or unrestricted key handles. It MUST bind release to caller identity, device integrity, owner identity and BFU/AFU state; expose narrow operations; zeroize userspace copies after key installation; and never log or export key material. Hardware-wrapped fscrypt keys and inline-encryption acceleration SHOULD be used where the selected platform supports them and where key eviction and reset behavior are verified. Unsupported hardware wrapping MUST be recorded as a platform security limitation and receive explicit risk review; it MUST NOT silently downgrade a production security claim. P0 software fixtures remain test-only and do not prove hardware isolation.
+
+**DE/CE release rules:**
+- `K_DE` may be activated only after verified boot and the required device-integrity checks, for the narrow DE allowlist. DE availability does not authorize access to CE data.
+- `K_CE` MUST be unavailable in BFU after every boot/reboot. It may be activated only after successful local owner authentication through Authentication Service and authorization by Key Broker.
+- Under the accepted ADR-0005 baseline, screen lock blocks interactive owner access but does not automatically evict every AFU key needed for explicitly approved background phone behavior. Interactive APIs still require the unlocked-session checks and lock barrier in §5.5. Any future key-evicting high-security mode requires a separate decision.
+- Owner reset, ownership transfer and retirement MUST revoke the prior owner's DE/CE and application keys/grants through their authoritative services. A credential reset without proof of access to the existing keys MUST NOT unlock old data.
+
+**Block-level encryption decision:** dm-crypt is **not an additional mandatory layer** over the first-generation fscrypt owner-data trees. fscrypt already provides separate per-tree key lifecycles needed for DE/CE, avoids imposing a second encryption layer on every I/O path, and is directly integrated with supported filesystems. This choice explicitly accepts that fscrypt protects file contents and filenames but does not encrypt all non-filename filesystem metadata (for example file sizes, timestamps, permissions and extended attributes). The threat model MUST record that metadata leakage. A later requirement for metadata confidentiality, or a candidate-specific storage constraint, may justify a dm-crypt layer, but that change requires measured performance/power results, filesystem/controller compatibility evidence and a new ADR. dm-crypt-only is not an acceptable substitute for the separate DE/CE key-release boundary.
+
+The filesystem-level encryption is a confidentiality control, not a complete integrity or authorization mechanism. Unix ownership, ACLs, SELinux, service isolation and application sandboxing remain mandatory while keys are active. fscrypt MUST NOT be described as protection against a compromised running kernel or as authenticated storage integrity. Durability, corruption detection and crash recovery remain governed by SPEC/30 and Issue #156.
+
+Production images MUST NOT place plaintext CE content, raw owner credentials or data-encryption keys in persistent logs, crash dumps, unencrypted swap, diagnostics or update staging. Persistent swap MUST remain disabled until an encrypted design is qualified; non-persistent memory-backed swap such as zram may be evaluated. Hibernation remains excluded from the first-generation baseline under ADR-0003.
+
+### 7.4 Key release, eviction and recovery
+
+The boot and identity architecture MUST preserve the following sequence:
+
+1. Verified boot establishes the platform integrity state.
+2. The Key Broker obtains/derives the device-bound wrapping authority from the platform's approved hardware provider and activates only `K_DE` for the DE allowlist.
+3. The device remains in BFU. No CE master key is present in the filesystem keyring.
+4. Authentication Service verifies the owner's local credential and current lock/authentication state.
+5. Key Broker authorizes and activates `K_CE`; Identity & Profile and domain services then enforce their own caller and data-owner authorization. Authentication success is not a general application grant.
+6. Reboot returns the system to BFU. CE access MUST NOT be reconstructed from an untrusted cache, copied credential, application token or stale service state.
+
+Key eviction MUST use the filesystem/kernel key-removal interfaces and must coordinate with open files, mappings, processes and services that may still hold decrypted data. Before claiming successful eviction, the implementation must close affected files, terminate or detach processes that retain affected paths where required, invoke the supported key-removal operation, and verify that new accesses return ciphertext/locked behavior. Kernel documentation notes that in-use per-file keys and cached plaintext may not be synchronously wiped merely by removing a master key; TALKEN MUST NOT claim instantaneous memory sanitization from key removal alone. Reboot is the mandatory boundary that restores BFU. Normal AFU screen lock behavior remains as stated in ADR-0005.
+
+If Authentication Service, Key Broker, hardware key provider, entropy source or the authoritative storage state is unavailable or contradictory, CE activation MUST fail closed. The service MUST NOT format, recreate or silently replace an unavailable owner store. If the owner key hierarchy is irrecoverably lost and no owner-authorized recovery material exists, the old CE data is unrecoverable; the supported safe path is an explicitly confirmed owner-data reset and new owner enrollment, not plaintext bypass.
+
+Cryptographic erasure may be claimed only after the implementation has accounted for and invalidated every decrypting key copy, wrapped key, backup/recovery copy and relevant key-provider state. Ordinary file deletion or overwrite MUST NOT be called cryptographic erasure, and software MUST NOT claim that overwrite sanitizes every physical flash cell. Issue #39 owns the detailed export, backup, reset and erasure flows; hardware-specific key destruction remains blocked on Issues #30, #115–#117 and #119–#120.
+
+### 7.5 Backup and export
+
+No cloud backup service is required by the first-generation baseline.
+
+The owner MUST be able to export their data through an explicit, authenticated operation using a documented format and destination. Sensitive exports SHOULD be encrypted or clearly warn the user when written to unencrypted media. Export/backup MUST NOT copy device identity keys, boot/update trust anchors, raw owner credentials, biometric templates, SIM/eSIM secrets or Key Broker wrapping keys. A successful export is not a verified backup until destination integrity is checked.
+
+Any future cloud backup MUST be opt-in, separately authenticated, and use end-to-end protection appropriate to the data. Cloud account credentials MUST NOT become the local device-unlock credential.
+
 
 No cloud backup service is required by the first-generation baseline.
 
