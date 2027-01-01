@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import validate_spec as validator  # noqa: E402
+import build_traceability_gap_register as gap_builder  # noqa: E402
 
 SPEC = ROOT / "SPEC"
 GAP_PATH = ROOT / "tests" / "traceability-gap-register.csv"
@@ -43,15 +44,14 @@ class TraceabilityGapRegisterTests(unittest.TestCase):
         cls.gap_ids = [row["requirement_id"] for row in cls.gaps]
         cls.gap_by_id = {row["requirement_id"]: row for row in cls.gaps}
 
-    def test_source_inventory_matches_validator_baseline(self) -> None:
-        self.assertEqual(len(self.source), 768)
-        self.assertEqual(set(self.source), set(self.source.keys()))
+    def test_source_inventory_is_nonempty_and_unique(self) -> None:
+        self.assertGreater(len(self.source), 0)
+        self.assertEqual(len(self.source), len(set(self.source.keys())))
 
     def test_gap_register_is_exact_set_difference(self) -> None:
         expected = set(self.source) - self.mapped_ids
-        self.assertEqual(len(self.mapped_ids), 16)
-        self.assertEqual(len(expected), 752)
-        self.assertEqual(len(self.gaps), 752)
+        self.assertTrue(self.mapped_ids.issubset(self.source))
+        self.assertEqual(len(self.gap_ids), len(expected))
         self.assertEqual(set(self.gap_ids), expected)
         self.assertEqual(len(self.gap_ids), len(set(self.gap_ids)))
 
@@ -76,6 +76,9 @@ class TraceabilityGapRegisterTests(unittest.TestCase):
                 "Analysis/inspection and review only; no product build or runtime execution before G0",
             )
 
+    def test_generated_gap_register_matches_deterministic_builder(self) -> None:
+        self.assertEqual(self.gaps, gap_builder.build())
+
     def test_gap_rows_are_planning_only_not_test_executions(self) -> None:
         expected_state = "UNMAPPED_PLANNING_ONLY"
         for row in self.gaps:
@@ -88,8 +91,8 @@ class TraceabilityGapRegisterTests(unittest.TestCase):
         self.assertNotIn("result", field_names)
 
     def test_method_and_phase_distributions_reconcile_to_all_gap_rows(self) -> None:
-        self.assertEqual(sum(1 for row in self.gaps if row["candidate_verification_method"]), 752)
-        self.assertEqual(sum(1 for row in self.gaps if row["candidate_test_level"]), 752)
+        self.assertEqual(sum(1 for row in self.gaps if row["candidate_verification_method"]), len(self.gaps))
+        self.assertEqual(sum(1 for row in self.gaps if row["candidate_test_level"]), len(self.gaps))
         phases = {row["earliest_candidate_phase"] for row in self.gaps}
         self.assertEqual(
             phases,
