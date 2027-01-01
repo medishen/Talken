@@ -304,6 +304,7 @@ The permission and dashboard experience MUST support localization, RTL layouts a
 - [18 — Location and Sensor Architecture](18-location-and-sensor-architecture.md)
 - [20 — Connectivity and Network Security Architecture](20-connectivity-and-network-security-architecture.md)
 - [ADR-0018 — Privacy Controls and Permission Transparency](decisions/ADR-0018-privacy-controls-and-permission-transparency.md)
+- [ADR-0039 — Purpose-Scoped Device and Application Identifiers](decisions/ADR-0039-purpose-scoped-device-and-application-identifiers.md)
 - Issues #47, #101, #112 and the Stage 21 implementation/validation issues.
 
 
