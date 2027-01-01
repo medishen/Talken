@@ -131,6 +131,10 @@ The canonical system-bus contract is [org.talken.Power1.Manager.xml](org.talken.
 
 Static checks in `tests/test_dbus_contracts.py` verify the XML shape and the written policy invariants only. They do not prove runtime D-Bus/SELinux enforcement, suspend/resume behavior, a hardware wake path, or power measurements. Numeric inhibitor caps and hardware-specific wake/suspend decisions remain open until a candidate platform is measured and approved.
 
+## Common service health contract
+
+The read-only [org.talken.Health1.Service.xml](org.talken.Health1.Service.xml) interface provides a bounded lifecycle/capability/dependency observation to trusted Diagnostics and system roles. Its semantics, access restrictions, freshness, privacy and error contract are in [service-health-contract.md](service-health-contract.md). Per-service readiness and failure boundaries for all 24 SPEC/10 logical services are in [service-readiness-matrix.json](service-readiness-matrix.json) and [service-readiness-matrix.md](service-readiness-matrix.md). Health is not an authorization decision and no application receives this interface.
+
 ## References
 
 - [SPEC/08 — Data and Identity](../../SPEC/08-data-and-identity-architecture.md)
