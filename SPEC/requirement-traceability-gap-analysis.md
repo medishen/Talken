@@ -36,7 +36,7 @@ These group labels are triage conveniences, not a reassignment of requirement ow
 
 | Candidate review domain | Unmapped requirements |
 |---|---:|
-| Hardware/platform/security integration | 292 |
+| Hardware/platform/security integration | 290 |
 | Build/verification/reliability/lifecycle | 147 |
 | Security/privacy/identity | 114 |
 | UX/accessibility/localization | 84 |
@@ -50,8 +50,8 @@ The values below count one heuristic candidate method per gap-register row. They
 
 | Candidate method | Rows |
 |---|---:|
-| Integration | 492 |
-| Analysis | 216 |
+| Integration | 491 |
+| Analysis | 215 |
 | Inspection | 65 |
 | Qualification | 8 |
 | Contract | 8 |
@@ -63,8 +63,8 @@ The proposed test-level distribution is:
 
 | Candidate test level | Rows |
 |---|---:|
-| Integration | 413 |
-| Development-board | 218 |
+| Integration | 412 |
+| Development-board | 217 |
 | End-to-end | 72 |
 | Static | 65 |
 | QEMU | 7 |
@@ -82,7 +82,7 @@ A row may nominate a method and level that ultimately prove unsuitable. Hardware
 | P0 host/QEMU after G0 | 263 | Software or architecture claims that may be exercised in a host/emulated environment after authorization. |
 | P0 QEMU/component after G0 | 155 | Software security/network/service claims requiring an isolated integration or component environment after authorization. |
 | P0 QEMU then P2 device | 84 | Initial software/user-workflow evidence may be emulated, but device interaction still needs handset validation. |
-| P1 candidate board or later | 279 | A specific candidate board, BSP, firmware or physical subsystem is needed. |
+| P1 candidate board or later | 277 | A specific candidate board, BSP, firmware or physical subsystem is needed. |
 | P2 integrated handset | 5 | End-to-end physical integration or handset-specific behavior is needed. |
 | P3 production qualification | 8 | The claim requires production-intent configuration, applicable market assessment or approved qualification evidence. |
 | **Total** | **792** | |
