@@ -378,11 +378,11 @@ A package signature is a statement about package origin/integrity under a config
 - **APP-023:** Application microphone capture MUST be permission-mediated, attributable to the requesting application, revocable, and accompanied by a system-owned capture indicator.
 - **APP-024:** Applications MUST access camera capture through the authenticated TALKEN camera portal/API; direct raw camera, media-controller, ISP, and vendor device access MUST NOT be granted.
 - **APP-025:** Applications MUST access location and sensor capabilities through authenticated TALKEN portal APIs with explicit precision, sampling-rate, duration, foreground/background, and revocation policy; raw kernel/provider interfaces MUST NOT be granted.
-- **APP-026:** An application MUST receive only its own random at-least-128-bit per-install identifier; it MUST be stable across updates and regenerated on uninstall/reinstall by default.
-- **APP-027:** Applications MUST NOT receive global device IDs, raw hardware/subscriber/radio identifiers, device certificate/key identifiers or another application's package/install identity.
-- **APP-028:** Application package identity and publisher/signing identity MUST remain local sandbox attribution and MUST NOT be treated as a remote device identity.
-- **APP-029:** Wi-Fi/Bluetooth discovery and selection MUST be mediated by trusted portals; full raw scans and persistent nearby-device histories MUST NOT be exposed to ordinary apps by default.
-- **APP-030:** Any approved remote device-authentication use MUST be brokered with a distinct pairwise relying-party-scoped credential; apps MUST NOT receive the root device key/certificate or a global device ID.
+- **APP-031:** An application MUST receive only its own random at-least-128-bit per-install identifier; it MUST be stable across updates and regenerated on uninstall/reinstall by default.
+- **APP-032:** Applications MUST NOT receive global device IDs, raw hardware/subscriber/radio identifiers, device certificate/key identifiers or another application's package/install identity.
+- **APP-033:** Application package identity and publisher/signing identity MUST remain local sandbox attribution and MUST NOT be treated as a remote device identity.
+- **APP-034:** Wi-Fi/Bluetooth discovery and selection MUST be mediated by trusted portals; full raw scans and persistent nearby-device histories MUST NOT be exposed to ordinary apps by default.
+- **APP-035:** Any approved remote device-authentication use MUST be brokered with a distinct pairwise relying-party-scoped credential; apps MUST NOT receive the root device key/certificate or a global device ID.
 
 ## 13. Open decisions and required validation
 
