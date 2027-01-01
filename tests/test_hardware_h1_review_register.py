@@ -11,6 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import build_hardware_h1_review_register as builder  # noqa: E402
 import validate_spec as validator  # noqa: E402
+import validate_spec as validator  # noqa: E402
 CSV_PATH = ROOT / "tests" / "hardware-h1-control-gap-review.csv"
 JSON_PATH = ROOT / "SPEC" / "hardware-h1-subsystem-review.json"
 MATRIX_PATH = ROOT / "SPEC" / "security-control-allocation-and-verification-matrix.json"
@@ -96,6 +97,27 @@ class HardwareH1ReviewTests(unittest.TestCase):
             self.assertEqual(row["review_lane"], "DOMAIN_OWNER_QA_DISPOSITION_REQUIRED")
             self.assertEqual(row["candidate_sca_control_ids"], "")
             self.assertEqual(row["non_security_assurance_references"], "")
+
+    def test_non_security_assurance_references_exist_in_canonical_spec(self) -> None:
+        known = set()
+        for document in sorted((ROOT / "SPEC").glob("[0-9][0-9]-*.md")):
+            for line in document.read_text(encoding="utf-8").splitlines():
+                identifier = validator.parse_requirement_definition(line)
+                if identifier is None:
+                    continue
+                if identifier.rsplit("-", 1)[0] in validator.LOCAL_LABEL_PREFIXES:
+                    continue
+                known.add(identifier)
+        allowed_prefixes = {"SAFE", "INTG", "PWR", "PERF", "TRUST"}
+        for row in self.rows:
+            references = set(filter(None, row["non_security_assurance_references"].split(";")))
+            for reference in references:
+                self.assertIn(reference.rsplit("-", 1)[0], allowed_prefixes, row["requirement_id"])
+            self.assertTrue(references.issubset(known), row["requirement_id"])
+
+    def test_nfc_hardware_row_uses_radio_integration_reference(self) -> None:
+        row = next(item for item in self.rows if item["requirement_id"] == "HW-128")
+        self.assertEqual(row["non_security_assurance_references"], "TRUST-008;INTG-018")
 
     def test_gate_and_control_states_are_not_promoted(self) -> None:
         boundary = self.summary["evidence_boundary"]
