@@ -73,7 +73,7 @@ class BackupRecoveryErasurePolicyTests(unittest.TestCase):
 
     def test_pax_payload_hides_names_and_restricts_metadata(self) -> None:
         pax = self.policy["backup_format"]["inner_archive"]
-        self.assertEqual(pax["format"], "POSIX pax interchange format (POSIX.1-2017 / IEEE Std 1003.1)")
+        self.assertEqual(pax["format"], "POSIX pax interchange format (POSIX.1-2024 / IEEE Std 1003.1-2024 / Issue 8)")
         self.assertIn("manifest.json", pax["contents"])
         self.assertEqual(pax["compression"], "No POSIX archive compression and no OpenPGP Compressed Data packet in v1.")
         self.assertIn("uid/gid", pax["metadata_policy"])
