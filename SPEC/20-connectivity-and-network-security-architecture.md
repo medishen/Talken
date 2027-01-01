@@ -97,6 +97,7 @@ ADR-0006 and APP-009 already establish that network access is unavailable to app
 - Core system services receive narrowly scoped network access through service identity and policy, not broad application grants.
 - An app that needs a Wi-Fi connection MUST use a trusted system selection/connection portal; it does not receive the full scan list or stable BSSID by default.
 - An app that needs a Bluetooth peer MUST use the trusted nearby-device selection flow; it receives only the selected peer/service handle and minimum necessary metadata.
+- No app-facing API returns the production device identity or certificate. If a concrete first-party remote service later requires device authentication, it MUST use a trusted broker with a distinct pairwise relying-party-scoped credential; the same production device certificate MUST NOT be reused across unrelated relying parties. See [ADR-0039](decisions/ADR-0039-purpose-scoped-device-and-application-identifiers.md).
 - Raw cell identifiers, hardware MAC/BSSID, IMSI/ICCID/EID and persistent nearby-device observations remain in Connectivity/Telephony/provider domains. No general network/device ID getter is exposed.
 - Continuous/background scan access requires a distinct capability, explicit purpose, owner authorization, bounded rate/duration, and revocation. A generic network-connect capability does not grant continuous location/nearby discovery.
 ## 7. DNS and name-resolution privacy
