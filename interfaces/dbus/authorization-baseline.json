@@ -9,7 +9,8 @@
     "Linux peer credentials",
     "SELinux",
     "systemd sd-bus",
-    "Polkit"
+    "Polkit",
+    "ADR-0039"
   ],
   "evidence_boundary": {
     "runtime_dbus_policy": "not-implemented-or-verified",
@@ -211,6 +212,54 @@
   "counts": {
     "enforcement_layers": 3,
     "caller_classes": 7,
-    "planned_runtime_scenarios": 12
+    "planned_runtime_scenarios": 12,
+    "application_identity_checks": 5
+  },
+  "application_identity_binding": {
+    "authority": "Package Manager and the sandbox/runtime integration, consumed by the trusted portal frontend/backend",
+    "source_of_truth": [
+      "Package Manager installation record: package ID and verified publisher/signing identity",
+      "Sandbox/runtime binding between the installed package instance and the actual process/connection",
+      "Actual session-bus unique sender and bus/kernel-provided Unix UID and SELinux security label"
+    ],
+    "resolution": "The portal resolves the requesting app from the actual live D-Bus connection and trusted sandbox/runtime metadata. It verifies package ID and publisher against the Package Manager's signed installation metadata and binds that result to the live caller context. The app cannot select or assert its own identity.",
+    "required_checks": [
+      "actual unique session-bus sender for this connection",
+      "bus/kernel-provided Unix UID and Linux security label",
+      "sandbox/runtime process-to-package binding for the exact live caller",
+      "Package Manager verified package identity and publisher/signing trust",
+      "the capability, operation, resource scope, owner grant and lifecycle state"
+    ],
+    "forbidden_claims": [
+      "caller-supplied app_id, package_id, publisher, signing fingerprint or sandbox label",
+      "environment variables, command-line arguments, UI state or manifest fields used as runtime proof of caller identity",
+      "PID as the only or persistent identity",
+      "package ID or publisher identity treated as global device or remote relying-party identity"
+    ],
+    "failure": "If the runtime cannot reliably map the actual live caller to a verified installed package and publisher, deny the portal request. Do not downgrade to caller-supplied identity."
+  },
+  "method_policy_registry": {
+    "canonical_existing_matrix": "interfaces/dbus/dbus-selinux-authorization-matrix.json",
+    "rule": "Every privileged method MUST have an explicit allowed-caller class, bus, destination/interface/member, receiver, SELinux interaction and operation-specific receiver check before implementation.",
+    "current_coverage": "The existing matrix covers the initial Identity & Profile, Session Manager and Authentication Service private/session contracts only. It is not a complete inventory of every TALKEN method.",
+    "future_interface_rule": "Every new privileged interface adds method-level entries to the canonical matrix before the method is implemented or exposed. Missing entry means deny.",
+    "cross_check": "Canonical D-Bus XML signatures, method caller allowlists, companion authorization contracts and policy-matrix entries are checked together by static contract tests."
+  },
+  "signal_property_authorization": {
+    "rule": "Signals, PropertiesChanged, readable properties and ObjectManager enumeration are protected data paths and require explicit publisher/subscriber visibility rules.",
+    "defaults": [
+      "No sensitive value is put in a broad broadcast signal.",
+      "Only named authorized subscriber classes may receive a signal or read a property.",
+      "Sensitive owner data is returned by a narrow unicast method reply or targeted signal only after receiver authorization.",
+      "A protected method does not justify exposing the same data through an unprotected property or signal."
+    ],
+    "subscription": "Receiver and bus policy must restrict subscriptions/reads for protected interfaces; the subscriber is checked for the data class and capability, not merely for having a bus connection."
+  },
+  "portal_policy": {
+    "application_bus": "session/portal",
+    "privileged_backend_bus": "system",
+    "identity_rule": "The portal binds the app caller using application_identity_binding, then independently authenticates its own system-bus caller context at the privileged backend.",
+    "grants": "An app grant authorizes only the named capability, resource and operation scope. It does not authorize direct calls to the backend service or any other method.",
+    "no_fallback": "If Package Manager/sandbox-to-caller attribution is missing or stale, deny; never trust app-supplied IDs."
   }
 }
