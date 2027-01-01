@@ -512,7 +512,7 @@ Every proposed or accepted resource budget must have a versioned record. At mini
 
 | Field | Required content |
 |---|---|
-| Identity and revision | Stable budget identifier, revision, status and change rationale. |
+| Identity and revision | Stable budget identifier and revision; separate record-lifecycle status under §8.1 from feasibility disposition under §5.14.1; change rationale and supersession/review relationship where applicable. |
 | Ownership and authority | Accountable domain role, named owner when appointed, technical reviewer and decision approver. Role labels do not constitute appointments. |
 | Workload and operating state | WKL ID/profile, cold/warm, foreground/background, idle/degraded state as applicable, and concurrent workload assumptions. |
 | Resource and metric | Resource dimension, metric name, unit, measurement source, start/end or sampling definition, aggregation and uncertainty. |
@@ -1045,22 +1045,148 @@ Retain the workload/procedure revision, input dataset identity, exact artifact/c
 
 ## 8. Acceptance and regression policy
 
-A workload catalogue entry is ready for domain review when its purpose, scope state, preconditions, procedure outline, expected output and evidence boundary are explicit. A benchmark is ready for execution only when its concrete procedure also supplies duration, repetition, reset policy, metric contracts, fixtures/instrumentation, safe-abort conditions and artifact identity. An unfilled field blocks execution; it is not an invitation to assume a default.
+Budget acceptance, feasibility disposition, test execution outcome and release authorization are separate decisions. This section defines the first and the regression process; §5.14 defines feasibility dispositions; SPEC/26 defines test execution states; SPEC/25 and the approved project gates govern artifact promotion and release. No one state substitutes for another.
 
-A performance baseline is accepted only when:
-- the workload and procedure revisions are fixed and reproducible;
-- the run record contains enough configuration to compare like with like;
-- repetitions and uncertainty are appropriate to the measured variation;
-- diagnostic overhead and measurement limitations are reported;
-- the evidence level supports the exact claim being made;
-- requirement mapping references a real test or approved analysis/inspection record;
-- the accountable owner and Verification/QA reviewer accept the method and evidence;
-- any numeric threshold has a documented rationale and explicit approval.
+A workload or budget may be well documented and still lack physical evidence. A test may PASS for its declared test level while the product-level budget remains unproven. A budget may be accepted for one configuration without authorizing a build, prototype phase, release or claim beyond that scope.
 
-A regression is a statistically and practically meaningful deterioration against a comparable baseline, not every noisy percentage change. Release thresholds require an owner, rationale, measurement repeatability, applicable hardware/software configuration and exception expiry. **No numeric product-level latency, memory, energy, thermal, battery-life or throughput target is established by this catalogue.**
+### 8.1 Budget and evidence state model
 
-If performance and safety/security conflict, safety and security win. If a target is missed, profile and isolate the bottleneck, revise architecture or transparently revise the product requirement—not silently disable security, diagnostics privacy, accessibility, data integrity or essential background operation.
+Every budget record under §5.8 MUST carry distinct fields for:
 
+1. **Record lifecycle status:** where the proposal/record is in its review and approval lifecycle.
+2. **Feasibility disposition:** the outcome from §5.14.1 for the exact WKL/profile, resource dimension, operating state and configuration.
+3. **Evidence/test status:** references and outcomes from the maintained SPEC/26 test, analysis or inspection records. Use SPEC/26's test-state vocabulary; do not invent a parallel PASS state.
+4. **Applicability:** the hardware/software/configuration and workload scope for which the evidence and decision are valid.
+5. **Approval decision:** the named authority, decision date, reviewed revision, rationale and any bounded condition/exception.
+
+The record lifecycle uses these states:
+
+| Lifecycle status | Meaning |
+|---|---|
+| **DRAFT** | Working record; required fields may be incomplete. Not submitted for acceptance. |
+| **PROPOSED** | Submitted for technical/evidence work or formal review; OPEN values and dependencies remain visible. |
+| **EVIDENCE_READY** | Required evidence for the declared claim and evidence level is linked, complete enough for review and reproducible under the declared method. This is not approval. |
+| **REVIEWED** | Technical/domain and verification reviews are complete; the authorized decision approver has not yet accepted the record. |
+| **ACCEPTED** | An authorized approver has accepted this exact revision, applicability scope, feasibility disposition and any stated conditions. |
+| **REJECTED** | The proposal was reviewed and not accepted; retain the decision and rationale. |
+| **WITHDRAWN** | The proposal was withdrawn before acceptance; retain why and by whom. |
+| **SUPERSEDED** | A successor revision was accepted for the declared replacement scope. Retain the previous revision and its historical applicability. |
+
+A record may advance to EVIDENCE_READY only when the required procedure, raw evidence, analysis revision, uncertainty, applicability and evidence level are available for the claim. It may advance to REVIEWED only after the responsible technical/domain and Verification/QA reviewers have documented their review. It may advance to ACCEPTED only after the named decision authority approves the exact record revision. Missing appointments remain UNSTAFFED/OPEN; a role name or automated check is not an approval.
+
+Only a feasibility disposition of FEASIBLE may support acceptance of the full declared profile. FEASIBLE_WITH_APPROVED_DEGRADED_PROFILE may support acceptance only for the separately specified and approved degraded profile; the full profile remains constrained. INFEASIBLE, UNPROVEN, PLATFORM_UNSUPPORTED and BLOCKED_BY_SAFETY_OR_INTEGRITY cannot support acceptance of the affected full profile. A changed scope requires a new or revised record and fresh review.
+
+The test outcome and budget lifecycle must not be collapsed: a SPEC/26 PASS is scoped to its test definition, run, environment and evidence level; it does not by itself make the budget ACCEPTED. Similarly, ACCEPTED does not imply that every test passed, every optional capability exists, a release gate passed or a higher prototype evidence level was achieved.
+
+### 8.2 Baseline definition and acceptance
+
+A **measured baseline** is a reproducible reference observation. It is not automatically a product target, resource allocation, maximum/minimum limit or release threshold.
+
+A baseline MUST be scoped by the complete comparison identity:
+
+- WKL ID, catalogue revision, profile and procedure/test revision;
+- resource dimension, metric, unit, measurement boundary, start/end markers, aggregation and comparison semantics;
+- exact hardware/board/BOM and relevant component revisions;
+- source commit, resolved build/input manifest, artifact digest, image/profile, kernel, firmware and relevant service/application versions;
+- initial operating state and controlled conditions, including battery, ambient/device thermal state, radio/network, display and competing workloads as applicable;
+- test fixture, instrument identity/calibration, sampling/synchronization and instrumentation profile;
+- analysis tool/revision, raw evidence location, uncertainty and known limitations;
+- evidence level and explicit claim boundary under §7.6.
+
+The common SPEC/26 §6.1–§6.2 test and execution records remain authoritative for test/run identity, artifact, platform, fixture, operator, result and retained evidence. SPEC/29 stores the performance/budget linkage and analysis, not a second execution schema. SPEC/25 governs build identity, provenance and immutable release artifacts.
+
+Baseline acceptance requires:
+- a maintained and reviewed procedure with predeclared reset, warm-up/settle, measurement window, sampling, independent-run, invalid-run and uncertainty treatment;
+- comparable conditions and sufficient independent evidence for the metric's variability and intended claim;
+- raw measurements retained, with summaries linked to a versioned analysis; recalculation never overwrites raw results;
+- instrumentation overhead, missing samples, attribution limits and environmental deviations disclosed;
+- evidence at a level appropriate to the claim; host/QEMU evidence remains host/QEMU evidence;
+- mapped requirements and a maintained test/analysis/inspection record;
+- acceptance by the accountable owner and Verification/QA reviewer, followed by the authorized approval required for a product baseline.
+
+Keep separate records for the **reference baseline**, the **proposed/accepted budget constraint**, and any **release threshold**. Do not derive a maximum/minimum allocation mechanically from the mean, best run, worst isolated sample or previous release value. The baseline informs the decision; it is not the decision.
+
+### 8.3 Threshold and acceptance-criterion contract
+
+Before a numeric threshold is used for acceptance or release regression, its record MUST define:
+
+1. The requirement, user-visible outcome, risk or platform/supplier constraint that motivates it.
+2. The WKL/profile, configuration, operating states and supported product scope to which it applies.
+3. Metric, unit, measurement boundary, start/end markers and whether the criterion is a ceiling, floor, allowed range, distribution/tail constraint, rate, capacity, energy envelope or other explicit form.
+4. Sampling, measurement window, independent repetitions, aggregation, statistical/uncertainty method, tolerance and invalid-run/outlier policy.
+5. Comparison rule, including the reference baseline/revision, normalization (if any), practical significance and how measurement uncertainty is treated.
+6. Required evidence level, test/analysis reference, artifact identity and known limitations.
+7. Accountable owner, reviewers, authorized approver, decision date, revision and any exception/expiry condition.
+
+Threshold rationale may draw on approved product requirements, user-experience evidence, selected-platform capability, supplier limits, independent safety/regulatory obligations and representative measurements. A threshold must not be created solely because a current prototype happens to achieve it or because a previous release used it.
+
+Use resource-appropriate criteria. A memory high-water ceiling, latency percentile, energy-per-workload envelope, peak current limit, thermal constraint, storage durability condition and wakeup-rate objective are not interchangeable. Where a workload has several material dimensions, maintain linked criteria and evaluate cross-metric trade-offs explicitly.
+
+No universal percentage regression, confidence level, percentile, sample count, tolerance or product-level numeric target is established here. The appropriate method and values remain OPEN until the responsible domain/verification owners justify and approve them for the actual profile and evidence level. Safety, supplier and regulatory limits remain controlled by their independent authoritative sources; performance owners cannot relax them.
+
+### 8.4 Regression classification and disposition
+
+A regression comparison is valid only when the candidate and reference are comparable for the declared claim. Use the same workload/profile and procedure revision, resource metric and boundary, applicable hardware/configuration, controlled initial conditions, instrument/fixture method and analysis semantics. A source/build change is expected in a software regression comparison; all other changed factors must be held constant or explicitly studied and documented.
+
+Use the following analysis dispositions. They classify the comparison; they do not replace SPEC/26 test outcomes such as PASS, FAIL, BLOCKED or INCONCLUSIVE.
+
+| Analysis disposition | Meaning | Required action |
+|---|---|---|
+| **NO_REGRESSION_OBSERVED** | Comparable evidence shows no deterioration meeting the approved regression rule or threshold. | Retain the comparison, sample/uncertainty information and scope. This is not blanket proof that unmeasured dimensions did not regress. |
+| **REGRESSION_SIGNAL** | An observed change may be meaningful, but repeatability, uncertainty, attribution or practical impact is not yet sufficient to confirm it. | Investigate and collect the predeclared additional evidence; do not silently accept or discard the signal. |
+| **REGRESSION_CONFIRMED** | Valid comparable evidence demonstrates a repeatable, practically meaningful deterioration or a valid breach of an approved criterion. | Link a defect/decision record, identify affected budgets and workloads, and apply the relevant release policy. |
+| **INCONCLUSIVE** | Evidence is insufficient, unstable, contaminated or underpowered for the declared decision. | Keep the outcome visible and resolve the evidence gap; retries do not convert an unexplained failure into a pass. |
+| **NOT_COMPARABLE** | Workload, configuration, instrument, measurement boundary, procedure or initial conditions differ enough that the proposed before/after comparison is invalid. | Do not calculate or claim a regression delta. Establish a new baseline or a validated bridge/normalization study. |
+
+Regression assessment MUST consider statistical uncertainty and practical/user-visible significance. A statistically detectable change may be immaterial; a small-sample result may be inconclusive even when its point estimate looks large. Do not invent a universal p-value, percentage or number of repetitions. Apply the method predeclared for the metric and report the raw distribution, sample count, spread and uncertainty.
+
+An approved hard threshold breach under valid evidence remains a failure even when another metric improves. Improvements in average CPU use or energy cannot cancel a call-continuity, input-latency, data-integrity, thermal, safety or accessibility regression. A multi-metric trade-off requires an explicit review by every affected domain owner and the authorized product decision authority; it must not be hidden in a composite score.
+
+Classify the failure source separately where possible: product regression, platform/configuration drift, test/procedure defect, measurement/instrument problem or infrastructure fault. A suspected infrastructure issue may be investigated, but an unexplained failed or flaky test remains failed/inconclusive under SPEC/26 §24; retries do not convert it to PASS.
+
+### 8.5 Baseline applicability and change impact
+
+A baseline and accepted budget are valid only for their declared applicability. Re-evaluate impact when any material input changes, including:
+
+- board/BOM, SoC, memory topology, display, storage, battery, PMIC, charger, radio, antenna, enclosure or other relevant hardware revision;
+- bootloader, firmware, kernel, kernel configuration, BSP, Yocto manifest/layers, image profile, driver or platform service change;
+- workload definition, test procedure, profile, input dataset, app population, concurrency set, supported capability or power policy change;
+- metric definition, marker, accounting boundary, sampling, instrument, fixture, calibration, analysis tool or uncertainty method change;
+- supported ambient, battery-age, signal/network, display or thermal operating envelope change;
+- newly discovered shared-resource cost, attribution overlap, safety limit, regulatory obligation or material defect.
+
+A trigger does not silently rewrite history or automatically invalidate an old result for the configuration it actually measured. Retain the historical baseline and accepted revision. Mark applicability to the changed configuration as REVIEW_REQUIRED/UNPROVEN until a documented impact assessment determines whether the evidence remains comparable, a bridge study is valid, or fresh measurements and approval are required.
+
+For a new board/firmware/kernel or other materially changed configuration, do not compare results by name alone. A bridge study may preserve a comparison only when common workloads, measurement boundaries, instruments/normalization and overlapping configurations establish a defensible relationship. Otherwise establish a new baseline and keep cross-configuration claims separate.
+
+### 8.6 Release use, waivers and exceptions
+
+Only an explicitly approved release policy may make a budget threshold a release gate. A release-gating performance test MUST map to stable requirements or a documented release policy and to a maintained SPEC/26 test/analysis record. Its result must be tied to the exact candidate source, resolved build inputs, artifact digest, hardware compatibility and release evidence under SPEC/25. An accepted budget is not, by itself, approval to promote an artifact.
+
+Apply the failure and waiver rules in SPEC/26 §24–§25 and the release-promotion rules in SPEC/25 §15. In particular:
+- missing, skipped, blocked or inconclusive evidence is not a pass;
+- retries do not erase an unexplained failure;
+- quarantine requires a named owner, linked issue, risk classification, bounded scope and expiry/review condition;
+- a noncritical exception requires documented impact, mitigation, named risk-acceptance authority and bounded release/time applicability;
+- safety-critical, unlawful, mandatory regulatory, critical security, data-integrity and essential communication failures MUST NOT be waived through a performance budget or schedule pressure.
+
+Every accepted exception must record affected requirement, budget and configuration revisions; evidence and uncertainty; residual impact; mitigation/workaround; owner and authorized approver; affected release(s); disclosure where relevant; and expiry/review trigger. An exception does not change the underlying measurement, convert a FAIL into a PASS, consume an independent safety margin or make an unsupported profile supported.
+
+This section does not change prototype gates. G0 remains governed by SPEC/34 and its authorized decision records; passing a static check or accepting a budget cannot pass G0, authorize P0 implementation/builds or grant a higher prototype evidence level.
+
+### 8.7 Budget review and re-acceptance
+
+Review a budget when its applicability changes, a regression is confirmed, a conflict remains open, an exception expires, evidence is invalidated, the owning requirement changes or a new safety/platform constraint is introduced. Review may conclude that the existing accepted revision remains valid for its original scope, a successor revision is required, the profile must be narrowed/degraded, or the budget must be withdrawn. Record the conclusion and rationale.
+
+A successor budget revision MUST preserve links to the prior revision, baseline, requirements, WKL/procedure, SPEC/26 evidence and any superseded threshold. The previous accepted revision remains historically retained and is marked SUPERSEDED only when its approved successor is accepted for the relevant replacement scope. Never edit a historical accepted record in place to make an old result appear to match a new target.
+
+The review package must include the budget and feasibility revisions, applicable baseline and threshold, exact evidence/artifact identity, comparability and uncertainty analysis, regression disposition, affected service owners, residual limitations, exceptions and authorized decision. Where an owner, reviewer, approver or evidence source is not available, record the gap explicitly and leave the decision OPEN.
+
+### 8.8 Acceptance boundary
+
+A workload catalogue entry, a measured baseline, a proposed budget, an accepted budget, a release threshold and a promoted release artifact are different maturity objects. Their state transitions require their own evidence and authority. Do not infer one from another.
+
+No product-level latency, memory, energy, thermal, battery-life, throughput or wakeup target is established by this policy. No value is accepted merely because it appears in a benchmark report. Quantitative limits remain OPEN until representative evidence, configuration scope, uncertainty, named ownership and explicit approval satisfy §5.8, §5.13, §5.14 and this section.
 
 ## 9. Requirements
 
