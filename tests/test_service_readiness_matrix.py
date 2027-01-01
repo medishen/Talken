@@ -65,6 +65,8 @@ class ServiceReadinessMatrixTests(unittest.TestCase):
         self.assertIn("DEGRADED", taxonomy["service_states"])
         self.assertIn("UNKNOWN", taxonomy["service_states"])
         self.assertIn("NOT_CONFIGURED", taxonomy["capability_states"])
+        self.assertIn(["FAILED", "STARTING"], taxonomy["allowed_transitions"])
+        self.assertIn("AUTHORITY_STATE_STALE", {item["code"] for item in self.matrix["reason_code_registry"]})
         self.assertIn("STALE", taxonomy["dependency_states"])
         rules = " ".join(taxonomy["rules"]).lower()
         self.assertIn("health is never authorization", rules)
