@@ -375,15 +375,15 @@
         {
           "requirement_id": "PWR-012",
           "source_path": "SPEC/06-power-architecture.md",
-          "source_line": 260,
-          "source_blob_sha": "8c40587da7325b08f53519f9f3711379c2f6523e",
+          "source_line": 349,
+          "source_blob_sha": "d1a694959f5ec8d47ee7c67f2ac28468c0b233a2",
           "source_definition": "- **PWR-012:** Hardware battery protection and charging safety MUST NOT depend on user-space availability."
         },
         {
           "requirement_id": "PWR-018",
           "source_path": "SPEC/06-power-architecture.md",
-          "source_line": 266,
-          "source_blob_sha": "8c40587da7325b08f53519f9f3711379c2f6523e",
+          "source_line": 355,
+          "source_blob_sha": "d1a694959f5ec8d47ee7c67f2ac28468c0b233a2",
           "source_definition": "- **PWR-018:** Battery safety protection MUST remain effective without Linux, user space, or a network connection."
         },
         {
@@ -480,15 +480,15 @@
         {
           "requirement_id": "PWR-019",
           "source_path": "SPEC/06-power-architecture.md",
-          "source_line": 267,
-          "source_blob_sha": "8c40587da7325b08f53519f9f3711379c2f6523e",
+          "source_line": 356,
+          "source_blob_sha": "d1a694959f5ec8d47ee7c67f2ac28468c0b233a2",
           "source_definition": "- **PWR-019:** Charging MUST follow the selected cell/pack chemistry and supplier limits."
         },
         {
           "requirement_id": "PWR-025",
           "source_path": "SPEC/06-power-architecture.md",
-          "source_line": 273,
-          "source_blob_sha": "8c40587da7325b08f53519f9f3711379c2f6523e",
+          "source_line": 362,
+          "source_blob_sha": "d1a694959f5ec8d47ee7c67f2ac28468c0b233a2",
           "source_definition": "- **PWR-025:** Charging MUST remain safe in supported powered-off, suspend, recovery, and OS-failure states."
         }
       ],
@@ -569,15 +569,15 @@
         {
           "requirement_id": "PWR-019",
           "source_path": "SPEC/06-power-architecture.md",
-          "source_line": 267,
-          "source_blob_sha": "8c40587da7325b08f53519f9f3711379c2f6523e",
+          "source_line": 356,
+          "source_blob_sha": "d1a694959f5ec8d47ee7c67f2ac28468c0b233a2",
           "source_definition": "- **PWR-019:** Charging MUST follow the selected cell/pack chemistry and supplier limits."
         },
         {
           "requirement_id": "PWR-021",
           "source_path": "SPEC/06-power-architecture.md",
-          "source_line": 269,
-          "source_blob_sha": "8c40587da7325b08f53519f9f3711379c2f6523e",
+          "source_line": 358,
+          "source_blob_sha": "d1a694959f5ec8d47ee7c67f2ac28468c0b233a2",
           "source_definition": "- **PWR-021:** Input and battery charge current MUST respect the most restrictive source, cable, connector, charger, cell, thermal, and system limit."
         }
       ],
@@ -644,22 +644,22 @@
         {
           "requirement_id": "PWR-012",
           "source_path": "SPEC/06-power-architecture.md",
-          "source_line": 260,
-          "source_blob_sha": "8c40587da7325b08f53519f9f3711379c2f6523e",
+          "source_line": 349,
+          "source_blob_sha": "d1a694959f5ec8d47ee7c67f2ac28468c0b233a2",
           "source_definition": "- **PWR-012:** Hardware battery protection and charging safety MUST NOT depend on user-space availability."
         },
         {
           "requirement_id": "PWR-018",
           "source_path": "SPEC/06-power-architecture.md",
-          "source_line": 266,
-          "source_blob_sha": "8c40587da7325b08f53519f9f3711379c2f6523e",
+          "source_line": 355,
+          "source_blob_sha": "d1a694959f5ec8d47ee7c67f2ac28468c0b233a2",
           "source_definition": "- **PWR-018:** Battery safety protection MUST remain effective without Linux, user space, or a network connection."
         },
         {
           "requirement_id": "PWR-025",
           "source_path": "SPEC/06-power-architecture.md",
-          "source_line": 273,
-          "source_blob_sha": "8c40587da7325b08f53519f9f3711379c2f6523e",
+          "source_line": 362,
+          "source_blob_sha": "d1a694959f5ec8d47ee7c67f2ac28468c0b233a2",
           "source_definition": "- **PWR-025:** Charging MUST remain safe in supported powered-off, suspend, recovery, and OS-failure states."
         },
         {
@@ -1235,8 +1235,8 @@
         {
           "requirement_id": "PWR-013",
           "source_path": "SPEC/06-power-architecture.md",
-          "source_line": 261,
-          "source_blob_sha": "8c40587da7325b08f53519f9f3711379c2f6523e",
+          "source_line": 350,
+          "source_blob_sha": "d1a694959f5ec8d47ee7c67f2ac28468c0b233a2",
           "source_definition": "- **PWR-013:** Thermal protection MUST override all non-safety performance and power preferences."
         },
         {
@@ -1327,8 +1327,8 @@
         {
           "requirement_id": "PWR-013",
           "source_path": "SPEC/06-power-architecture.md",
-          "source_line": 261,
-          "source_blob_sha": "8c40587da7325b08f53519f9f3711379c2f6523e",
+          "source_line": 350,
+          "source_blob_sha": "d1a694959f5ec8d47ee7c67f2ac28468c0b233a2",
           "source_definition": "- **PWR-013:** Thermal protection MUST override all non-safety performance and power preferences."
         },
         {
