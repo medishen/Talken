@@ -1,6 +1,6 @@
 # TALKEN Roadmap
 
-TALKEN is a minimal, thoughtfully designed smartphone project. Its priorities are a coherent user experience, low power use, responsiveness, privacy, and practical control over its hardware and software.
+TALKEN is a minimal, thoughtfully designed Linux-based smartphone project for everyday users and technical users. It aims to combine a simple and coherent phone experience with responsiveness, efficient resource use, privacy, and meaningful owner control.
 
 This roadmap is the **single project-level plan**. It describes the order of work and the outcome of each stage. It is intentionally short: details belong in the code, experiments, or the small set of documents in [SPEC/](SPEC/README.md) only when they are needed.
 
@@ -16,21 +16,22 @@ This roadmap is the **single project-level plan**. It describes the order of wor
 
 ## Stages
 
-### 1. Product and scope
+### 1. Product and scope — COMPLETE
 
 **Goal:** Agree on what the first useful TALKEN device must do.
 
-Work:
-- Define the intended user and a small set of essential use cases.
-- Separate first-version essentials from later ideas.
-- Set practical constraints for cost, size, memory, battery, connectivity, and repairability.
-- Keep unknowns visible; do not invent precise targets without evidence.
+Decisions:
+- Target both everyday users and technical users/developers.
+- Keep the default experience simple and balanced, with useful customization and advanced control available without burdening ordinary use.
+- Follow an open-first software approach: prefer open-source software and open interfaces, while allowing proprietary components when genuinely needed for practical hardware or product support.
+- Adopt a Phone First direction: the intended first useful release is a smartphone with network connectivity and cellular calling/messaging, subject to platform and regional feasibility.
+- Keep exact hardware, price, dimensions, resource capacities, battery targets, launch region, and application compatibility strategy open until supported by evidence.
 
-**Result:** A clear first-version scope and a short list of decisions that genuinely block implementation.
+**Result:** The product direction and first-version scope are recorded in [SPEC/product.md](SPEC/product.md).
 
 ### 2. Software prototype
 
-**Goal:** Get the software experience running without waiting for custom hardware.
+**Goal:** Prove the software foundation while keeping the final phone requirements in view.
 
 Work:
 - Establish a reproducible Linux-based development image; use Yocto/OpenEmbedded as the current build direction.
@@ -38,8 +39,9 @@ Work:
 - Bring up the minimum graphical session and TALKEN shell.
 - Add a basic Settings surface and persist one real preference across restart.
 - Keep the process and service architecture small. Add a separate service only when a clear boundary requires it.
+- Preserve a path toward the Phone First requirements; do not treat QEMU as proof of cellular or other hardware-dependent functionality.
 
-**Result:** A bootable image, usable shell, basic Settings UI, and a preference that survives reboot.
+**Result:** A reproducible bootable image, usable graphical shell, basic Settings UI, and a preference that survives restart.
 
 ### 3. Hardware platform
 
@@ -49,7 +51,7 @@ Work:
 - Compare a small number of Linux-capable application processors or development boards.
 - Check kernel/BSP quality, documentation, storage, display, touch, audio, power management, and modem options.
 - Test the most important hardware paths on real equipment.
-- Choose the first target platform only when it can support the intended prototype.
+- Choose the first target platform only when it can support the intended phone prototype.
 
 **Result:** A justified development-hardware choice and a working bring-up path.
 
@@ -59,7 +61,7 @@ Work:
 
 Work:
 - Integrate display, touch, audio, Wi-Fi, Bluetooth, storage, and power management.
-- Bring up cellular connectivity and basic calling/messaging where supported by the chosen modem and region.
+- Bring up cellular connectivity and basic calling/messaging where supported by the chosen modem, carrier, and region.
 - Implement only the system functions needed for the first-version use cases.
 - Make boot, updates, data storage, and recovery dependable.
 
@@ -71,7 +73,7 @@ Work:
 
 Work:
 - Refine the shell, navigation, Settings, notifications, lock screen, and essential system apps.
-- Add the selected communication and connectivity workflows.
+- Complete the selected communication and connectivity workflows.
 - Make accessibility, localization, privacy, and safe failure behavior part of the implementation.
 - Avoid adding features that do not support the agreed first-version scope.
 
@@ -103,7 +105,7 @@ Work:
 
 ## Current focus
 
-**Stage 2 — Software prototype.** The first concrete target is a QEMU-bootable image with a minimal shell, a basic Settings screen, and one persisted preference. Hardware selection and broader feature work should not distract from proving this vertical slice.
+**Stage 2 — Software prototype.** The first concrete target is a reproducible QEMU-bootable Linux image with a minimal graphical session, TALKEN shell, basic Settings, and one persisted preference. The prototype must keep the Phone First product direction in view, but hardware-dependent phone functionality will require real hardware validation.
 
 ## How progress is tracked
 
