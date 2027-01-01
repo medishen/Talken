@@ -111,20 +111,19 @@ Privileged device-management actions are exposed through narrow system services 
 
 ### 5.1 Primary credential
 
-**Decision:** A locally verified knowledge-based credential (PIN or passphrase) is the baseline primary owner authentication method.
+**Decision:** A locally verified owner credential is the baseline primary authentication method. The owner may select either an eight-or-more-digit numeric PIN or a passphrase of at least twelve Unicode code points. The normative form, derivation and retry policy is [ADR-0035 — Local Owner Credential and Authentication Throttling](decisions/ADR-0035-local-owner-credential-and-authentication-throttling.md).
 
-- The credential is verified locally.
-- It MUST NOT be sent to a cloud service for routine unlock.
-- Only a protected verifier/key-wrapping result may be stored; the raw credential MUST NOT be stored.
-- Unlock attempts MUST be rate-limited.
-- The implementation MUST use hardware-backed throttling or protected key derivation where supported; software-only delays are not sufficient against offline extraction or invasive attacks.
-- The credential policy, minimum entropy, retry behavior, and hardware integration remain OPEN and are tracked in [Issue #36](https://github.com/medishen/Talken/issues/36).
+- The credential is verified locally and MUST NOT be sent to a cloud service or remote verifier for routine unlock.
+- The raw credential MUST NOT be stored. It is used only transiently in the trusted authentication path.
+- No composition rules, security questions, credential hints or arbitrary periodic change are required. Common, compromised and predictable PIN/passphrase values are rejected.
+- The initial credential KDF is Argon2id v1.3 using the RFC 9106 memory-constrained profile: 64 MiB, three passes, four lanes, a unique 128-bit salt and 256-bit output. The output is an intermediate input to the protected Key Broker operation, never an owner-data master key. The profile MUST NOT be silently weakened.
+- The hardware-backed provider protects the credential verifier/unwrap authority and enforces the persistent retry counter. User-space delays alone are not sufficient against physical/offline guessing or counter rollback.
+- The production policy disables the primary authenticator after ten consecutive failed attempts. Re-enablement follows the owner-controlled recovery/rebinding or explicit destructive reset process in Issue #39; no vendor or factory bypass exists.
+- A normal screen lock requires fresh interactive authentication for interactive APIs but retains the accepted AFU/background key policy in ADR-0005. Every reboot returns the owner-data state to BFU.
 
 ### 5.2 Biometrics
 
-Biometric authentication is **not required for the first-generation baseline**.
-
-It MAY be added as a convenience factor only after the hardware-backed matching and key-release architecture is evaluated. Biometrics MUST NOT be the only recovery mechanism or be treated as a replaceable secret equivalent to a passphrase.
+Biometrics are NOT REQUIRED and are not selected for the first-generation baseline. Any later biometric option must follow [ADR-0035](decisions/ADR-0035-local-owner-credential-and-authentication-throttling.md): it may be a convenience activation factor only, must be bound to a protected physical authenticator, must retain a usable non-biometric alternative, and must be evaluated for presentation-attack detection, accuracy, retry limits and privacy. A biometric characteristic alone MUST NOT release owner keys. Biometrics do not replace the owner PIN/passphrase or the separately defined recovery flow.
 
 ### 5.3 First Unlock and After First Unlock
 
@@ -344,7 +343,7 @@ The precise device-ID and app-ID API contract remains OPEN and is tracked in [Is
 - **IDN-008:** Application access to owner data MUST be mediated through narrow, authorized system APIs.
 - **IDN-009:** The first-generation baseline MUST NOT require cloud account creation or online authentication.
 - **IDN-010:** Owner authentication MUST be performed locally by trusted system components.
-- **IDN-011:** A PIN or passphrase MUST be the baseline primary knowledge-based authentication method.
+- **IDN-011:** A numeric PIN or passphrase MUST be the baseline local owner authentication method and MUST follow the credential form, derivation, protected retry and recovery policy in ADR-0035.
 - **IDN-012:** Raw owner credentials and encryption keys MUST NOT be exposed to applications.
 - **IDN-013:** The platform MUST distinguish Before First Unlock and After First Unlock states.
 - **IDN-014:** After reboot, credential-encrypted owner data MUST remain unavailable until successful owner authentication.

@@ -6,7 +6,7 @@
 
 ## Context
 
-ADR-0004 requires encryption at rest for personal and sensitive persistent data. ADR-0005 establishes a local single-owner model, BFU/AFU separation, a local PIN/passphrase credential, and no universal recovery secret. The remaining architectural choice is how to implement DE/CE as independently unlockable data classes without selecting an unsupported SoC, filesystem, storage controller, TEE or Secure Element.
+ADR-0004 requires encryption at rest for personal and sensitive persistent data. ADR-0005 establishes a local single-owner model, BFU/AFU separation, a local PIN/passphrase credential, and no universal recovery secret. The exact credential, Argon2id and retry policy is now defined in [ADR-0035](ADR-0035-local-owner-credential-and-authentication-throttling.md). The remaining architectural choice is how to implement DE/CE as independently unlockable data classes without selecting an unsupported SoC, filesystem, storage controller, TEE or Secure Element.
 
 The first-generation device is a low-power embedded Linux system. The storage design should use maintained kernel facilities, keep the key lifecycle separate from application authorization, and avoid unnecessary encryption layers or custom cryptography.
 
@@ -70,7 +70,7 @@ Disadvantages:
 9. fscrypt is a confidentiality mechanism, not data-integrity/authenticity proof, application sandbox or defense against a compromised running kernel. SELinux, Unix permissions, service isolation, transaction durability and corruption recovery remain separate controls.
 10. BFU/AFU, key eviction, reset and recovery semantics are normative as detailed in SPEC/08 §5 and §7. The implementation MUST NOT claim instantaneous memory sanitization merely because a master key was removed; open files, in-use per-file keys, processes and caches must be handled and verified.
 
-The filesystem implementation remains an evidence-based choice among maintained candidates supporting fscrypt v2 (currently ext4 and F2FS). This ADR does not choose the final filesystem, storage medium, partition map, SoC, TEE, SE, hardware key provider or numeric credential policy.
+The filesystem implementation remains an evidence-based choice among maintained candidates supporting fscrypt v2 (currently ext4 and F2FS). This ADR does not choose the final filesystem, storage medium, partition map, SoC, TEE, SE, hardware key provider or biometric hardware.
 
 ## Consequences
 
