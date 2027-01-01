@@ -124,6 +124,13 @@ The method-level caller allowlists for the profile-preference interface and the 
 
 The proposed process boundary, ownership, readiness and restart model for Identity & Profile, Session Manager, Authentication and the trusted shell is recorded in [service-process-isolation-model.json](service-process-isolation-model.json), with rationale and a systemd hardening review checklist in [service-process-isolation.md](service-process-isolation.md). The three privileged authorities are proposed as separate processes; exact Unix accounts, SELinux domains, unit dependencies and resource budgets remain OPEN. No unit files or runtime evidence are claimed.
 
+
+## Power Manager — version 1
+
+The canonical system-bus contract is [org.talken.Power1.Manager.xml](org.talken.Power1.Manager.xml). The companion [power-manager-contract.md](power-manager-contract.md) defines the base-state/overlay model, transitions, suspend guards, caller authorization, bounded inhibitor leases, error semantics and restart/failure behavior. The Power Manager is the sole product-policy coordinator; applications do not call this privileged interface.
+
+Static checks in `tests/test_dbus_contracts.py` verify the XML shape and the written policy invariants only. They do not prove runtime D-Bus/SELinux enforcement, suspend/resume behavior, a hardware wake path, or power measurements. Numeric inhibitor caps and hardware-specific wake/suspend decisions remain open until a candidate platform is measured and approved.
+
 ## References
 
 - [SPEC/08 — Data and Identity](../../SPEC/08-data-and-identity-architecture.md)
