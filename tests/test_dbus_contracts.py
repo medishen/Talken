@@ -1031,7 +1031,7 @@ class PowerManagerDbusContractTests(unittest.TestCase):
             "owner-data reset",
             "no unexpired",
             "wake source",
-            "supported for the current board",
+            "supported by the selected board/driver",
         )
         for phrase in required:
             self.assertIn(phrase.lower(), self.documentation.lower())
@@ -1052,24 +1052,32 @@ class PowerManagerDbusContractTests(unittest.TestCase):
     def test_failure_and_restart_paths_fail_closed(self) -> None:
         policy = self.documentation.lower()
         for phrase in (
-            "prepare or suspend rejected",
-            "resume fails",
-            "power manager restarts",
+            "prepare/suspend rejection",
+            "a failed resume",
+            "power manager restart begins not-ready",
             "suspend is denied",
-            ):
-            # The final phrase is intentionally not required: hardware protection
-            # is authoritative even when the service is unavailable.
-            if phrase == "thermal protection is unavailable":
-                continue
+        ):
             self.assertIn(phrase, policy)
         self.assertIn("hardware protection remains authoritative", policy)
-        self.assertIn("bounded retry/backoff", policy)
+        self.assertIn("bounded backoff", policy)
+
+
+    def test_low_battery_sequence_is_staged_and_thresholds_are_not_invented(self) -> None:
+        required = (
+            "**Warning:**",
+            "**Conservation:**",
+            "**Critical reserve:**",
+            "**Safe shutdown:**",
+            "Fixed percentages MUST NOT be invented",
+        )
+        for phrase in required:
+            self.assertIn(phrase, self.specification)
 
     def test_interface_never_grants_applications_raw_power_control(self) -> None:
         policy = self.documentation.lower()
         self.assertIn("ordinary applications", policy)
-        self.assertIn("must not call this privileged interface", policy)
-        self.assertIn("must not directly manipulate pmic registers", policy)
+        self.assertIn("must not call this interface", policy)
+        self.assertIn("does not expose pmic registers", policy)
         self.assertIn("runtime d-bus", policy)
         self.assertIn("does not claim", policy)
 
