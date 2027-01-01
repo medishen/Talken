@@ -167,7 +167,7 @@ The proposed private method signatures, caller allowlists, error namespaces and 
 
 There MUST NOT be a universal vendor or factory credential that bypasses owner authentication.
 
-The first-generation key-release and encrypted-storage architecture is defined by [ADR-0032](decisions/ADR-0032-owner-data-encryption-and-key-release.md). The exact user-controlled recovery-key, trusted backup, credential-reset, export and data-wipe flows remain tracked by Issue #39. A credential reset that cannot prove access to existing encryption keys MUST NOT silently decrypt or preserve the previous owner's data. The safe fallback is an explicitly authorized owner-data reset and new owner setup.
+The first-generation key-release and encrypted-storage architecture is defined by [ADR-0032](decisions/ADR-0032-owner-data-encryption-and-key-release.md). Portable backup, restore, recovery separation, owner reset and erasure semantics are defined by [ADR-0038](decisions/ADR-0038-portable-backup-restore-and-erasure.md) and remain distinct from device key recovery. A credential reset that cannot prove access to existing encryption keys MUST NOT silently decrypt or preserve the previous owner's data. The safe fallback is an explicitly authorized owner-data reset and new owner setup.
 
 ## 6. Data classification
 
@@ -264,9 +264,9 @@ Cryptographic erasure may be claimed only after the implementation has accounted
 
 ### 7.5 Backup and export
 
-No cloud backup service is required by the first-generation baseline.
+No cloud backup service is required by the first-generation baseline. The portable export/restore and erasure policy is defined by [ADR-0038](decisions/ADR-0038-portable-backup-restore-and-erasure.md) and [SPEC/backup-recovery-and-erasure-policy.md](backup-recovery-and-erasure-policy.md).
 
-The owner MUST be able to export their data through an explicit, authenticated operation using a documented format and destination. Sensitive exports SHOULD be encrypted or clearly warn the user when written to unencrypted media. Export/backup MUST NOT copy device identity keys, boot/update trust anchors, raw owner credentials, biometric templates, SIM/eSIM secrets or Key Broker wrapping keys. A successful export is not a verified backup until destination integrity is checked.
+The owner MUST be able to export selected owner data through an explicit authenticated AFU + interactive UNLOCKED operation using the versioned encrypted archive. Export is performed through authoritative domain-service APIs, not by copying profile stores. The archive MUST NOT copy device identity keys, boot/update trust anchors, raw owner credentials, credential verifiers, DE/CE master keys or wrapped copies, biometric templates, SIM/eSIM secrets or Key Broker wrapping keys. Restore creates a new owner profile and a fresh key hierarchy; backup is not a recovery key. A successful export is not a verified backup until the encrypted destination has been read back and its structure and authentication tags checked.
 
 Any future cloud backup MUST be opt-in, separately authenticated, and use end-to-end protection appropriate to the data. Cloud account credentials MUST NOT become the local device-unlock credential.
 

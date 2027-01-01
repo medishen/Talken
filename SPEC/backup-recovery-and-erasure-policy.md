@@ -14,21 +14,32 @@ A backup passphrase protects the archive; it is not a replacement device-unlock 
 
 ## 2. Portable archive format v1
 
-| Property | Selected value |
-|---|---|
-| Format | Versioned logical owner-data archive; no raw filesystem or device image |
-| KDF | Argon2id v1.3 |
-| KDF parameters | 64 MiB memory, 3 passes, 4 lanes, 128-bit unique salt, 256-bit output |
-| Export passphrase | Independent of device credential; minimum 16 Unicode code points; NFC normalized |
-| AEAD | AES-256-GCM with 128-bit tag |
-| Nonce | Fresh random 96-bit per-archive base plus unique monotonically increasing chunk counter |
-| Chunking | Independently authenticated chunks, at most 4 MiB plaintext |
-| AAD | Format version, random archive ID, chunk sequence, declared plaintext length and framing version |
-| Compression | None in v1 |
-| Clear header | Format/KDF/AEAD/framing parameters only; no owner/device IDs, categories, record names or PII |
-| Completion | Encrypted manifest and terminal completion marker; incomplete archives are not valid backups |
+The archive is **a POSIX PAX interchange archive inside an OpenPGP v6 symmetric-encryption message**, not a TALKEN-defined encryption container.
 
-The manifest contains the selected category inventory, schema versions, record counts, hashes and lengths. Record names and owner data stay inside authenticated ciphertext. Unknown versions or weaker parameters are rejected; the reader does not silently downgrade.
+| Layer | Selected profile |
+|---|---|
+| Outer message | RFC 9580: v6 SKESK followed by v2 SEIPD |
+| Passphrase S2K | RFC 9580 Argon2 S2K, Argon2id v1.3, 64 MiB, t=3, p=4, 16-byte salt |
+| Symmetric cipher | AES-128 (OpenPGP algorithm ID 7) |
+| AEAD | OCB (OpenPGP algorithm ID 2; mandatory to implement in RFC 9580) |
+| Chunking | v2 SEIPD chunk-size octet 16 = 4 MiB plaintext chunks |
+| Final integrity | RFC 9580 final authentication tag binds total plaintext length and detects truncation |
+| Inner archive | POSIX PAX interchange format; manifest and all record names remain encrypted |
+| Compression | None in v1; no OpenPGP Compressed Data packet |
+| Clear metadata | Only RFC 9580 packet/S2K/algorithm/salt/chunk parameters; no owner, device, category or record metadata |
+
+The owner selects an independent export passphrase of at least 16 Unicode code points. TALKEN normalizes it to Unicode NFC and encodes it as UTF-8 before the OpenPGP Argon2 S2K operation. No arbitrary composition rule is imposed. Losing the export passphrase makes that archive unrecoverable.
+
+The exact profile is:
+- **v6 SKESK:** 16-byte S2K salt; Argon2id v1.3; memory 65,536 KiB (`encoded_m=16`), three passes, four lanes; 16-byte derived output. RFC 9580 §5.3.2 applies HKDF-SHA256 to the S2K result to derive the key-encryption key and OCB-authenticates the wrapped random session key.
+- **v2 SEIPD:** AES-128 + OCB; independent 32-byte salt; HKDF-SHA256 derives the message key and IV from the session key and packet context. The OCB nonce uses the RFC-defined HKDF-derived IV prefix plus the 64-bit big-endian chunk index. Chunk-size octet 16 gives 4 MiB chunks. The final empty-plaintext authentication tag binds the total plaintext length and detects truncation.
+- **Inner PAX archive:** one binary OpenPGP Literal Data packet containing a POSIX PAX archive. The Literal Data filename is empty and timestamp is zero. The encrypted PAX archive begins with `manifest.json`, which contains schema version, selected categories, record counts, source schema versions, per-record lengths/digests and completion metadata.
+
+AES-128 + OCB is selected because it is the mandatory-to-implement OpenPGP v6 AEAD combination. The format is v6-only: a reader without v6 SKESK, Argon2 S2K or v2 SEIPD/AES-128-OCB support MUST fail closed. It MUST NOT downgrade to v4 SKESK, v1 SEIPD, CFB/MDC or a custom TALKEN cipher format.
+
+Before v1 release, test vectors must be generated and decrypted with at least two independent RFC 9580-conforming implementations. That interoperability evidence is planned, not claimed as complete.
+
+PAX entry paths must be relative and normalized. Restore rejects traversal, absolute paths, duplicate canonical paths, links, device nodes and unsupported entries. Do not restore archive uid/gid, privileged mode bits, ACLs, capabilities, SELinux labels or arbitrary extended attributes; domain services assign ownership and permissions during import.
 
 ### Export flow
 
@@ -74,7 +85,7 @@ The archive is untrusted input. All cryptographic and structural validation occu
 - validate Unicode, IDs, references, file sizes/counts and duplicate/conflicting records
 - verify adequate free space and domain service readiness
 
-Restore proceeds into a restricted staging area. Each authoritative domain service validates and imports its own records through a versioned API; no UI/coordinator writes directly into service databases. A durable coordinator journal and idempotent per-domain operation IDs allow crash recovery without blind replay.
+Restore proceeds into a restricted staging area. After fresh target DE/CE keys are provisioned, decrypted records are staged only in a protected CE area inaccessible to shell/apps; no plaintext staging is written to DE, shared temp paths, swap, crash dumps or diagnostics. Each authoritative domain service validates and imports its own records through a versioned API; no UI/coordinator writes directly into service databases. A durable coordinator journal and idempotent per-domain operation IDs allow crash recovery without blind replay.
 
 Restore creates a new profile ID, new local owner credential and new DE/CE keys. It does not restore device identity, SIM/eSIM secrets, boot trust, sessions or application grants. If restore fails before commit, existing good owner data remains unchanged. If a multi-service commit becomes uncertain, the operation remains RESTORE_PENDING until every participant is reconciled.
 
@@ -133,7 +144,7 @@ The canonical JSON contains the planned cases below. They are not implementation
 
 - `TC-BACKUP-001`: export requires AFU and interactive UNLOCKED session and explicit category/destination confirmation. (planned, not run)
 - `TC-BACKUP-002`: no plaintext temporary export files are created; archive header contains no PII or record names. (planned, not run)
-- `TC-BACKUP-003`: wrong passphrase, altered chunk, nonce/counter error, truncation and missing completion marker are rejected. (planned, not run)
+- `TC-BACKUP-003`: wrong passphrase, altered chunk, AEAD chunk-order/index error, truncation and missing final SEIPD authentication tag or invalid PAX/manifest completion are rejected. (planned, not run)
 - `TC-BACKUP-004`: credential, K_DE/K_CE/K_AUTH, device identity, trust anchors, app grants and SIM/eSIM secrets are absent from archive. (planned, not run)
 - `TC-BACKUP-005`: restore rejects traversal, symlinks, hardlinks, device nodes, oversized records and malformed manifest before commit. (planned, not run)
 - `TC-BACKUP-006`: restore uses domain APIs, staged import and idempotent operation IDs; no direct DB or filesystem replacement. (planned, not run)
