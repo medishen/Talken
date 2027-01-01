@@ -65,7 +65,7 @@ class PurposeScopedIdentifierPolicyTests(unittest.TestCase):
     def test_radio_scan_metadata_is_portal_mediated_and_bounded(self) -> None:
         scan = self.policy["permissions_and_retention"]["network_scan"]
         self.assertFalse(scan["raw_scan_results_to_ordinary_apps"])
-        self.assertIn("trusted system portal", scan["wifi_selection"])
+        self.assertIn("trusted system portal", scan["wifi_selection"].lower())
         self.assertIn("background", scan["background_scan"])
         self.assertIn("MAC/BSSID", self.adr)
 
