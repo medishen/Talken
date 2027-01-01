@@ -449,14 +449,18 @@ Coexistence MUST be validated using the final or representative production-inten
 
 ## 14. Network security, identity, and privacy
 
+The identifier ownership and application-disclosure baseline is [ADR-0039 — Purpose-Scoped Device and Application Identifiers](decisions/ADR-0039-purpose-scoped-device-and-application-identifiers.md).
+
 - The modem and all radio peers MUST be treated as untrusted input sources.
 - Subscriber identifiers, device identifiers, Wi-Fi credentials, Bluetooth bonding keys, eSIM profile data, and location MUST be access-controlled by the relevant identity and system services.
-- Applications MUST NOT receive raw IMEI, IMSI, ICCID, EID, cell identifiers, BSSID/MAC addresses, or other stable radio identifiers unless an explicit, justified, narrowly scoped capability is granted.
-- Radio scan results and nearby device observations MUST be treated as potentially identifying metadata.
+- Ordinary applications MUST NOT receive raw IMEI/IMEISV, IMSI, ICCID, EID, MSISDN, cell IDs, hardware MAC/BSSID, persistent BSSID history, raw nearby-device observations or other stable radio identifiers. There is no general hardware/subscriber ID capability.
+- Radio scan results and nearby-device observations MUST be treated as identifying metadata. Wi-Fi/Bluetooth selection is presented by a trusted system portal; an app receives only the user-selected network/device result or a narrow revocable handle with minimum necessary fields.
+- Continuous/background scans require a separately named capability, explicit purpose and owner authorization, bounded rate/duration and revocation semantics. They are not granted by an ordinary connect-to-Wi-Fi/Bluetooth capability.
+- The modem/eUICC/provider and authoritative Telephony/Connectivity services retain raw subscriber and radio identifiers. Location Service returns only approved location results under the location permission, not raw provider identifiers as a side channel.
 - Applications MUST NOT control cellular registration, SIM profile state, radio power, transmit power, regulatory country, band lock, channel, or modem firmware directly.
 - Network connections MUST be subject to the product firewall, application-network permission model, and secure update policy.
 - The platform MUST support revocation and cleanup of network credentials, Bluetooth bonds, SIM profiles, and other radio-associated trust records.
-- Location, subscriber identity, and network metadata MUST NOT be included in ordinary logs or crash dumps.
+- Location, subscriber identity, network metadata and stable app/device/certificate identifiers MUST NOT be included in ordinary logs or crash dumps.
 - Modem, Wi-Fi, Bluetooth, NFC, and GNSS firmware and configuration MUST have a documented authenticity and update process.
 
 The modem/baseband is a particularly important boundary because parts of its firmware may be vendor-controlled and not fully inspectable. The threat model and residual vendor risk MUST be recorded before modem approval.
@@ -611,6 +615,10 @@ A development-board demonstration MUST be labelled with its board, antenna, firm
 | RAD-022 | Stable hardware/subscriber/network identifiers MUST be redacted from ordinary logs, telemetry, and crash reports. | Diagnostic privacy audit |
 | RAD-023 | Emergency caller-location behavior MUST be validated against each applicable launch market and operator requirement. | Emergency-service interoperability evidence |
 | RAD-024 | Radio and modem firmware updates MUST be authenticated and coordinated with the platform's signed update/recovery lifecycle. | Update integrity and recovery tests |
+| RAD-025 | Ordinary apps MUST NOT receive raw hardware, subscriber, cell, BSSID/MAC or device-certificate identifiers; each identifier remains with its authoritative provider/service. | App API and provider access review |
+| RAD-026 | Wi-Fi/Bluetooth selection MUST use a trusted system portal that returns only the selected resource/result or narrow revocable handle; full raw scan lists are not exposed by default. | Portal and app sandbox tests |
+| RAD-027 | Background/continuous radio scans MUST require an explicit capability, purpose, owner authorization, bounded rate/duration and revocation. | Permission and scan-rate tests |
+| RAD-028 | SIM/eSIM changes MUST NOT alter owner/device identity; trust-bearing mainboard replacement MUST create a new device identity under ADR-0034. | Lifecycle and provisioning tests |
 
 ### 18.2 Hardware requirements
 
