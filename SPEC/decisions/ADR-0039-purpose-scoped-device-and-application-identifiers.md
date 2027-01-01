@@ -69,9 +69,9 @@ Rejected. Ordinary apps should not receive IMEI/serial/MAC/device certificates o
 A first-generation installable application has **no direct access** to the production device identity key, X.509 device certificate, certificate serial/fingerprint, TEE/SE attestation key or general signing oracle.
 
 Where a concrete, approved first-party remote service genuinely requires device authentication:
-1. A trusted Device Identity Broker validates the relying-party service identity and its approved integration/purpose.
+1. A trusted broker function validates the relying-party service identity and its approved integration/purpose. This is a logical responsibility hosted by an existing trusted platform service; it does not mandate a new daemon or standalone service. The exact hosting component remains OPEN until an approved integration exists.
 2. The operation is limited to the minimum required claims and attributes. Owner consent is required unless a specific essential system function has a separately approved policy basis.
-3. The broker uses a distinct pairwise credential or opaque subject for each relying-party scope. The identifier must not be reversible by the relying party or another unrelated relying party, and the broker must not send the raw root device certificate/key or a stable cross-service identifier. The same production device certificate MUST NOT be reused across unrelated relying parties.
+3. The broker uses a distinct pairwise credential or opaque subject for each relying-party scope. The identifier must not be reversible by the relying party or another unrelated relying party, and the broker must not send the raw root device certificate/key or a stable cross-service identifier. The same production device certificate MUST NOT be reused across unrelated relying parties. If cryptographic client authentication is required, the protected provider uses a separate per-relying-party keypair/certificate; the production device identity key MUST NOT become an arbitrary signing oracle.
 4. The credential has explicit expiry, revocation, renewal, audit and owner-transparency rules. A credential or handle is not an authorization grant for local owner data.
 5. The app receives, at most, a short-lived, operation-scoped result or opaque handle that cannot be exported or replayed outside its authorized caller/session/purpose.
 
