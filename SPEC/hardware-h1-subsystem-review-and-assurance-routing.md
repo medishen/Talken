@@ -20,7 +20,7 @@ The corrected queue contains 454 H1, 129 H2 and 211 H3 rows among 794 unmapped r
 | H1 requirements | 454 |
 | With explicit SCA matrix requirement reference | 268 |
 | Without explicit SCA matrix reference | 186 |
-| Explicit-reference rate | 64.7% |
+| Explicit-reference rate | 59.0% |
 | H1 hardware/platform/security integration domain | 149 |
 | Hardware-domain H1 with explicit SCA reference | 97 |
 | Hardware-domain H1 without explicit SCA reference | 52 |
