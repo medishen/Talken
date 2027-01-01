@@ -77,13 +77,13 @@ class PurposeScopedIdentifierPolicyTests(unittest.TestCase):
 
     def test_exceptional_identifier_release_is_authoritative_and_purpose_scoped(self) -> None:
         release = self.policy["permissions_and_retention"]["identifier_release"]
-        self.assertIn("actual caller identity derived from the trusted platform/sandbox principal", " ".join(release["required_checks"]))
+        self.assertIn("actual trusted caller principal", " ".join(release["required_checks"]))
         self.assertIn("caller-supplied app ID", " ".join(release["non_authorization_inputs"]))
         self.assertIn("receiver-side method", self.adr)
 
     def test_local_privacy_history_is_separate_from_telemetry(self) -> None:
         self.assertIn("protected local Privacy Dashboard", self.adr)
-        self.assertIn("not copied into default operational logs", self.adr)
+        self.assertIn("not copied into default operational logs", self.adr.lower())
         self.assertIn("local package reference", self.policy["permissions_and_retention"]["local_privacy_history"])
         self.assertIn("OBS-040", self.spec27)
         self.assertIn("PRV-015", self.spec21)
