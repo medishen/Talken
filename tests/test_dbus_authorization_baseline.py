@@ -61,6 +61,41 @@ class DbusAuthorizationBaselineTests(unittest.TestCase):
         self.assertIn("Key Broker key release", polkit["prohibited_as_sole_control"])
         self.assertIn("not a reusable bearer capability", polkit["rule"])
 
+    def test_app_identity_is_derived_from_trusted_package_and_live_sandbox_context(self) -> None:
+        binding = self.policy["application_identity_binding"]
+        self.assertIn("Package Manager", binding["authority"])
+        self.assertIn("actual live D-Bus connection", binding["resolution"])
+        self.assertIn("Unix UID", " ".join(binding["required_checks"]))
+        self.assertIn("Linux security label", " ".join(binding["required_checks"]))
+        self.assertIn("publisher", " ".join(binding["required_checks"]))
+        forbidden = " ".join(binding["forbidden_claims"]).lower()
+        self.assertIn("caller-supplied app_id", forbidden)
+        self.assertIn("pid as the only", forbidden)
+        self.assertIn("deny the portal request", binding["failure"].lower())
+
+    def test_each_privileged_method_needs_an_explicit_policy_matrix_row(self) -> None:
+        registry = self.policy["method_policy_registry"]
+        self.assertEqual(registry["canonical_existing_matrix"],
+                         "interfaces/dbus/dbus-selinux-authorization-matrix.json")
+        self.assertIn("Missing entry means deny", registry["future_interface_rule"])
+        self.assertIn("initial Identity & Profile", registry["current_coverage"])
+
+    def test_signals_properties_and_objectmanager_are_protected_data_paths(self) -> None:
+        policy = self.policy["signal_property_authorization"]
+        self.assertIn("PropertiesChanged", policy["rule"])
+        self.assertIn("authorized subscriber", " ".join(policy["defaults"]))
+        self.assertIn("unicast", " ".join(policy["defaults"]).lower())
+        self.assertIn("subscription", policy)
+        self.assertIn("no sensitive", policy["defaults"][0].lower())
+
+    def test_portal_grants_are_scoped_and_not_backend_credentials(self) -> None:
+        portal = self.policy["portal_policy"]
+        self.assertEqual(portal["application_bus"], "session/portal")
+        self.assertEqual(portal["privileged_backend_bus"], "system")
+        self.assertIn("actual live caller", portal["identity_rule"])
+        self.assertIn("only the named capability", portal["grants"])
+        self.assertIn("deny", portal["no_fallback"].lower())
+
     def test_apps_use_portals_and_do_not_call_privileged_system_bus(self) -> None:
         app = next(item for item in self.policy["caller_classes"] if item["class"] == "installable-application")
         self.assertIn("portal", app["bus"])
