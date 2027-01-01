@@ -156,11 +156,11 @@ class ValidatorTests(unittest.TestCase):
             missing_path.unlink()
             index_path = decisions_dir / "README.md"
             index_text = index_path.read_text(encoding="utf-8")
-            index_text = "\\n".join(
+            index_text = "\n".join(
                 line for line in index_text.splitlines()
                 if "ADR-0020" not in line
             )
-            index_path.write_text(index_text + "\\n", encoding="utf-8")
+            index_path.write_text(index_text + "\n", encoding="utf-8")
 
             errors, _ = validator.validate_repository(root)
             self.assertTrue(
