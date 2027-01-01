@@ -11,6 +11,9 @@ MATRIX = ROOT / "SPEC" / "security-control-allocation-and-verification-matrix.js
 CSV_OUTPUT = ROOT / "tests" / "hardware-h1-control-gap-review.csv"
 JSON_OUTPUT = ROOT / "SPEC" / "hardware-h1-subsystem-review.json"
 ROUTES = json.loads(r'''{"AUD-001":{"lane":"SECURITY_CONTROL_CANDIDATE_REVIEW","controls":"SCA-SERVICE-001;SCA-PRIVACY-001","refs":"INTG-020"},"AUD-020":{"lane":"SECURITY_CONTROL_CANDIDATE_REVIEW","controls":"SCA-PHYSICAL-001;SCA-CAPTURE-001","refs":"TRUST-015;INTG-026"},"CAM-014":{"lane":"SECURITY_CONTROL_CANDIDATE_REVIEW","controls":"SCA-PRIVACY-001;SCA-DIAG-001","refs":"INTG-021"},"HW-042":{"lane":"SECURITY_CONTROL_CANDIDATE_REVIEW","controls":"SCA-CAPTURE-001;SCA-PRIVACY-001","refs":"INTG-022"},"HW-128":{"lane":"SECURITY_CONTROL_CANDIDATE_REVIEW","controls":"SCA-KEY-001;SCA-PROVISION-001","refs":"TRUST-008;INTG-022"},"HW-129":{"lane":"SECURITY_CONTROL_CANDIDATE_REVIEW","controls":"SCA-PROVISION-001;SCA-MODEM-001","refs":"TRUST-014;INTG-017"},"LOC-001":{"lane":"SECURITY_CONTROL_CANDIDATE_REVIEW","controls":"SCA-CAPTURE-001;SCA-PORTAL-001;SCA-SERVICE-001","refs":"INTG-022"},"LOC-011":{"lane":"SECURITY_CONTROL_CANDIDATE_REVIEW","controls":"SCA-DIAG-001;SCA-PRIVACY-001","refs":"INTG-022"},"LOC-012":{"lane":"SECURITY_CONTROL_CANDIDATE_REVIEW","controls":"SCA-NETPOL-001;SCA-PRIVACY-001","refs":"INTG-022"},"LOC-013":{"lane":"SECURITY_CONTROL_CANDIDATE_REVIEW","controls":"SCA-SERVICE-001;SCA-CAPTURE-001;SCA-PRIVACY-001","refs":"INTG-017;INTG-022"},"LOC-019":{"lane":"SECURITY_CONTROL_CANDIDATE_REVIEW","controls":"SCA-NETPOL-001;SCA-PRIVACY-001;SCA-MODEM-001","refs":"INTG-022"},"RAD-010":{"lane":"SECURITY_CONTROL_CANDIDATE_REVIEW","controls":"SCA-KEY-001;SCA-NET-001","refs":"INTG-019"},"RAD-022":{"lane":"SECURITY_CONTROL_CANDIDATE_REVIEW","controls":"SCA-DIAG-001;SCA-PRIVACY-001","refs":"INTG-019"},"RAD-024":{"lane":"SECURITY_CONTROL_CANDIDATE_REVIEW","controls":"SCA-UPDATE-001;SCA-SUPPLY-001;SCA-MODEM-001","refs":"INTG-012;INTG-027"},"RAD-020":{"lane":"SECURITY_CONTROL_CANDIDATE_REVIEW","controls":"SCA-NET-001;SCA-MODEM-001;SCA-PHYSICAL-001","refs":"INTG-018;SAFE-022"},"AUD-023":{"lane":"SAFETY_REGULATORY_PHYSICAL_REVIEW","controls":"","refs":"SAFE-011;SAFE-017;INTG-020"},"AUD-025":{"lane":"SAFETY_REGULATORY_PHYSICAL_REVIEW","controls":"","refs":"SAFE-004;SAFE-005;SAFE-006;INTG-017"},"CAM-018":{"lane":"SAFETY_REGULATORY_PHYSICAL_REVIEW","controls":"","refs":"SAFE-010;SAFE-011;INTG-021;INTG-025"},"HW-060":{"lane":"SAFETY_REGULATORY_PHYSICAL_REVIEW","controls":"","refs":"SAFE-014;SAFE-015;INTG-018"},"HW-061":{"lane":"SAFETY_REGULATORY_PHYSICAL_REVIEW","controls":"","refs":"SAFE-010;SAFE-011;INTG-025;PERF-025;PERF-027"},"HW-062":{"lane":"SAFETY_REGULATORY_PHYSICAL_REVIEW","controls":"","refs":"SAFE-007;SAFE-008;SAFE-012;SAFE-013;INTG-024"},"HW-090":{"lane":"SAFETY_REGULATORY_PHYSICAL_REVIEW","controls":"","refs":"SAFE-007;SAFE-009;SAFE-012"},"HW-091":{"lane":"SAFETY_REGULATORY_PHYSICAL_REVIEW","controls":"","refs":"SAFE-007;SAFE-008;SAFE-009"},"HW-093":{"lane":"SAFETY_REGULATORY_PHYSICAL_REVIEW","controls":"","refs":"SAFE-008;SAFE-010;SAFE-011;INTG-025"},"HW-096":{"lane":"SAFETY_REGULATORY_PHYSICAL_REVIEW","controls":"","refs":"SAFE-010;SAFE-011;INTG-025;PERF-025"},"HW-097":{"lane":"SAFETY_REGULATORY_PHYSICAL_REVIEW","controls":"","refs":"SAFE-008;SAFE-010;SAFE-011;INTG-025"},"HW-098":{"lane":"SAFETY_REGULATORY_PHYSICAL_REVIEW","controls":"","refs":"SAFE-012"},"HW-099":{"lane":"SAFETY_REGULATORY_PHYSICAL_REVIEW","controls":"","refs":"SAFE-012;SAFE-016;SAFE-035"},"HW-100":{"lane":"SAFETY_REGULATORY_PHYSICAL_REVIEW","controls":"","refs":"SAFE-012;SAFE-013;SAFE-034"},"HW-105":{"lane":"SAFETY_REGULATORY_PHYSICAL_REVIEW","controls":"","refs":"SAFE-018;SAFE-019;INTG-029"},"HW-107":{"lane":"SAFETY_REGULATORY_PHYSICAL_REVIEW","controls":"","refs":"SAFE-012;SAFE-017"},"HW-092":{"lane":"SAFETY_REGULATORY_PHYSICAL_REVIEW","controls":"","refs":"SAFE-013;SAFE-034"},"HW-123":{"lane":"SAFETY_REGULATORY_PHYSICAL_REVIEW","controls":"","refs":"SAFE-014;SAFE-015;SAFE-016;INTG-018"},"HW-125":{"lane":"SAFETY_REGULATORY_PHYSICAL_REVIEW","controls":"","refs":"SAFE-015;SAFE-016;SAFE-022;INTG-019"},"RAD-009":{"lane":"SAFETY_REGULATORY_PHYSICAL_REVIEW","controls":"","refs":"SAFE-015;SAFE-022;INTG-019"},"RAD-017":{"lane":"SAFETY_REGULATORY_PHYSICAL_REVIEW","controls":"","refs":"SAFE-014;SAFE-015;SAFE-016;SAFE-028"},"RAD-023":{"lane":"SAFETY_REGULATORY_PHYSICAL_REVIEW","controls":"","refs":"SAFE-001;SAFE-002;SAFE-004;SAFE-005;INTG-017"},"LOC-014":{"lane":"SAFETY_REGULATORY_PHYSICAL_REVIEW","controls":"","refs":"SAFE-001;SAFE-002;SAFE-004;SAFE-005;INTG-017;INTG-022"},"AUD-002":{"lane":"FUNCTIONAL_PLATFORM_INTEGRATION_REVIEW","controls":"","refs":"INTG-020"},"HW-063":{"lane":"FUNCTIONAL_PLATFORM_INTEGRATION_REVIEW","controls":"","refs":"SAFE-034;INTG-030"},"HW-089":{"lane":"FUNCTIONAL_PLATFORM_INTEGRATION_REVIEW","controls":"","refs":"INTG-001;INTG-003;INTG-008;INTG-032"},"HW-122":{"lane":"FUNCTIONAL_PLATFORM_INTEGRATION_REVIEW","controls":"","refs":"INTG-017;INTG-018"},"HW-124":{"lane":"FUNCTIONAL_PLATFORM_INTEGRATION_REVIEW","controls":"","refs":"INTG-018"},"HW-127":{"lane":"FUNCTIONAL_PLATFORM_INTEGRATION_REVIEW","controls":"","refs":"INTG-022"},"LOC-020":{"lane":"FUNCTIONAL_PLATFORM_INTEGRATION_REVIEW","controls":"","refs":"INTG-022;PERF-027"},"RAD-001":{"lane":"FUNCTIONAL_PLATFORM_INTEGRATION_REVIEW","controls":"","refs":"INTG-001;INTG-032"},"LOC-017":{"lane":"POWER_PERFORMANCE_REVIEW","controls":"","refs":"PWR-044;PWR-045;PWR-046;INTG-022"},"RAD-019":{"lane":"POWER_PERFORMANCE_REVIEW","controls":"","refs":"PWR-033;PWR-034;PWR-035;PWR-036;PWR-037;INTG-018;INTG-019"}}''')
+UNROUTED_IDS = {"RAD-025", "RAD-026", "RAD-027", "RAD-028"}
+UNROUTED_ROUTE = {"lane": "DOMAIN_OWNER_QA_DISPOSITION_REQUIRED", "controls": "", "refs": ""}
+
 LANE_TEXT = {
     "SECURITY_CONTROL_CANDIDATE_REVIEW": (
         "Potential security, privacy or trust relationship. Candidate SCA references are suggestions only and require human approval.",
@@ -28,6 +31,10 @@ LANE_TEXT = {
         "Power, energy, suspend/wakeup or radio-activity concern requiring workload-based measurement.",
         "Route to Power Manager/platform integration and QA; define workload, wakeup, measurement method and target-hardware evidence.",
     ),
+    "DOMAIN_OWNER_QA_DISPOSITION_REQUIRED": (
+        "New hardware-domain H1 item has no reviewed assurance route in the existing register; no control or domain-specific route is inferred.",
+        "Hardware/domain owner and QA must review applicability and select the appropriate security, safety, functional, power/performance or other assurance route. This refresh assigns no SCA or SAFE/INTG/PWR/PERF reference.",
+    ),
 }
 
 
@@ -44,15 +51,21 @@ def build_outputs() -> tuple[list[dict[str, str]], dict[str, object]]:
         and row["risk_review_tier"] == "H1_REVIEW_FIRST"
         and not row["explicit_control_ids"]
     ]
-    expected_ids = set(ROUTES)
-    if len(source) != 48 or {row["requirement_id"] for row in source} != expected_ids:
+    expected_ids = set(ROUTES) | UNROUTED_IDS
+    source_ids = {row["requirement_id"] for row in source}
+    if len(source) != len(source_ids) or source_ids != expected_ids:
         raise ValueError("hardware H1 gap inventory mismatch")
 
+    hardware_h1 = [
+        row for row in crosswalk
+        if row["domain"] == "Hardware/platform/security integration"
+        and row["risk_review_tier"] == "H1_REVIEW_FIRST"
+    ]
     matrix = json.loads(MATRIX.read_text(encoding="utf-8"))
     known_controls = {item["id"] for item in matrix["controls"]}
     result: list[dict[str, str]] = []
     for original in source:
-        route = ROUTES[original["requirement_id"]]
+        route = ROUTES.get(original["requirement_id"], UNROUTED_ROUTE)
         candidates = set(filter(None, route["controls"].split(";")))
         if not candidates.issubset(known_controls):
             raise ValueError(f"unknown candidate control for {original['requirement_id']}")
@@ -80,15 +93,16 @@ def build_outputs() -> tuple[list[dict[str, str]], dict[str, object]]:
     summary = {
         "schema_version": 1,
         "status": "PROPOSED_HARDWARE_H1_REVIEW_ROUTING_NOT_ASSURANCE_EVIDENCE",
-        "prepared_on": "2026-12-31",
+        "prepared_on": "2027-01-01",
         "counts": {
-            "hardware_domain_h1_requirements": 145,
-            "explicit_sca_reference_count": 97,
+            "hardware_domain_h1_requirements": len(hardware_h1),
+            "explicit_sca_reference_count": sum(bool(row["explicit_control_ids"]) for row in hardware_h1),
             "hardware_domain_h1_control_reference_gaps": len(result),
             "security_control_candidate_review": lane_counts.get("SECURITY_CONTROL_CANDIDATE_REVIEW", 0),
             "safety_regulatory_physical_review": lane_counts.get("SAFETY_REGULATORY_PHYSICAL_REVIEW", 0),
             "functional_platform_integration_review": lane_counts.get("FUNCTIONAL_PLATFORM_INTEGRATION_REVIEW", 0),
             "power_performance_review": lane_counts.get("POWER_PERFORMANCE_REVIEW", 0),
+            "domain_owner_qa_disposition_required": lane_counts.get("DOMAIN_OWNER_QA_DISPOSITION_REQUIRED", 0),
             "p1_candidate_board_or_later": phase_counts.get("P1_CANDIDATE_BOARD_OR_LATER", 0),
             "p3_production_qualification": phase_counts.get("P3_PRODUCTION_QUALIFICATION", 0),
         },
@@ -109,6 +123,7 @@ def build_outputs() -> tuple[list[dict[str, str]], dict[str, object]]:
         "review_rules": [
             "A missing SCA reference is not automatically a security defect. Use the assurance route appropriate to the requirement.",
             "Only SECURITY_CONTROL_CANDIDATE_REVIEW rows name candidate SCA controls; suggestions require human review.",
+            "New hardware-domain H1 rows without a reviewed route remain DOMAIN_OWNER_QA_DISPOSITION_REQUIRED; no candidate reference is invented.",
             "Safety, regulatory, power/performance and functional integration rows route to SAFE, PWR, PERF or INTG rather than the security matrix.",
             "Optional NFC, secure-element, SIM/eSIM, Wi-Fi and GNSS capabilities remain conditional on product selection.",
             "Preserve candidate phase gates; P1 needs a selected board/component and P3 remains production qualification.",
