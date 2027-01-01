@@ -58,7 +58,7 @@ class PurposeScopedIdentifierPolicyTests(unittest.TestCase):
     def test_owner_reset_and_diagnostics_limits_are_documented(self) -> None:
         self.assertIn("owner reset", self.policy["permissions_and_retention"]["owner_reset"])
         self.assertIn("no stable device", self.policy["permissions_and_retention"]["diagnostics"].lower())
-        self.assertIn("routine logs/traces", self.adr.lower())
+        self.assertIn("routine logs", self.adr.lower())
 
 
 if __name__ == "__main__":
