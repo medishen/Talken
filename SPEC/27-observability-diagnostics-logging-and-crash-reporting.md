@@ -643,6 +643,7 @@ Tests must be repeated on the selected Yocto release, systemd version, kernel, f
 - [25 — Build System, CI/CD, Reproducible Builds and Release Engineering](25-build-system-ci-cd-reproducible-builds-and-release-engineering.md)
 - [26 — Testing Strategy, Quality Assurance and Verification Engineering](26-testing-strategy-quality-assurance-and-verification-engineering.md)
 - [ADR-0024 — Observability, Diagnostics, Logging and Crash Reporting](decisions/ADR-0024-observability-diagnostics-logging-and-crash-reporting.md)
+- [ADR-0039 — Purpose-Scoped Device and Application Identifiers](decisions/ADR-0039-purpose-scoped-device-and-application-identifiers.md)
 - [Issue #31 — Production debug, service and authenticated recovery](https://github.com/medishen/Talken/issues/31)
 - [Issue #40 — Privacy-preserving device and application identifier APIs](https://github.com/medishen/Talken/issues/40)
 - [Issue #54 — Service health, readiness, restart and degraded-mode contracts](https://github.com/medishen/Talken/issues/54)
