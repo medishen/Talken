@@ -17,7 +17,8 @@
     "adr_0031": "PROPOSED",
     "p0": "NOT_STARTED",
     "network_scan_portal": "not-implemented",
-    "log_inspection": "not-run"
+    "log_inspection": "not-run",
+    "local_privacy_history_runtime": "not-run"
   },
   "principles": [
     "No stable global device identifier is exposed through general application APIs.",
@@ -130,7 +131,7 @@
     "per_purpose_authorization": true,
     "transparency": "Privacy Dashboard reports requesting app/trusted service, purpose, identifier class and outcome where appropriate; it MUST NOT echo raw identifiers.",
     "owner_reset": "Revokes owner-scoped service relationships, pairwise credentials, application grants and sessions; does not silently regenerate immutable production device identity.",
-    "diagnostics": "Default logs, metrics, traces, privacy events, crash summaries and diagnostic bundles exclude stable device/subscriber/owner/app-install/package/publisher/certificate identifiers. Use stable event codes and short-lived random boot/session/operation correlations only; no high-cardinality identity labels. Redaction after collection is defense in depth.",
+    "diagnostics": "Default operational logs, metrics, traces, crash summaries and diagnostic bundles exclude stable device/subscriber/owner/app-install/package/publisher/certificate/pairwise identifiers. Use event codes and short-lived random boot/session/operation correlations. The protected local Privacy Dashboard may retain a local package reference solely for owner attribution under bounded retention and owner deletion policy; it is never copied to default telemetry or diagnostic exports.",
     "network_scan": {
       "raw_scan_results_to_ordinary_apps": false,
       "wifi_selection": "Trusted system portal presents nearby networks; app receives only selected network result or narrow revocable connection handle and only the fields needed for its operation.",
@@ -163,7 +164,8 @@
       "owner_or_factory_reset": "Revokes owner-scoped pairwise relationships, grants, sessions and owner data; does not silently regenerate immutable production device identity.",
       "mainboard_or_soc_trust_assembly_replacement": "Creates a new production device identity under ADR-0034; remote relying-party pairing must be re-established under its own authorization/consent policy.",
       "app_uninstall_reinstall": "Removes app install identity; reinstall generates a new random install ID by default, even if user data retention was chosen."
-    }
+    },
+    "local_privacy_history": "A local package/publisher reference may be retained in the protected owner-facing privacy-history store when needed to show which app requested a capability. It is not a global device identity, per-install ID or cross-app correlator and is not included in remote telemetry, default metrics/traces/crash records or diagnostic bundles."
   },
   "planned_runtime_scenarios": [
     "TC-ID-001: application API inventory contains no general global device ID or hardware/subscriber identifier getter.",
