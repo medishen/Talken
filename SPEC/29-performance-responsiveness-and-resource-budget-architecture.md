@@ -383,62 +383,165 @@ The common workload-contract requirements apply across the catalogue: PERF-001, 
 
 ## 5. Budget architecture
 
+TALKEN uses workload-based, multidimensional resource budgets. A budget is an engineering constraint tied to a workload and a measurable resource; it is not a chipset benchmark score, a generic “lightweight” label, or an arbitrary fixed number.
+
+The model separates product/platform capacity, protected operating headroom, workload demand, enforceable allocations and measured residual margin. It must be reconciled independently for each resource dimension. CPU time, memory capacity, storage bandwidth, energy and thermal headroom MUST NOT be collapsed into one composite score.
+
 ### 5.1 Top-down and bottom-up
 
-Budgets are created in two directions:
-- Top-down: product-level envelope derived from intended usage, ergonomics, battery capacity, thermal safety, UX and lifecycle goals.
-- Bottom-up: measured subsystem and service consumption under representative workloads.
+Budgets are established in two directions and reconciled per resource dimension.
 
-A budget is valid only when both views reconcile. The remaining margin is explicit and reserved for kernel, compositor, radio stack, security controls, diagnostics, transient peaks, platform variation and growth. There must be no double counting or silent use of system reserve by optional apps.
+- **Top-down capacity and envelope:** After the relevant hardware/platform is selected, record the usable capacity and non-negotiable constraints for the exact configuration: firmware and reserved-memory regions, kernel/driver and device allocations, CPU topology and supported operating points, storage/controller capabilities, battery and power-path characteristics, display/radio/media domains, and applicable thermal/safety limits. These inputs establish a platform envelope; they are not inferred from a nominal product specification.
+- **Bottom-up demand:** Measure the fixed platform baseline and the incremental demand of services, applications and representative WKL profiles. Include normal idle, active, background, concurrent, degraded, startup/update and sustained conditions where applicable. Attribute demand to the authoritative service/process/device owner only to the degree the measurement source supports.
+- **Reconciliation:** Compare the product envelope with fixed platform costs, protected reserves, workload allocations, concurrent peaks, measurement uncertainty and explicit margin. A budget is feasible only when required workloads fit without borrowing from safety, integrity or protected-platform reserves.
+- **Conflict resolution:** If the envelope does not reconcile, identify the conflicting workloads and resource dimensions. Revise product scope, architecture, implementation or the proposed target through the proper decision authority. Do not hide the conflict by silently shrinking a protected reserve, removing required background behavior, weakening security/accessibility/safety, or assuming future hardware capacity.
 
-Each allocated budget record includes: identifier, workload, metric and units, target or envelope, maximum/average distinction, measurement conditions, owner, subsystem allocations, safety margin, test procedure, result, revision, and exception/risk. Numeric target fields remain OPEN until approved evidence exists.
+The top-down envelope, bottom-up observations and remaining margin MUST be visible separately. A measured average does not replace peak/high-water analysis; a single worst-case sample does not automatically become a product target. Statistical treatment and uncertainty follow §7 and SPEC/26. Until the hardware/platform and representative measurements are known, allocations and numerical limits remain OPEN.
 
 ### 5.2 Resource classes
 
-Resources must be divided into:
-- protected platform reserve for kernel, shell, authentication, essential communication, power, security and update/recovery;
-- critical interactive allocation;
-- core user-service allocation;
-- bounded per-app allocations;
-- deferrable/background allocation;
-- diagnostic and maintenance allowance with strict caps;
-- transient peak reserve for startup, call setup, camera and updates.
+The following classes organize accounting and policy. They are not a mandated process tree, cgroup layout, Unix identity model or one-daemon-per-service architecture.
 
-No app or optional service may starve the protected reserve. A system service is not automatically unlimited; its own growth must be observable and bounded.
+- **Platform-fixed and non-app-accounted costs:** Firmware/secure reservations, kernel and driver baseline, reserved/CMA/DMA regions, device/GPU/display buffers and other allocations that are not fully controlled as ordinary user processes. Account for these before distributing controllable application/service capacity; do not silently treat them as free memory.
+- **Protected platform reserve:** Minimum capacity and headroom required for kernel/platform operation, trusted control paths, authentication/session integrity, power policy, essential communication, security and trusted update/recovery. Ordinary apps and optional background work MUST NOT consume this reserve by default.
+- **Critical interactive allocation:** Capacity for shell/input response, owner-visible interaction and other explicitly critical foreground work above its protected baseline.
+- **Core service allocation:** Bounded operating capacity for selected user-facing services and their required dependencies. A service is not unlimited merely because it is part of the system.
+- **Per-application allocation:** Explicit, bounded resource policy for each application class or application instance, consistent with its granted capabilities and lifecycle state.
+- **Deferrable/background allocation:** Work that can be paused, cancelled, batched, rate-limited or resumed later, including indexing, optional synchronization, media analysis and non-urgent maintenance.
+- **Diagnostics and maintenance allowance:** Bounded capacity for logs, metrics, tracing, profiling, crash handling, update preparation and support tasks. Detailed diagnostic profiles require a declared purpose, authorization, duration and measured overhead.
+- **Transient/concurrency headroom:** Capacity for short-lived peaks and combinations such as boot, unlock, app launch, camera startup, call setup, package/update staging and recovery. It is not a permanent allowance that background work may occupy.
+
+A class may have different limits or protection semantics for CPU, memory, I/O, wakeups and energy. A class label alone does not create a guarantee: the budget record must state the resource dimension, enforcement or observation mechanism, and evidence level.
 
 ### 5.3 CPU and scheduling
 
-The platform shall define foreground, interactive, critical, normal, background and idle/maintenance priorities. The selected Linux scheduler, cgroups v2, cpusets, CPU weight, utilization clamps and scheduler features are candidates to evaluate on the target kernel; none is assumed available without BSP validation.
+The platform shall define foreground, interactive, critical, normal, background and idle/maintenance priorities. The selected Linux scheduler, cgroups v2, cpusets, CPU weight, bandwidth controls, utilization clamps and other scheduler features are candidates to evaluate on the target kernel; none is assumed available or accepted without BSP/configuration validation.
 
-CPU-intensive work must be cancellable or yieldable when practical. Busy polling is prohibited for ordinary control paths when event-driven notification is available. Interrupt affinity, IRQ storms and driver workqueue behavior are measured as part of subsystem integration.
+CPU accounting must distinguish process/service CPU time, run-queue or scheduling delay, core/frequency residency and system/kernel/interrupt work where measurable. Record the CPU topology, effective frequency/operating point, thermal state and competing workload; utilization percentages from unlike CPU configurations or frequency states are not directly comparable.
 
-Real-time scheduling policies are restricted. Any SCHED_FIFO/SCHED_RR or equivalent privileged execution must document the deadline, worst-case execution time, blocking behavior, priority inversion controls, watchdog interaction and test evidence. It must not be used as a cosmetic latency fix.
+CPU-intensive background work must be cancellable or yieldable when practical. Busy polling is prohibited for ordinary control paths when event-driven notification is available. Interrupt affinity, IRQ storms, kernel threads and driver workqueue behavior must be included where they materially affect the claimed workload.
+
+Real-time scheduling policies are restricted. Any SCHED_FIFO/SCHED_RR or equivalent privileged execution must document the deadline, worst-case execution time, blocking behavior, priority-inversion controls, watchdog interaction, authorized caller and test evidence. A high priority or CPU quota MUST NOT be used as a cosmetic latency fix or as a substitute for a defensible deadline analysis.
 
 ### 5.4 Memory and process limits
 
-Memory accounting must distinguish app RSS/PSS where meaningful, shared pages, file cache, kernel slab, DMA/device buffers, compositor/GPU allocations and reserved/contiguous pools. The device must monitor memory pressure without confusing reclaimable cache with unrecoverable exhaustion.
+Memory accounting must distinguish, where measurable and non-overlapping:
 
-Cgroups v2 is the accepted evaluation direction for app/service resource control. Per-class limits, memory.high/max, CPU/I/O control and OOM behavior depend on selected kernel and runtime integration. Critical system services require protected reserves, not just higher priority. OOM actions must identify a victim class and preserve authentication, call/telephony and trusted recovery functions wherever physically possible.
+- physical memory and firmware/secure/reserved regions;
+- kernel, driver, slab and page-table costs;
+- per-process anonymous memory and RSS/PSS/USS where meaningful;
+- shared mappings and file/page cache, with reclaimability stated;
+- socket and other kernel-accounted memory;
+- DMA, CMA, contiguous and device-specific buffers;
+- compositor, GPU, camera and display allocations;
+- protected reserves, transient peaks and unallocated headroom.
 
-Memory budgets include peak transitions: app launch, camera preview, image decode, browser-like content, app installation, OTA, update unpacking and diagnostics bundle creation. Unbounded caches, duplicate media buffers and uncontrolled service copies are prohibited.
+Do not add RSS, PSS, cgroup totals, file cache, shared pages, GPU/DMA counters or reserved-memory reports when they overlap. State the accounting source and attribution boundary. A process-only sum is not a complete device memory budget; conversely, reclaimable cache must not be represented as permanently unavailable memory.
+
+The usable-memory envelope must be derived from the exact platform configuration after firmware, secure, kernel, device and other fixed reservations are identified. Protected memory values and app/service ceilings remain OPEN until workload evidence and platform memory accounting exist.
+
+Cgroups v2 is the accepted evaluation direction for app/service resource control, not yet a finalized deployment layout. Candidate memory controls include:
+- `memory.low` as best-effort reclaim protection;
+- `memory.min` as stronger reclaim protection subject to ancestor limits and overcommit consequences;
+- `memory.high` as a throttle/reclaim-pressure boundary rather than a hard allocation ceiling;
+- `memory.max` as a hard memory-cgroup limit that can invoke memory-cgroup OOM handling.
+
+These controls have different semantics. Overcommitting protected memory can defeat the intended reserve and cause global pressure/OOM; a high or max limit does not guarantee a workload's latency or successful allocation. Controller coverage does not automatically include every firmware, kernel, DMA, secure, GPU or device allocation. The exact controls, kernel configuration and failure behavior must be verified on the pinned target.
+
+Memory budgets must include peak transitions: app launch, camera preview/capture, image decode, compositor activity, app installation, OTA/update unpacking, diagnostics bundle creation and recovery. Unbounded caches, duplicate media buffers and uncontrolled service copies are prohibited. OOM and reclaim policy must protect essential platform, authentication, critical communication and trusted recovery functions to the extent supported by the hardware and kernel; it must not be inferred from a cgroup limit alone.
 
 ### 5.5 Storage and I/O
 
-Storage budgets include writes per workload, write amplification where measurable, small random writes, metadata churn, fsync/flush behavior, log volume, temporary files, app updates and database checkpoints. Writes that wake storage from low-power states must be justified.
+Storage budgets include capacity headroom, bytes read/written, operation mix, latency distribution, queue depth, small random writes, metadata churn, write amplification where measurable, fsync/flush behavior, log volume, temporary files, app updates and database checkpoints.
 
-Diagnostics, metrics, indexing and background maintenance must be bounded and deferrable. Storage-full handling follows SPEC/30; logging caps follow SPEC/27. The OS must preserve sufficient operational headroom for authentication, update/recovery and critical transactional work; exact reserve size is a platform measurement and remains OPEN.
+The policy must distinguish:
+- **capacity reserve:** space needed for normal operation, transactional work, update staging and trusted recovery;
+- **throughput/IOPS policy:** the amount or relative share of device I/O a workload may consume;
+- **latency and durability contract:** the operation's user-visible timing and documented commit/flush point.
+
+A relative I/O weight is not a latency guarantee; a bandwidth/IOPS cap is not a durability guarantee. Candidate cgroup I/O controls (`io.weight`, `io.max`) depend on the pinned kernel, block device and supported I/O scheduling/throttling path. Their availability and behavior must be tested. Background maintenance, diagnostics, indexing and optional writes must be bounded and deferrable. Storage-full and transaction semantics follow SPEC/28 and the canonical storage architecture; logging caps follow SPEC/27.
+
+The system must preserve sufficient operational headroom for authentication, update/recovery and critical transactional work. Exact capacity reserves, write limits and performance targets remain OPEN pending storage selection, workload evidence and owner approval.
 
 ### 5.6 Display, interaction and graphics
 
 The target display pipeline must measure touch-to-visible-feedback, frame pacing, dropped frames, animation consistency, display-on transition, compositor scheduling, GPU/CPU load, memory bandwidth and panel power. Resolution, refresh rate, brightness and always-on display options remain hardware/product decisions, not assumed capabilities.
 
-UI feedback must not wait for non-essential background operations. Expensive content should progressively render or expose bounded progress. Animation and high-refresh behavior should reduce under low battery, thermal pressure or explicit reduced-motion/accessibility policy without breaking semantic state or accessibility.
+UI feedback must not wait for non-essential background operations. Expensive content should progressively render or expose bounded progress. Animation and high-refresh behavior should reduce under low battery, thermal pressure or explicit reduced-motion/accessibility policy without breaking semantic state or accessibility. A software compositor timestamp is not physical touch-to-photon evidence.
 
 ### 5.7 Radio, audio, camera and sensors
 
 Radio workloads must include connected idle, paging, weak signal, scanning, handover, transmit peaks, Wi-Fi/Bluetooth coexistence and background network policy. Audio must include idle route, playback, capture, calls, route changes and wakeup behavior. Camera tests include preview, ISP, encode, still/video, save and thermal sustain. Sensors/location include sampling rate, batching, wakeups, fusion and background permission cases.
 
-The subsystem owner must publish both active and idle costs, including the cost of remaining initialized. A subsystem that is not in use should enter the lowest supported safe power state. Software power estimates must be distinguished from actual board-level current/energy measurements.
+The subsystem owner must publish both active and inactive/idle costs, including the cost of remaining initialized. A subsystem that is not in use should enter the lowest supported safe power state. Software power estimates must be distinguished from actual board-level current/energy measurements. Concurrent-radio, media, display and compute workloads must be represented where their interaction is relevant.
+
+### 5.8 Budget record and approval contract
+
+Every proposed or accepted resource budget must have a versioned record. At minimum, that record contains:
+
+| Field | Required content |
+|---|---|
+| Identity and revision | Stable budget identifier, revision, status and change rationale. |
+| Ownership and authority | Accountable domain role, named owner when appointed, technical reviewer and decision approver. Role labels do not constitute appointments. |
+| Workload and operating state | WKL ID/profile, cold/warm, foreground/background, idle/degraded state as applicable, and concurrent workload assumptions. |
+| Resource and metric | Resource dimension, metric name, unit, measurement source, start/end or sampling definition, aggregation and uncertainty. |
+| Budget form | Whether the value is a minimum protected reserve, maximum/ceiling, relative share/weight, rate/IOPS cap, energy/power envelope, latency envelope or another explicitly defined constraint. A weight, cap and reservation are not interchangeable. |
+| Allocation and margin | Proposed/approved value or OPEN state, average-versus-peak semantics, allocated amount/share, transient headroom and explicit margin. Identify whether margin is measurement uncertainty, platform variation, growth allowance or a safety-controlled margin. |
+| Evidence and test | Maintained SPEC/26 test/analysis/inspection reference, exact environment/artifact identity, raw evidence, result, limitations and required evidence level. A proposed WKL relationship is not evidence. |
+| Enforcement and failure behavior | Selected or candidate kernel/platform mechanism, support/configuration evidence, owner that applies policy, expected behavior on breach/unavailability and observable signals. |
+| Exception and review | Deviation/risk, rationale, mitigation, affected configurations, authorized approver and review/expiry condition. |
+
+This record implements the Issue #154 acceptance requirement that every accepted budget has a workload, metric, owner, units, allocation, margin, test and evidence. An entry with an OPEN value, no accountable owner, no comparable evidence or no valid approval remains a proposal; it is not an accepted product budget. Actual individual owners and gate authorities must be appointed through the project governance process. Unstaffed roles must remain explicitly unstaffed rather than being treated as approved.
+
+### 5.9 Shared accounting, concurrency and margin
+
+Resource accounting must avoid double-counting shared work and must distinguish fixed baseline cost from workload-incremental cost. Examples include shared service memory, file cache, compositor/GPU buffers, kernel networking buffers, battery-input power and overlapping subsystem-rail measurements. Each budget must state the chosen accounting boundary and how shared costs are attributed or kept in a separate shared-system pool.
+
+Independent workload maxima must not simply be added when those maxima cannot occur together; nor may plausible simultaneous peaks be ignored. Define representative concurrency profiles and measure combinations such as shell interaction with background sync, call/audio with notifications, camera with storage writes, app install with diagnostics, and update/recovery with required system services. Use WKL-017/WKL-018 and domain-specific profiles where appropriate. Record both per-workload demand and the combined system peak.
+
+Margin is explicit and cannot be used as a hidden allocation for optional work. Keep separate:
+- measurement uncertainty and repeatability spread;
+- platform/configuration variation;
+- transient/concurrency headroom;
+- lifecycle/growth allowance;
+- independent electrical, battery and thermal safety margins.
+
+Only the authority responsible for a margin may approve its use or revision. Performance optimization must not consume independent safety margins.
+
+### 5.10 Resource-pressure response and authority boundaries
+
+Resource arbitration must preserve the priority order already established in SPEC/06 §4.3: independent electrical/thermal protection; safe handling of critical battery; emergency communication and active critical telephony while safe; integrity-critical update/recovery/storage operations; owner interaction and foreground work; then deferrable background work. This section does not create a competing priority hierarchy.
+
+When pressure is observed, the owning policy component should use bounded, reversible actions appropriate to the resource:
+- defer, coalesce, rate-limit, cancel or yield noncritical background work;
+- apply approved per-app/per-class controls and backpressure;
+- reduce optional media/display/radio activity in accordance with the existing power and subsystem policies;
+- reclaim caches or shed explicitly optional features before protected platform and integrity paths;
+- enter an explicit degraded state and report the reason, affected capability and recovery condition;
+- preserve bounded diagnostic evidence without allowing telemetry failure or log flooding to worsen the incident.
+
+A pressure signal alone does not authorize an arbitrary process kill, permission bypass, data deletion, suspend transition or security-policy change. Memory pressure and OOM handling must follow the selected kernel and system reliability policy; critical service loss must trigger the documented recovery/degraded behavior, not an automatic destructive reset.
+
+Authority remains with existing components: Power Manager owns device power profiles, suspend coordination and wakeup policy; Application Lifecycle Manager owns application lifecycle/resource policy; domain services own their own operations and data; Linux kernel/platform mechanisms enforce supported controls; independent hardware protection remains authoritative for safety. Diagnostics observes and records within its bounds but does not become the resource-policy authority. **No universal Resource Manager service, new per-feature daemon, or one-process-per-logical-service mapping is introduced by this section.** The logical-service/process boundary remains governed by SPEC/10.
+
+### 5.11 Kernel control evaluation boundary
+
+The implementation must evaluate resource controls on the exact pinned kernel and Yocto configuration. The following are candidates, not decisions that a particular controller, scheduler or hierarchy will be deployed:
+
+| Resource | Candidate mechanism | Semantics and review constraint |
+|---|---|---|
+| CPU distribution | cgroup v2 `cpu.weight` | Relative distribution among active sibling groups; not a dedicated CPU reservation or deadline guarantee. |
+| CPU bandwidth | cgroup v2 `cpu.max` | Upper bandwidth/quota limit over a period; may throttle work and harm latency if chosen without workload analysis. |
+| CPU placement | cpusets/affinity and supported scheduler controls | Requires CPU-topology, interrupt, isolation and kernel/BSP validation; pinning is not automatically a performance improvement. |
+| Memory protection | `memory.low`, `memory.min` | Best-effort versus stronger reclaim protection with ancestor constraints and overcommit consequences; protected values must not exceed the defensible parent/platform envelope. |
+| Memory pressure/limits | `memory.high`, `memory.max` | Reclaim/throttling versus hard cgroup limit/OOM behavior; define victim, recovery and protected-service consequences before approval. |
+| I/O distribution | `io.weight` | Relative distribution only where the selected device/scheduler path supports it; not a latency or durability guarantee. |
+| I/O ceilings | `io.max` | BPS/IOPS throttling where supported; validate device semantics and impact on critical transactional work. |
+| Pressure observation | PSI CPU/memory/I/O pressure signals where enabled | Observability of contention/stall pressure, not an allocation, hard limit or automatic policy decision by itself. |
+
+The cgroup v2 controller semantics and availability vary with the pinned kernel, configuration, device and scheduler. The platform evaluation must record enabled controllers, delegation and hierarchy, process-to-control-group mapping, shared-resource attribution, kernel/device allocations outside the relevant controllers, and measured effects on the WKL profiles. Do not assume that every logical service maps to a process or that every process requires its own cgroup.
+
+A control is accepted only after positive and negative tests show its actual effect, boundary behavior, observability, failure mode and interaction with the protected service set. Static presence of a cgroup file or a passing host test does not prove enforcement on the product target. Numeric values and the final control layout remain OPEN until platform selection, representative measurements and authorized review.
 
 ## 6. Thermal and sustained performance
 
@@ -611,4 +714,5 @@ If performance and safety/security conflict, safety and security win. If a targe
 
 - Issues: #17, #26, #48, #54, #91, #103, #153 and #154.
 - Related requirements: PWR, AUD, CAM, SNS, LOC, OBS, TST and REL.
+- [Linux kernel cgroup v2 controller documentation](https://docs.kernel.org/admin-guide/cgroup-v2.html) — controller semantics must be checked against the pinned target kernel.
 - Next: SPEC/30 — Storage, Persistence and Data Integrity.
