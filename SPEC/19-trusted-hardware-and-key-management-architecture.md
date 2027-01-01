@@ -61,7 +61,7 @@ Owner-data key release MUST preserve ADR-0005 BFU/AFU semantics: after reboot, C
 
 ## 6. Key Broker
 
-A logical Key Broker is the policy boundary for key lifecycle and cryptographic operations. It may use hardware-backed providers, a TEE, Secure Element, kernel facility or explicitly identified software fallback.
+A logical Key Broker is the policy boundary for key lifecycle and cryptographic operations. It may use hardware-backed providers, a TEE, Secure Element or kernel facility. Any software-only fallback is explicitly confined to development/test or non-production operations; it cannot support the production owner-credential throttling or hardware-protected key-release claim.
 
 The Key Broker MUST authenticate caller identity and authorize each operation; enforce key purpose, owner, lifecycle, lock state and rate limits; prefer non-exportable keys and operation-based APIs; expose protection-level metadata; support appropriate create/use/rotate/revoke/destroy/status operations; return bounded typed errors; audit lifecycle events without secrets; and prevent ordinary apps from accessing raw TEE, SE, RPMB or vendor key interfaces.
 
