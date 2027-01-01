@@ -193,12 +193,12 @@ The logical storage model is:
 
 1. **Verified system slots:** immutable A/B operating-system images and boot artifacts, protected by the verified update/integrity chain.
 2. **Device-private state:** minimal mutable settings and service state, accessible only to authorized system services.
-3. **Pre-unlock owner state (DE):** minimal owner-related metadata required for explicitly approved pre-unlock functions; no general personal content.
+3. **Pre-unlock owner state (DE):** only the field-level records in the [BFU/DE allowlist](bfu-de-allowlist.md) and its canonical [JSON registry](bfu-de-allowlist.json); no general personal content or app-readable owner directory.
 4. **Credential-encrypted owner data (CE):** personal information and application data requiring successful owner authentication.
 5. **Application-private areas:** isolated per-application data within the protected owner-data boundary by default.
 6. **Recovery/update metadata:** authenticated state needed to select, verify, and recover system images.
 
-This is a logical model. The number of partitions, filesystem types, subvolumes, and encryption layers remain OPEN until storage and boot hardware are selected.
+This is a logical model. The number of partitions, filesystem types, subvolumes, and encryption layers remain OPEN until storage and boot hardware are selected. The DE allowlist is deliberately limited to a lock-screen presentation projection and minimal alarm schedule. Authenticator verifier/retry state remains inside the protected provider, while live call state is volatile. All other owner content defaults to CE.
 
 ### 7.2 Device-Encrypted and Credential-Encrypted data
 
