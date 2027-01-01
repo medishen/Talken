@@ -104,6 +104,10 @@ class HardwareH1ReviewTests(unittest.TestCase):
             for line in document.read_text(encoding="utf-8").splitlines():
                 identifier = validator.parse_requirement_definition(line)
                 if identifier is None:
+                    # SPEC/31 uses the equivalent bold-ID style without the colon.
+                    match = re.match(r"^\s*[-*]\s+\*\*([A-Z][A-Z0-9]*-\d{3})\*\*", line)
+                    identifier = match.group(1) if match else None
+                if identifier is None:
                     continue
                 if identifier.rsplit("-", 1)[0] in validator.LOCAL_LABEL_PREFIXES:
                     continue
