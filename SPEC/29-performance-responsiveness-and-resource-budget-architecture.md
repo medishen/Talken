@@ -1059,6 +1059,15 @@ Every budget record under §5.8 MUST carry distinct fields for:
 4. **Applicability:** the hardware/software/configuration and workload scope for which the evidence and decision are valid.
 5. **Approval decision:** the named authority, decision date, reviewed revision, rationale and any bounded condition/exception.
 
+The applicability field uses a separate scope state; it is not a lifecycle status or a feasibility disposition:
+
+| Applicability state | Meaning |
+|---|---|
+| **IN_SCOPE** | The exact configuration/profile is covered by the evidence and decision recorded in this revision. |
+| **REVIEW_REQUIRED** | A material change or new information may affect validity; do not reuse the prior acceptance for the changed scope until reviewed. |
+| **OUT_OF_SCOPE** | The configuration/profile is explicitly not covered by this revision. |
+| **NOT_ASSESSED** | Applicability has not yet been established; the budget cannot be accepted for that scope. |
+
 The record lifecycle uses these states:
 
 | Lifecycle status | Meaning |
@@ -1072,7 +1081,7 @@ The record lifecycle uses these states:
 | **WITHDRAWN** | The proposal was withdrawn before acceptance; retain why and by whom. |
 | **SUPERSEDED** | A successor revision was accepted for the declared replacement scope. Retain the previous revision and its historical applicability. |
 
-A record may advance to EVIDENCE_READY only when the required procedure, raw evidence, analysis revision, uncertainty, applicability and evidence level are available for the claim. It may advance to REVIEWED only after the responsible technical/domain and Verification/QA reviewers have documented their review. It may advance to ACCEPTED only after the named decision authority approves the exact record revision. Missing appointments remain UNSTAFFED/OPEN; a role name or automated check is not an approval.
+A record may advance to EVIDENCE_READY only when the required procedure, raw evidence, analysis revision, uncertainty, applicability and evidence level are available for the claim, and every predeclared required execution has a valid SPEC/26 outcome. A required FAIL, BLOCKED, SKIPPED or INCONCLUSIVE result that remains unresolved prevents EVIDENCE_READY; an explicitly permitted and approved exception must remain visible under §8.6 and SPEC/26 §25. It may advance to REVIEWED only after the responsible technical/domain and Verification/QA reviewers have documented their review. It may advance to ACCEPTED only after the named decision authority approves the exact record revision and the required evidence supports the declared constraint. Missing appointments remain UNSTAFFED/OPEN; a role name or automated check is not an approval.
 
 Only a feasibility disposition of FEASIBLE may support acceptance of the full declared profile. FEASIBLE_WITH_APPROVED_DEGRADED_PROFILE may support acceptance only for the separately specified and approved degraded profile; the full profile remains constrained. INFEASIBLE, UNPROVEN, PLATFORM_UNSUPPORTED and BLOCKED_BY_SAFETY_OR_INTEGRITY cannot support acceptance of the affected full profile. A changed scope requires a new or revised record and fresh review.
 
