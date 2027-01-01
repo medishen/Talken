@@ -17,7 +17,7 @@ This review takes the 452 requirements currently classified H1_REVIEW_FIRST by t
 | H1 requirements in scope | 452 |
 | Requirements with an explicit SCA requirement reference | 266 |
 | Requirements without an explicit SCA requirement reference | 186 |
-| Explicit-reference rate | 59.0% |
+| Explicit-reference rate | 58.8% |
 | Linked logical controls | 24 / 24 |
 | Linked threat scenarios | 20 / 20 |
 | Linked planned verification scenarios | 41 / 41 |
