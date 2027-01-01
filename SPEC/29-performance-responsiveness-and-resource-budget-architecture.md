@@ -780,6 +780,170 @@ The examples below show the expected reasoning shape. They intentionally contain
 
 The concrete test IDs, run counts, numerical values, allocation owners and approved thresholds remain OPEN until the relevant platform, fixtures, test procedures and decision authorities are established. This section does not close Issue #153 or Issue #154 by itself.
 
+### 5.14 Budget feasibility and conflict analysis
+
+This section defines how TALKEN identifies, contains, records and resolves resource conflicts after the derivation process in §5.13. It does not establish a new scheduling hierarchy, change the criticality classes, create an independent power policy, or authorize a safety/integrity exception. Existing authority remains as specified in §5.10, SPEC/06, SPEC/10 and SPEC/28.
+
+A budget is not feasible merely because its average demand fits the platform envelope. Feasibility requires the relevant workload and approved concurrency profiles to remain within the applicable platform, protected-reserve, service-quality, durability, energy and safety constraints, including transitions and failure behavior.
+
+#### 5.14.1 Feasibility outcome
+
+Every reviewed budget/profile/configuration combination shall receive one explicit feasibility disposition. The disposition applies to the stated evidence and configuration only.
+
+| Disposition | Meaning | Required handling |
+|---|---|---|
+| **FEASIBLE** | The measured demand and applicable peaks reconcile with the platform envelope and all protected, service-quality, integrity and safety constraints for the declared operating conditions. | May proceed through the §5.8 approval contract. It is not an accepted product allocation until the required owner, reviewer, approver, test and evidence are recorded. |
+| **FEASIBLE_WITH_APPROVED_DEGRADED_PROFILE** | The full capability set is not maintained in the affected condition, but a separately specified, safe and reversible degraded profile preserves its declared essential functions. | Record the exact trigger, retained/limited/unavailable capabilities, owner-visible behavior, exit conditions and approval. The full profile remains constrained; the degraded profile is not silently treated as full capability. |
+| **INFEASIBLE** | A valid, relevant measurement or platform constraint demonstrates that the required demand cannot fit without violating an applicable envelope, protected reserve, service-quality contract, data-integrity condition or safety constraint. | Stop quantitative allocation for the conflicting scope. Route the conflict to the authority able to change product scope, architecture or platform configuration. |
+| **UNPROVEN** | Evidence, procedure, attribution, workload coverage, measurement quality or configuration identity is insufficient to determine feasibility. | Keep the affected budget and claim OPEN. Do not infer feasibility from a host/QEMU result, a nominal datasheet value, an average, or an unmeasured reserve. |
+| **PLATFORM_UNSUPPORTED** | A required capability or enforcement mechanism is unavailable or its required semantics cannot be demonstrated on the pinned kernel/BSP/device path. | Do not claim the control or workload is enforced/supported. Route to a supported alternative, platform change or explicit product-scope decision. |
+| **BLOCKED_BY_SAFETY_OR_INTEGRITY** | A safety authority, hardware protection, trust boundary or non-interruptible integrity condition prohibits the proposed workload, transition or mitigation. | The blocking authority remains controlling. Do not resume or waive the operation through a performance budget or ordinary exception. |
+
+A disposition must identify which profiles, resource dimensions, operating states, platform revision and evidence it covers. A single device-wide “pass” is not a substitute for per-dimension and per-profile findings. A profile may be FEASIBLE for CPU and UNPROVEN for physical energy; retain those results separately.
+
+#### 5.14.2 Hard constraints and negotiable objectives
+
+The conflict review MUST first distinguish non-negotiable constraints from product objectives that may be traded only through an authorized product decision.
+
+**Hard constraints include:**
+
+- Independent electrical, battery, charging, thermal and other applicable hardware protection limits.
+- Verified boot, authentication, key protection, access-control and security requirements.
+- Data integrity, durable transaction and trusted update/recovery commit conditions.
+- The usable platform envelope and any approved protected platform reserve.
+- Critical-service continuity and documented failure/degraded-state obligations.
+- Mandatory legal, regulatory, supplier and platform restrictions applicable to the selected product/market.
+- Resource-control semantics and failure boundaries that have actually been validated on the selected target.
+
+**Potentially negotiable product objectives** may include optional capability scope, noncritical background freshness, optional media quality/frame-rate behavior, noncritical synchronization timing, or a user-visible performance preference, but only where the owning product/domain authority explicitly permits the trade-off and the resulting behavior remains within all hard constraints.
+
+The following are not negotiable through this process: lowering an independent safety margin to meet a benchmark; consuming protected platform reserve as routine application capacity; weakening authentication, encryption, permission, privacy or accessibility obligations; silently losing durable data; misrepresenting unavailable service capability; or disabling Diagnostics/Observability safeguards to conceal a conflict.
+
+SPEC/28 criticality classes (C0–C4) remain authoritative for service/dependency criticality. The classes do not automatically translate into CPU shares, memory limits, process placement or kernel scheduler priorities. SPEC/06 §4.3 and §5.10 remain the source for the existing arbitration order; this section does not reorder it.
+
+#### 5.14.3 Conflict classification
+
+When observations indicate contention or infeasibility, classify the conflict before choosing a mitigation. Multiple classes may apply to the same incident.
+
+| Conflict class | Typical evidence or symptom | Review question |
+|---|---|---|
+| **Capacity deficit** | Physical memory, storage capacity, CPU service capacity, input power or another additive envelope cannot contain the required set. | Is the envelope, fixed cost, reserve or workload scope wrong, or is the platform genuinely undersized? |
+| **Peak/concurrency conflict** | Individually acceptable profiles exceed a resource or service constraint when they overlap or transition. | Is the combination supported and required? Was it measured directly, and is the peak transient or sustained? |
+| **Protected-reserve intrusion** | A workload or shared allocation consumes capacity needed by protected platform/critical paths. | Is the accounting boundary incomplete, is the reserve incorrectly attributed, or is enforcement ineffective? |
+| **Service-quality contention** | Input-to-visible latency, call continuity, readiness, audio/camera behavior or another contract deteriorates while aggregate utilization appears acceptable. | Which end-to-end contract is affected, and is the bottleneck scheduling, queueing, dependency, device or policy? |
+| **Uncontrolled/shared-resource contention** | Kernel, IRQ, DMA, GPU, shared cache, radio, storage queue, common process or physical rail demand is not controlled by the assumed per-app boundary. | Which costs lie outside the proposed control, and what owner/instrument can observe or contain them? |
+| **Energy/thermal conflict** | A workload or combination exceeds an applicable power/thermal envelope, triggers throttling or cannot sustain its declared behavior. | Is the limiting factor battery/source capability, thermal path, radio condition, charging state, ambient/enclosure, or the workload itself? |
+| **Storage/integrity conflict** | Full/read-only media, queue saturation, flush delay or update/recovery staging competes with durable operations. | Which operations are in a commit phase, what capacity must be preserved, and what may be deferred safely? |
+| **Control/coverage gap** | A controller is unavailable, incomplete, misconfigured, or lacks authority over the measured resource. | Is the proposed control supported on the pinned target and does the actual process/device boundary match the model? |
+| **Evidence/attribution conflict** | Measurements overlap, are unsynchronized, use different conditions or cannot identify the responsible workload. | Is the result comparable and attributable, or must the status remain UNPROVEN? |
+| **Policy/authority conflict** | Two owning domains have incompatible assumptions, or a proposed mitigation crosses service, safety or integrity authority. | Which existing authority owns the state/policy, and which decision forum is empowered to resolve the product trade-off? |
+
+Pressure metrics (including PSI where enabled), counters, alarms and user-visible symptoms are signals for investigation; they do not independently prove root cause or authorize a destructive action. Record confirmed observations separately from hypotheses, consistent with SPEC/28's fault-record policy.
+
+#### 5.14.4 Conflict triage and response sequence
+
+Every conflict disposition follows this sequence. Skip a step only with a recorded reason.
+
+1. **Verify the observation.** Confirm source freshness/validity, workload and profile identity, affected resource dimension, measurement boundary, platform/artifact configuration, time window and whether instrumentation materially changes the result. Distinguish observed facts from suspected causes.
+2. **Bound the impact.** Identify affected and potentially affected WKL profiles, services/dependencies, operating states, concurrency partners, owner-visible capabilities and the applicable SPEC/28 criticality classes. Determine whether the condition is transient, recurring, sustained or unknown; do not invent a severity threshold.
+3. **Apply hard constraints first.** Independent hardware protection remains authoritative. Preserve safety, security, critical data integrity and trusted update/recovery requirements. The arbitration order in SPEC/06 §4.3 and SPEC/29 §5.10 remains unchanged.
+4. **Use bounded, reversible relief where authorized.** The owning policy component may defer, coalesce, rate-limit, cancel or yield deferrable work; apply already-approved app/class controls; apply backpressure; or reduce explicitly optional activity under the existing power/subsystem policy. Each action must have an observable reason and bounded behavior.
+5. **Contain optional failures.** Where a provider/capability cannot continue safely, disable only the affected optional capability and enter its documented degraded state. Follow the least-destructive recovery ladder, finite retry budgets, circuit-breaker rules and data-preservation requirements in SPEC/28. A resource alarm alone does not authorize arbitrary process termination, service restart, reboot, data deletion, permission change or suspend.
+6. **Re-measure the affected combined profile.** Validate that the mitigation actually removes the conflict and does not transfer it to another resource, workload, protected service, data path or thermal/power boundary. Preserve both the pre-mitigation and post-mitigation observations.
+7. **Reconcile or escalate.** Re-run the §5.13 accounting on the same declared boundary. If the conflict remains, mark INFEASIBLE, PLATFORM_UNSUPPORTED, BLOCKED_BY_SAFETY_OR_INTEGRITY or UNPROVEN as appropriate and route it to the authority identified in §5.14.7. Do not close the conflict by editing an unapproved budget value.
+
+A mitigation is not successful merely because the pressure signal falls. It must also preserve required service outcomes, transaction integrity, security/privacy constraints and safe recovery behavior.
+
+#### 5.14.5 Required conflict and stress-scenario coverage
+
+The following are candidate scenarios for WKL-017/WKL-018 and the relevant domain workloads. They do not create new WKL IDs, TC IDs, product capabilities or numeric targets. Each executable case still requires a maintained SPEC/26 test definition, safe setup/abort criteria, artifact identity, controlled conditions and evidence appropriate to its claim.
+
+| Scenario | Workload anchors | Conflict to expose | Required observation / protection outcome |
+|---|---|---|---|
+| Runaway application | WKL-013, WKL-017 | App CPU saturation, memory growth/reclaim, process/thread growth, I/O flood or wakeup storm competing with shell, authentication, telephony and update/recovery. | Observe per-app and device-level pressure, foreground responsiveness, critical-service health, kernel/device allocations outside app controls, throttling/OOM behavior and bounded app policy. Do not assume cgroups cover all resources or authorize killing a protected service. |
+| Camera + display + storage + interaction | WKL-004, WKL-011, WKL-017, WKL-018 | ISP/DMA/GPU/compositor buffers, CPU, memory bandwidth, media processing and sustained writes peak together. | Record device-wide and non-overlapping memory views, frame/capture outcome, storage durability/queueing, energy and thermal history. Preserve shell/session and data integrity; keep image-quality claims in the camera qualification boundary. |
+| OTA/update + diagnostics + ordinary apps | WKL-013, WKL-015, WKL-017, WKL-018 | Update staging, verification, decompression, writes, logs, diagnostics bundle and app activity compete for memory, CPU and storage. | Preserve trusted update/recovery commit and rollback conditions, required free-space/transaction capacity and bounded Diagnostics. Defer optional work before an integrity-critical phase; do not interrupt a non-interruptible commit to satisfy a performance target. |
+| Active call + audio + notifications + interaction | WKL-004, WKL-005, WKL-007, WKL-010, WKL-017 | CPU/scheduling, radio/audio wakeups, memory and device activity compete during call setup/active call and owner interaction. | Observe end-to-end call and audio continuity, notification behavior, input response, wakeups and energy. Apply existing emergency/critical-call and audio authority; do not infer call state from UI visibility. |
+| Selected concurrent radio workloads | WKL-008, with WKL-009/WKL-012 where selected | Cellular/Wi-Fi/Bluetooth/GNSS/NFC concurrency may increase peak current, wakeups, thermal load or degrade connectivity. | Test only combinations supported and selected by the hardware/product scope. Separate system energy from per-radio attribution and keep RF coexistence, OTA, SAR and EMC evidence under SPEC/15 and its qualification process. |
+| Charging while active under thermal/load variation | WKL-019 with WKL-003/WKL-011/WKL-018 where relevant | External source negotiation, system load, battery charge path, radio/media peaks and thermal derating interact. | Keep external-input, system-load and battery charge measurements separate; verify independent protection and allowed behavior with OS/user space unavailable where required. A software policy result cannot replace electrical/safety evidence. |
+| Low battery + thermal pressure + background work | WKL-003, WKL-014, WKL-017, WKL-018, WKL-019 | Battery reserve and thermal limits restrict available energy/performance while background and optional activity remain queued. | Preserve hardware safety and staged low-battery behavior in SPEC/06; defer noncritical work and report degraded capability accurately. Do not promise critical communication beyond supported power/radio conditions. |
+| Storage full/read-only + update/recovery + diagnostics | WKL-015, WKL-016, WKL-017 | Capacity exhaustion, filesystem errors, slow flushes and log growth threaten transactions and recovery. | Distinguish reserved recovery capacity, user data, logs and temporary staging. Bound retries/diagnostics, preserve authoritative data and follow SPEC/28/SPEC/30 transaction and recovery rules. |
+| Instrumentation/diagnostics under pressure | WKL-017, WKL-018 and relevant measured WKL | Tracing, logging, metrics or profiling adds CPU, memory, storage, wakeups and energy, potentially creating the pressure being diagnosed. | Compare declared instrumentation profiles, quantify observer effect under §7.5 and keep diagnostics bounded. Essential operations continue if the exporter is unavailable; diagnostic failure must not become a new outage. |
+
+Scenario selection must cover required product behavior and plausible common-resource interactions. It must not assume every optional radio, media provider, or accessory exists in v1. An excluded combination needs a scope/capability rationale, not merely an absent test.
+
+#### 5.14.6 Degraded profile contract
+
+A degraded profile may be used only when full behavior cannot be maintained and a safe, explicitly bounded fallback exists. It is not a generic state to hide infeasibility.
+
+Every proposed degraded profile must specify:
+
+- **Trigger and evidence:** the observable condition, source, validity/freshness requirement, affected resource and owning policy component. Unknown sensor/counter state must not be interpreted as “no pressure”.
+- **Scope:** exact hardware/configuration, WKL profiles and capabilities affected; distinguish an optional feature from the service's essential functions.
+- **Preserved behavior:** functions that remain available, required service/dependency state, protected reserves, security/privacy controls and data-integrity guarantees.
+- **Reduced or unavailable behavior:** feature quality, frequency, throughput, freshness, background work or provider state that changes; do not report a capability as available when it is not.
+- **Action and authority:** the existing component allowed to apply the action, the applicable SPEC/06 power policy or domain contract, and any hardware/kernel mechanism required.
+- **Boundedness:** finite duration/retry/backoff where relevant, admission/backpressure behavior and protection against oscillation or resource-consuming recovery loops.
+- **Exit/recovery:** observable recovery conditions, revalidation steps, state reconciliation and criteria for returning to the normal profile. Use hysteresis only when its basis is measured and approved; do not invent threshold values here.
+- **User/diagnostic semantics:** accurate owner-visible status where relevant and bounded, privacy-safe evidence with a failure category and residual limitation.
+- **Approval and expiry:** named owner/reviewer/authorized approver, supported evidence, affected requirements and a review/expiry condition.
+
+The Power Manager continues to own device power profiles, suspend coordination and wake policy. Application Lifecycle Manager continues to own application lifecycle/resource policy. Domain services remain authoritative for their operations and data. The kernel/platform enforces only validated controls. No new universal Resource Manager or per-feature daemon is introduced.
+
+#### 5.14.7 Resolution authority and decision routing
+
+The person or role that observes a conflict is not automatically authorized to change every affected policy. Route the unresolved decision to the existing owner of the affected state or constraint.
+
+| Conflict requiring a decision | Primary route | Boundary |
+|---|---|---|
+| App admission, app-class limits, background execution or app degradation | Application Lifecycle Manager / application architecture owner | May change app policy only within approved product, security and protected-service constraints; kernel enforcement must be target-validated. |
+| Device power profile, low-battery behavior, suspend/wakeup or energy scheduling | Power Manager / power architecture owner | May coordinate product power policy; cannot override hardware battery/thermal protection, emergency policy or integrity constraints. |
+| Call, audio, camera, radio, sensor, storage or update operation semantics | Owning domain service and its architecture owner | Retains authority for its own operation/data contract; cannot claim control over unrelated domains. |
+| Kernel controller, scheduler, memory reclaim, I/O, driver or platform support | Kernel/BSP/platform owner | Must prove actual support, coverage, semantics and failure behavior on the pinned target. A logical service policy does not itself enforce a kernel limit. |
+| Fixed platform envelope, component limit or hardware inability | Hardware/platform architecture and supplier/safety route as applicable | Requires configuration/supplier evidence. A performance review cannot waive a supplier or independent safety limit. |
+| Conflict between required product capabilities or user-visible quality objectives | Product architecture/requirements decision authority under project governance | Must explicitly choose scope or trade-off, record affected requirements and validate a resulting profile. The SPEC/29 author does not make this product decision unilaterally. |
+| Independent safety, battery, electrical, thermal, radio or regulatory constraint | Applicable independent safety/compliance authority | Remains a hard constraint; no performance exception or ordinary budget override is permitted. |
+| Missing procedure, fixture, measurement, uncertainty or traceability | Verification/QA and relevant subsystem owner under SPEC/26 | The result remains UNPROVEN until evidence is sufficient; no numeric acceptance threshold is inferred. |
+
+Cross-domain conflicts require all affected owners and the authorized project decision approver. If the relevant person/authority has not been appointed, record the role as unstaffed and leave the decision OPEN. A role label in the architecture is not evidence of approval.
+
+#### 5.14.8 Conflict disposition record and closure criteria
+
+A conflict may be recorded as an extension/reference in the versioned budget record from §5.8 and the common SPEC/26 test/evidence records. Do not create a second execution-record schema or invent a test identifier. Each disposition must retain, at minimum:
+
+- Conflict identifier/revision and current disposition from §5.14.1.
+- Affected budget records, WKL/profile revisions, resource dimensions and exact platform/artifact configuration.
+- Observed symptoms, source/validity, measurement boundary, time window and confirmed-versus-suspected cause.
+- Affected service/dependency owners, SPEC/28 criticality classes and user-visible impact.
+- Applicable hard constraints, protected-reserve effect and the SPEC/06 arbitration/power policy involved.
+- Pre-mitigation and post-mitigation evidence, uncertainty, control semantics and known coverage gaps.
+- Approved action, degraded profile (if any), authority, decision rationale and any rejected alternatives.
+- Residual risk, limitations, owner-visible behavior, monitoring/recovery condition and review/expiry trigger.
+- Named accountable owner, relevant domain/verification reviewers and authorized approver, or an explicit UNSTAFFED/OPEN state.
+
+A conflict is **resolved for the declared scope** only when:
+
+1. The cause is sufficiently understood or the remaining uncertainty is explicitly bounded and accepted by the proper authority.
+2. The relevant workload/concurrency evidence is comparable and at the evidence level required by the claim.
+3. The proposed allocations reconcile under §5.13 without double counting or use of unavailable capacity.
+4. Protected reserves, independent safety limits, security/privacy, accessibility, data integrity and critical-service behavior remain satisfied.
+5. Any mitigation/control demonstrates positive, negative, boundary and failure behavior on the selected target where enforcement is claimed.
+6. A degraded profile, where used, is safe, reversible, observable and approved with clear exit conditions.
+7. The authorized owners approve the disposition and the budget record is versioned with its residual limitations and review trigger.
+
+If any criterion is missing, the conflict remains OPEN/UNPROVEN or BLOCKED as appropriate. Repeated pressure, an average below a limit, a successful host test or the absence of a visible failure is not sufficient closure evidence.
+
+#### 5.14.9 Relationship to existing work and scope boundary
+
+- **WKL-017/WKL-018:** remain the main resource-pressure, degraded-operation and long-duration mixed-use workload anchors. The scenarios above refine their candidate coverage; they do not mark their concrete procedures complete.
+- **Issue #48:** per-app controls, cgroup hierarchy, OOM behavior, process mapping and prototype enforcement remain unresolved until target-kernel/runtime validation. This section does not implement or select them.
+- **Issue #153:** conflict scenarios still require executable procedures, duration/repetition, fixtures, safe-abort rules and approved evidence. The catalogue remains incomplete until those are supplied.
+- **Issue #154:** this method defines how feasibility and conflicts are assessed. It does not allocate numeric budgets or close the issue without measured evidence, named ownership, approvals and the acceptance criteria already recorded there.
+- **Issues #17/#26:** charging, physical energy and concurrent-radio conflicts remain dependent on selected hardware, safe fixtures, calibrated measurement points and verification procedures.
+- **SPEC/06, SPEC/10 and SPEC/28:** remain authoritative for power policy, service ownership and recovery/degraded semantics. SPEC/29 does not duplicate or supersede those contracts.
+
+No new WKL, PERF, TC-PERF, test case, issue, ADR, service, process boundary, hardware selection, numeric target, budget allocation, product capability or release gate is introduced by this section. No implementation, build, benchmark or hardware test is authorized or claimed.
+
 ## 6. Thermal and sustained performance
 
 Peak benchmark results must not hide thermal throttling, reduced battery performance, surface temperature or long-term degradation. Sustained tests shall include representative enclosure and ambient conditions on actual hardware. The thermal safety authority can override user performance profiles and shall be independent of app-level preference.
