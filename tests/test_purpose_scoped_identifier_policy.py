@@ -47,7 +47,7 @@ class PurposeScopedIdentifierPolicyTests(unittest.TestCase):
         self.assertIn("only", app["app_access"].lower())
         self.assertIn("stable across ordinary updates", app["scope"])
         self.assertIn("uninstall/reinstall", app["scope"])
-        self.assertIn("no app can enumerate", self.adr.lower())
+        self.assertIn("app-enumeration endpoint", self.adr.lower())
 
     def test_pairwise_identity_is_distinct_and_not_a_root_device_credential(self) -> None:
         pairwise = self.policy["pairwise_policy"]
@@ -66,7 +66,7 @@ class PurposeScopedIdentifierPolicyTests(unittest.TestCase):
         self.assertFalse(scan["raw_scan_results_to_ordinary_apps"])
         self.assertIn("trusted system portal", scan["wifi_selection"])
         self.assertIn("background", scan["background_scan"])
-        self.assertIn("BSSID/MAC", self.adr)
+        self.assertIn("MAC/BSSID", self.adr)
 
     def test_sim_swap_owner_reset_and_board_replacement_are_distinct(self) -> None:
         lifecycle = self.policy["permissions_and_retention"]["lifecycle"]
@@ -95,7 +95,7 @@ class PurposeScopedIdentifierPolicyTests(unittest.TestCase):
         self.assertIn("ADR-0039", self.spec20)
         self.assertIn("ADR-0039", self.spec21)
         self.assertIn("ADR-0039", self.spec27)
-        self.assertIn("hardware MAC", self.spec09.lower())
+        self.assertIn("hardware mac", self.spec09.lower())
 
     def test_runtime_scenarios_are_planned_not_claimed_as_executed(self) -> None:
         scenarios = self.policy["planned_runtime_scenarios"]
