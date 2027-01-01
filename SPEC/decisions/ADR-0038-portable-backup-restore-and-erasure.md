@@ -54,8 +54,8 @@ The first-generation container is a versioned encrypted stream, not a raw device
 Cryptographic profile:
 - Export passphrase is independent of the device unlock PIN/passphrase and has a minimum of 16 Unicode code points. No arbitrary character-composition rule is imposed. Common/compromised values are rejected where the local blocklist is available.
 - Derive a 256-bit archive key using Argon2id v1.3 with the RFC 9106 memory-constrained profile: 64 MiB, three passes, four lanes and a unique random 128-bit salt.
-- Encrypt the archive as independently authenticated chunks with AES-256-GCM. Each archive uses a fresh random 96-bit nonce base; a monotonic chunk counter forms unique per-chunk nonces within that archive. Nonce overflow or reuse aborts export.
-- Associated data binds format version, random archive ID, chunk sequence and declared plaintext length. The encrypted manifest includes record count, per-domain schema versions, content hashes/lengths and an export-completion marker.
+- Encrypt the archive as independently authenticated chunks with AES-256-GCM. Each archive uses a fresh random 96-bit initial nonce under its unique archive key; it is treated as an unsigned integer and incremented once per chunk. Nonce wraparound or reuse aborts export.
+- Associated data binds the canonical clear-header digest, format version, random archive ID, chunk sequence and declared plaintext length. The encrypted manifest includes record count, per-domain schema versions, content hashes/lengths and an export-completion marker. The reader validates KDF parameter and header length bounds before running the memory-hard KDF.
 - The manifest and record paths remain encrypted. No personally identifying device metadata is placed in the clear header.
 - Version 1 does not compress records before encryption. This avoids decompression ambiguity and compression-oracle complexity; any future compression requires a new reviewed format version.
 - No custom cipher, KDF or cryptographic primitive is introduced. Unknown algorithms, KDF parameters or format versions are rejected, not silently downgraded.
@@ -80,7 +80,7 @@ Apps and packages are not silently reinstalled from a backup. The archive may co
 
 1. Restore requires a newly initialized target device, an authenticated owner session and explicit confirmation of the source archive and selected categories. The source archive is untrusted input.
 2. Authenticate/decrypt the full archive and verify the completion marker, manifest, chunk tags, record hashes, schema versions and compatibility before mutating live owner data.
-3. Parse in a restricted staging area. Reject path traversal, absolute paths, symlinks, hard links, device nodes, duplicate/conflicting IDs, unsupported record types, malformed Unicode, excessive sizes/counts and resource-exhaustion inputs.
+3. Parse in a restricted staging area. Reject path traversal, absolute paths, symlinks, hard links, device nodes, duplicate/conflicting IDs, unsupported record types, malformed Unicode, excessive sizes/counts and resource-exhaustion inputs. After fresh target DE/CE keys exist, decrypted records are staged only in a protected CE staging area inaccessible to the shell/apps; no plaintext is staged in DE, shared temporary paths, swap, crash dumps or diagnostics.
 4. Stage domain data without replacing current authoritative records. Each domain owner validates and imports only its own records through its versioned API; no cross-service direct database writes.
 5. Reconcile all required domain validations and capacity checks before the restore commit. Existing good owner data remains intact until the user-approved replacement/merge decision is ready.
 6. Commit with a durable coordinator operation journal and idempotent per-domain import IDs. A lost reply is reconciled by operation ID and authoritative service state; never blindly replay a non-idempotent import.
