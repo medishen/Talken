@@ -85,7 +85,7 @@ class PurposeScopedIdentifierPolicyTests(unittest.TestCase):
     def test_local_privacy_history_is_separate_from_telemetry(self) -> None:
         self.assertIn("protected local Privacy Dashboard", self.adr)
         self.assertIn("not be copied into default operational logs", self.adr.lower())
-        self.assertIn("local package reference", self.policy["permissions_and_retention"]["local_privacy_history"])
+        self.assertIn("local package/publisher reference", self.policy["permissions_and_retention"]["local_privacy_history"])
         self.assertIn("OBS-041", self.spec27)
         self.assertIn("OBS-042", self.spec27)
         self.assertIn("PRV-015", self.spec21)
