@@ -71,7 +71,7 @@ A first-generation installable application has **no direct access** to the produ
 Where a concrete, approved first-party remote service genuinely requires device authentication:
 1. A trusted Device Identity Broker validates the relying-party service identity and its approved integration/purpose.
 2. The operation is limited to the minimum required claims and attributes. Owner consent is required unless a specific essential system function has a separately approved policy basis.
-3. The broker uses a distinct pairwise credential or opaque subject for each relying-party scope. The identifier must not be reversible by the relying party or another unrelated relying party, and the broker must not send the raw root device certificate/key or a stable cross-service identifier.
+3. The broker uses a distinct pairwise credential or opaque subject for each relying-party scope. The identifier must not be reversible by the relying party or another unrelated relying party, and the broker must not send the raw root device certificate/key or a stable cross-service identifier. The same production device certificate MUST NOT be reused across unrelated relying parties.
 4. The credential has explicit expiry, revocation, renewal, audit and owner-transparency rules. A credential or handle is not an authorization grant for local owner data.
 5. The app receives, at most, a short-lived, operation-scoped result or opaque handle that cannot be exported or replayed outside its authorized caller/session/purpose.
 
