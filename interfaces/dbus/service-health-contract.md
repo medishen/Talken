@@ -65,7 +65,7 @@ A generation is comparable only when the service_instance_id is unchanged. Monot
 
 Allowed fields are limited to service/capability/dependency IDs, enumerated states, instance ID, generation, monotonic observation time and stable reason code. The interface MUST NOT include owner IDs, profile values, credentials, key material, phone numbers, contact/message contents, precise location, IMEI/IMSI/ICCID, arbitrary paths, raw kernel messages or exception text.
 
-The list of capabilities/dependencies and reason-code vocabulary is bounded by the canonical service matrix and implementation registry. New IDs require review and must not include request IDs, user IDs or other high-cardinality labels.
+The list of capabilities/dependencies and reason-code vocabulary is bounded by the canonical service matrix and implementation registry. Initial reason codes are NONE, BASE_DEPENDENCY_UNAVAILABLE, CAPABILITY_PROVIDER_UNAVAILABLE, CAPABILITY_NOT_CONFIGURED, AUTHORITY_STATE_STALE, OWNED_STATE_UNAVAILABLE, OWNED_STATE_INTEGRITY_FAILED, RESOURCE_LIMITED, QUIESCING, RESTART_RECOVERY and DIAGNOSTICS_DEGRADED. New IDs require review and must not include request IDs, user IDs or other high-cardinality labels.
 
 ## Error semantics
 
