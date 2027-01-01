@@ -327,6 +327,44 @@ class ValidatorTests(unittest.TestCase):
             self.assertEqual(row_count, 1)
             self.assertEqual(mapped, 1)
 
+    def test_traceability_registry_accepts_quoted_comma_in_notes(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            tests_dir = root / "tests"
+            tests_dir.mkdir()
+            rows = [
+                ",".join(validator.TRACEABILITY_FIELDS),
+                'TC-DOCVAL-001,HW-001,inspection,static,planned,QA,,"Checks parsing, including quoted commas"',
+            ]
+            (tests_dir / "traceability.csv").write_text(
+                "\\n".join(rows) + "\\n", encoding="utf-8"
+            )
+            errors, row_count, mapped = validator.validate_traceability_registry(
+                root, {"HW-001"}
+            )
+            self.assertEqual(errors, [])
+            self.assertEqual(row_count, 1)
+            self.assertEqual(mapped, 1)
+
+    def test_traceability_registry_rejects_unquoted_extra_columns(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            tests_dir = root / "tests"
+            tests_dir.mkdir()
+            rows = [
+                ",".join(validator.TRACEABILITY_FIELDS),
+                "TC-DOCVAL-001,HW-001,inspection,static,planned,QA,,Note with, unquoted comma",
+            ]
+            (tests_dir / "traceability.csv").write_text(
+                "\\n".join(rows) + "\\n", encoding="utf-8"
+            )
+            errors, row_count, mapped = validator.validate_traceability_registry(
+                root, {"HW-001"}
+            )
+            self.assertEqual(row_count, 1)
+            self.assertEqual(mapped, 1)
+            self.assertTrue(any("unexpected extra CSV column" in error for error in errors))
+
     def test_traceability_registry_rejects_unknown_requirement(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
