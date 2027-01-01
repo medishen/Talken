@@ -73,25 +73,36 @@ Each workload must carry exactly one current scope state:
 
 These are review states, not accepted requirements. A candidate must not be silently promoted to mandatory or treated as a commitment. Market- and hardware-dependent rows remain conditional until their canonical product decisions are recorded.
 
-### 4.2 Required workload record
+### 4.2 Workload profile and performance-specific procedure contract
 
-Before a workload can be used as a repeatable benchmark, its versioned procedure must state all of the following:
+A WKL entry is a stable workload-family and measurement contract. It is not, by itself, a maintained test case or a benchmark execution record. [SPEC/26 §6.1](26-testing-strategy-quality-assurance-and-verification-engineering.md#6-test-case-and-execution-record) owns the canonical test-case definition; [SPEC/26 §6.2](26-testing-strategy-quality-assurance-and-verification-engineering.md#6-test-case-and-execution-record) owns the common execution metadata. A repeatable benchmark must use those records and add only the performance-specific fields defined here. Do not create a parallel test-case or run-record schema in SPEC/29.
+
+Each workload profile shall identify the following workload-level information:
 
 | Field | Required content |
 |---|---|
-| Identity | Workload ID, catalogue revision, procedure revision and scope state. |
-| Purpose | User-visible or system behavior being evaluated and the requirements it informs. |
-| Preconditions | Device state, owner/session state, application set, cache policy, storage state, battery state and other setup conditions. |
-| Controlled environment | Board/revision or virtual machine, firmware, kernel, build, display profile, ambient conditions, network/operator/RF state, fixtures and calibrated instruments as applicable. |
-| Procedure | Ordered actions, input dataset, background workload and the exact start/stop events. |
-| Duration | A declared measurement window or event-bounded procedure, including warm-up and settle periods where needed. |
-| Repetition | A declared number of independent runs/iterations, reset policy and treatment of failed or invalid runs. |
-| Metrics | Metric names, units, start/end markers, sampling method, aggregation and supported evidence level. |
-| Expected output | Structured result, raw measurements, summary, logs/traces and explicit pass/fail/diagnostic interpretation where an approved threshold exists. |
-| Artifact identity | Source revision, build manifest, artifact digest, firmware/software identity, test tooling revision and fixture/instrument identity. |
-| Ownership | Accountable domain role, Verification/QA reviewer and approval state. A role label is not a named maintainer. |
+| Identity | Stable workload ID, catalogue revision, profile name/revision and current scope state. |
+| Purpose and candidate requirements | User-visible or system behavior being evaluated and the candidate requirement IDs it informs. Requirement links remain subject to the dedicated traceability review; a candidate link is not an executed test mapping. |
+| Initial state and comparison boundary | The state that distinguishes this profile from other profiles, the variables held constant and the conditions that make two results comparable. |
+| Performance-specific measurement contract | Metric families, units, event markers, sampling/aggregation approach and the environment/evidence level needed to support the intended claim. |
+| Dependencies and limitations | Required subsystem, hardware, market, operator, fixture or software capabilities; known limitations and unsupported claims. |
+| Ownership and review | Accountable domain role, Verification/QA review role and approval state. Role labels do not appoint named maintainers or decision authorities. |
 
-**Duration and repetition remain OPEN for the workload families in this draft.** Each concrete test procedure must fill them with justified values before execution. No implicit duration, repetition count, warm-up period or statistical threshold is assumed here. Until these fields are completed, the workload is a catalogue entry, not an executable benchmark. Exploratory measurements must be labelled exploratory and must not become a regression baseline.
+Before a profile is used as a repeatable benchmark, it must have a maintained, versioned test case under SPEC/26 §6.1. That test case supplies the complete preconditions, configuration, fixture/equipment, inputs, exact execution steps, expected results, timeout, cleanup, safe-abort behavior, evidence requirements, dependencies and review state. The corresponding execution must use the common SPEC/26 §6.2 record.
+
+The performance-specific extension to those records must preserve, where applicable:
+
+- workload ID, catalogue revision, profile identity/revision and scope state;
+- the workload-specific initial state and comparison boundary;
+- exact performance start/end markers and their event/clock sources;
+- warm-up/settle condition, measurement window, sample interval, independent-run structure and invalid-run policy;
+- metric collection configuration, aggregation and evidence boundary;
+- instrumentation/profile configuration and the measured observer effect;
+- raw measurement references, analysis-tool revision, uncertainty and result summary.
+
+The common source/build/artifact, hardware/software, environment, fixture/instrument, operator, status, raw-evidence and deviation fields remain governed by SPEC/26 §6.2. They are not redefined or replaced here.
+
+**Duration and repetition remain OPEN for the workload families in this draft.** Each concrete test case must set them using a workload-specific rationale before execution. No implicit duration, repetition count, warm-up period or statistical threshold is assumed here. Until the SPEC/26 test case and performance-specific fields are complete and reviewed, the workload is a catalogue entry, not an executable benchmark. Exploratory measurements must be labelled exploratory and must not become a regression baseline.
 
 A workload may have multiple profiles (for example connected-idle and disconnected-idle) only when each profile defines its own initial state, conditions, procedure and comparison boundary. Results from different profiles must not be combined as if they were equivalent.
 
@@ -383,26 +394,24 @@ A performance profile may trade performance for energy or thermal headroom, but 
 
 ## 7. Measurement methodology
 
-### 7.1 Benchmark run record
+### 7.1 Performance-specific benchmark record extension
 
-Every benchmark execution shall emit a structured record linked to the corresponding workload and test-case revision. At minimum, preserve:
+Every performance execution MUST use the maintained test case and common execution record required by [SPEC/26 §6.1–§6.2](26-testing-strategy-quality-assurance-and-verification-engineering.md#6-test-case-and-execution-record). Those sections remain authoritative for test IDs/revisions, run IDs, requirement and risk links, source/build/artifact identity, platform and software versions, hardware/environment/fixture/instrument identity, operator, outcome, retained evidence, privacy rules and deviations. SPEC/29 does not define a second run-record format.
 
-- workload ID, catalogue revision, procedure revision and scope state;
-- test-case ID and exact requirement IDs, when a real test case exists;
-- source commit, build-input manifest, kernel configuration, firmware, userspace/package versions and artifact digest;
-- board and revision, SoC/platform identity, device configuration or exact emulator machine/version and virtual devices;
-- fixture, instrument identity, calibration state/date and measurement connection point where applicable;
-- ambient temperature and other relevant environmental conditions;
-- battery state/health, charger/power-supply state, screen state/brightness/refresh, radio/operator/RF and network conditions;
-- app/service set, synthetic dataset identity, cache/storage state and background workload;
-- start/end markers, warm-up/settle period, measurement window, sample interval and repetition/invalid-run policy;
-- raw measurement references, structured result, summary, logs/traces, analysis-tool revision and known deviations.
+The performance-specific extension to the common record shall add:
 
-A result without sufficient configuration and artifact identity is not a comparable baseline. Do not overwrite raw evidence when recalculating summaries; retain the source and record the analysis revision.
+- workload ID, catalogue revision, profile identity/revision and workload scope state;
+- the profile's initial state and comparison boundary;
+- exact performance start/end markers, marker sources and clock-domain/synchronization notes;
+- warm-up/settle condition, measurement window, sample interval, independent-run structure and invalid-run policy;
+- metric collection/aggregation settings and the enabled instrumentation profile;
+- references to raw performance measurements, analysis-tool and analysis-revision identity, uncertainty, summary results and known measurement limitations.
+
+Where a value is already recorded by SPEC/26 §6.2, reference that common field rather than creating a second copy. Do not overwrite raw evidence when recalculating summaries; retain the source and record the analysis revision.
 
 ### 7.2 Metric contract
 
-Each metric must define a unit, source, sampling/collection method, start and end events, aggregation and evidence boundary. Apply only the metrics supported by the workload and environment.
+Each metric must define a unit, source, sampling/collection method, start and end events, aggregation and evidence boundary. Apply only the metrics supported by the workload and environment. This section refines the metric families listed in SPEC/26 §17.1; it does not replace the shared test methodology.
 
 | Metric family | Required reporting |
 |---|---|
@@ -421,7 +430,7 @@ Percentiles are not meaningful when the sample count or sample independence is i
 
 ### 7.3 Duration, repetitions and uncertainty
 
-The concrete test procedure must predeclare:
+For performance test cases, the following fields supplement the general workload-design requirements in SPEC/26 §17.2. The concrete test procedure must predeclare:
 
 1. measurement window or event-bounded completion rule;
 2. warm-up and settle policy;
