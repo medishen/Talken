@@ -29,6 +29,8 @@ A service may report READY when its declared base contract is usable while one o
 
 Capability states are READY, DEGRADED, UNAVAILABLE, NOT_CONFIGURED or UNKNOWN. Dependency states are READY, DEGRADED, UNAVAILABLE, STALE or UNKNOWN. NOT_CONFIGURED means the product configuration intentionally does not include the capability; UNAVAILABLE means a selected capability cannot currently be used.
 
+The canonical JSON also defines the allowed lifecycle transitions and a closed reason-code registry (`NONE`, `BASE_DEPENDENCY_UNAVAILABLE`, `CAPABILITY_PROVIDER_UNAVAILABLE`, `CAPABILITY_NOT_CONFIGURED`, `AUTHORITY_STATE_STALE`, `OWNED_STATE_UNAVAILABLE`, `OWNED_STATE_INTEGRITY_FAILED`, `RESOURCE_LIMITED`, `QUIESCING`, `RESTART_RECOVERY`, `DIAGNOSTICS_DEGRADED`). New reason codes require review; arbitrary text is not a status reason.
+
 ## 3. Logical service matrix
 
 The following table is a summary. The JSON file is canonical and includes capability-specific dependencies, safe failure behavior and non-cascade rules for all 24 logical services.
