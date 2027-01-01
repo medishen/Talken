@@ -283,27 +283,28 @@ Linux Pressure Stall Information (PSI) is a candidate source for CPU, memory and
 
 ### 9.3 Service health contract
 
-A service health object SHOULD distinguish:
-- starting
-- ready
-- degraded
-- unavailable
-- recovering
-- failed
+Every logical service MUST define a base-readiness contract and operation/capability-specific prerequisites. The canonical 24-service matrix is maintained in [service-readiness-matrix.json](../interfaces/dbus/service-readiness-matrix.json), with a human-readable summary in [service-readiness-matrix.md](../interfaces/dbus/service-readiness-matrix.md). It defines the service owner, criticality, base prerequisites, capability dependencies, fail-closed behavior and non-cascade boundary.
 
-The exact enum and schema must be versioned. A service's readiness is not the same as process existence. Health state must identify critical dependencies and state freshness; stale cached state must not be presented as current.
+Service lifecycle state MUST distinguish STARTING, NOT_READY, READY, DEGRADED, QUIESCING, STOPPING and FAILED. STOPPED and UNKNOWN are supervisor/observer outcomes, not claims from a process that is absent. Capability state MUST distinguish READY, DEGRADED, UNAVAILABLE, NOT_CONFIGURED and UNKNOWN. A service may remain READY/DEGRADED while one optional provider is absent; that provider's capability is not READY.
+
+The common read-only [org.talken.Health1.Service interface](../interfaces/dbus/org.talken.Health1.Service.xml) reports service instance identity, per-instance generation, monotonic observation time, bounded capability/dependency state and a stable reason code. Its access policy is restricted to Diagnostics and explicitly trusted system roles. It is observational, not an authorization token; each service revalidates live authority and prerequisites for every operation. Its fields MUST exclude credentials, keys, owner identifiers, profile values and user payloads.
+
+Systemd process state and service readiness are separate. Long-running services SHOULD use `Type=notify` with `READY=1` when supported, and send it only after declared base prerequisites and owned-state checks have completed. `Type=dbus` confirms bus-name acquisition only; `Type=exec` confirms the binary was executed. None of these signals implies that all optional capabilities are available. Exact unit types and restart settings are implementation outputs for the pinned Yocto/systemd release.
+
+Health changes are event-driven; status signals MUST NOT become a high-rate heartbeat. Stale observations are UNKNOWN and never imply success. A process restart creates a fresh service-instance ID and invalidates prior health, session bindings, drain acknowledgements and authorization caches. Diagnostics aggregates only; it does not own service state or gate service operation.
 
 ### 9.4 Health aggregation
 
 A logical Device Health view MAY aggregate:
 - Boot/system integrity state.
-- Critical service readiness.
+- Critical service readiness and capability degradation.
 - Storage and memory pressure.
 - Battery/thermal state.
 - Update/recovery state.
 - Diagnostics subsystem health and dropped-record counters.
 
-The aggregator is a presentation/summary layer. It does not become the authoritative owner of service state, security enforcement, battery safety or hardware telemetry.
+The aggregator is a presentation/summary layer. It does not become the authoritative owner of service state, security enforcement, battery safety or hardware telemetry. Missing/stale status is shown as UNKNOWN rather than inferred as healthy. Failure of Diagnostics or the health interface MUST NOT block service operation.
+
 
 ### 9.5 Event-driven resource awareness
 
@@ -610,7 +611,7 @@ Tests must be repeated on the selected Yocto release, systemd version, kernel, f
 - Whether system logs are persistent, volatile or partitioned by signal class.
 - Exact storage quotas, retention periods, rate limits and log verbosity by build profile.
 - Structured log schema/event registry tooling and stable event code governance.
-- Internal metrics/health API and whether an OpenTelemetry SDK/adapter is useful.
+- Whether an OpenTelemetry SDK/adapter is useful; the versioned Health1 D-Bus status contract is defined in ADR-0033.
 - Whether an on-device collector is needed at all; permanent Collector process is not assumed.
 - Trace context transport for D-Bus and long-running operations.
 - Metric aggregation/sampling intervals and low-power policy.
