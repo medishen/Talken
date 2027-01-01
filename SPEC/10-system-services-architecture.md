@@ -127,7 +127,7 @@ Applications MUST use portal-facing libraries. Trusted platform components MAY u
 
 ## 5. Service domains and responsibility map
 
-The services below are logical contracts. The final process count and exact daemons will be defined during implementation and reviewed against security domains.
+The services below are logical contracts. The final process count and exact daemons will be defined during implementation and reviewed against security domains. The per-service base-readiness, capability-dependency, degraded-mode and failure-containment contract is maintained in [the canonical readiness matrix](../interfaces/dbus/service-readiness-matrix.json). Logical-service boundaries do not imply one process per feature; process grouping remains a separate security/lifecycle decision.
 
 ### 5.1 Platform control and trust
 

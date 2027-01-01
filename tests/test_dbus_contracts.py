@@ -761,7 +761,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         model = json.loads(
             (INTERFACE_DIR / "service-process-isolation-model.json").read_text(encoding="utf-8")
         )
-        self.assertEqual(model["decision_status"], "PROPOSED")
+        self.assertEqual(model["decision_status"], "ACCEPTED")
         self.assertFalse(model["evidence_boundary"]["implementation_present"])
         self.assertFalse(model["evidence_boundary"]["systemd_units_present"])
         self.assertFalse(model["evidence_boundary"]["selinux_policy_present"])
@@ -810,7 +810,7 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         self.assertIn("Per-service CPU, memory, startup and idle-wakeup budgets remain OPEN", design)
 
 
-    def test_service_lifecycle_contract_keeps_proposal_and_evidence_boundary(self) -> None:
+    def test_service_lifecycle_contract_keeps_accepted_design_and_evidence_boundary(self) -> None:
         model = json.loads(
             (INTERFACE_DIR / "service-lifecycle-readiness-contract.json").read_text(encoding="utf-8")
         )
@@ -821,6 +821,8 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         self.assertEqual(model["evidence_boundary"]["adr_0031"], "PROPOSED")
         self.assertEqual(model["evidence_boundary"]["p0"], "NOT_STARTED")
         self.assertEqual(set(model["scope"]), {"identity-profile", "session-manager", "authentication", "trusted-shell"})
+        self.assertEqual(model["service_readiness_matrix"]["logical_service_count"], 24)
+        self.assertEqual(model["health_interface"]["interface"], "org.talken.Health1.Service")
 
     def test_lifecycle_states_and_transitions_are_explicit_and_valid(self) -> None:
         model = json.loads(

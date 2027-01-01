@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "decision_status": "PROPOSED",
+  "decision_status": "ACCEPTED",
   "title": "TALKEN critical service lifecycle and readiness contract",
   "evidence_boundary": {
     "level": "architecture-design-and-static-contract-only",
@@ -266,9 +266,9 @@
     "numeric_interval": "OPEN pending platform and measured worst-case operation analysis."
   },
   "health_contract": {
-    "transport": "Use the common service-health/diagnostics architecture in SPEC/27; do not add ad-hoc readiness methods to profile preference API.",
-    "authority": "Health is observational, versioned and access-controlled; it is not an authorization grant.",
-    "freshness": "Consumers treat stale observations as UNKNOWN and re-query the authority before sensitive work.",
+    "transport": "Every service publishes the common read-only org.talken.Health1.Service D-Bus interface at /org/talken/Health1/Service to trusted system observers; diagnostics may aggregate but cannot own or authorize service state.",
+    "authority": "Health is observational, versioned and access-controlled; it is not an authorization grant and cannot replace direct receiver-side policy checks.",
+    "freshness": "Consumers treat stale observations as UNKNOWN and re-query the authoritative service before sensitive work. service_instance_id and generation scope ordering to one process incarnation.",
     "telemetry_failure": "Logging, metrics and diagnostics failure must not block core service operations or weaken security.",
     "disclosure": "Expose stable reason codes and minimal dependency states; never include secrets or owner/profile data."
   },
@@ -291,9 +291,20 @@
   "open_items": [
     "Numeric start/readiness/dependency/shutdown deadlines and watchdog intervals.",
     "Exact systemd unit types, dependencies, watchdog configuration and restart limits on pinned Yocto release.",
-    "Exact health transport/API and access policy from SPEC/27.",
-    "Per-service optional capability taxonomy and user-visible degraded behavior.",
     "Crash recovery and storage fsync semantics for each service-owned store.",
     "Runtime test harness and target-device evidence; all TC-LIFE scenarios are planned only."
-  ]
+  ],
+  "service_readiness_matrix": {
+    "canonical_json": "interfaces/dbus/service-readiness-matrix.json",
+    "human_readable": "interfaces/dbus/service-readiness-matrix.md",
+    "logical_service_count": 24,
+    "status": "ACCEPTED"
+  },
+  "health_interface": {
+    "canonical_xml": "interfaces/dbus/org.talken.Health1.Service.xml",
+    "companion_contract": "interfaces/dbus/service-health-contract.md",
+    "interface": "org.talken.Health1.Service",
+    "object_path": "/org/talken/Health1/Service",
+    "access": "system-bus only; Diagnostics and explicitly trusted system roles"
+  }
 }
