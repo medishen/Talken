@@ -13,7 +13,7 @@
 
 The prior priority classifier incorrectly used the broad domain label as a risk-signal input. Since “Hardware/platform/security integration” contains the word “security”, it could promote otherwise ordinary hardware requirements to H1. The corrected generator excludes domain labels, uses requirement ID/text and source section only, separates safety, security, data, connectivity and power/performance signals, and treats RF as a word-boundary token.
 
-The corrected queue contains 452 H1, 129 H2 and 211 H3 rows among 794 unmapped requirements. The rebuilt H1 crosswalk contains:
+The corrected queue contains 452 H1, 129 H2 and 211 H3 rows among 792 unmapped requirements. The rebuilt H1 crosswalk contains:
 
 | Measure | Result |
 |---|---:|
