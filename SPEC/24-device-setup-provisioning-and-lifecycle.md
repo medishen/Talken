@@ -283,7 +283,7 @@ Export, backup and restore are distinct from migration, owner reset and factory 
 
 - Local export MUST remain possible without a vendor cloud or cloud account.
 - Export is owner-initiated, requires AFU + interactive UNLOCKED authorization and explicit category/destination confirmation.
-- Sensitive export artifacts use the versioned Argon2id + AES-256-GCM container in ADR-0038. Plaintext export is not part of the first-generation baseline.
+- Sensitive export artifacts use the versioned RFC 9580 OpenPGP v6 (Argon2 S2K + AES-128-OCB) with POSIX PAX payload in ADR-0038. Plaintext export is not part of the first-generation baseline.
 - The archive contains logical domain records only; never owner/DE/CE/device private keys, credentials, device identity secrets, boot/update trust, SIM/eSIM secrets, app grants or sessions.
 - Restore treats every archive as untrusted input, validates it completely before commit, stages it, and imports through authoritative domain-service APIs. No raw filesystem or database replacement is allowed.
 - Restore creates a new owner profile/credential and fresh DE/CE keys. It does not restore device identity, production trust anchors, subscriber secrets, app grants or stale authentication/session state.
