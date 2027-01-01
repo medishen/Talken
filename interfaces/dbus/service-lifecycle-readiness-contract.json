@@ -267,7 +267,7 @@
   },
   "health_contract": {
     "transport": "Every service publishes the common read-only org.talken.Health1.Service D-Bus interface at /org/talken/Health1/Service to trusted system observers; diagnostics may aggregate but cannot own or authorize service state.",
-    "authority": "Health is observational, versioned and access-controlled; it is never an authorization grant and cannot replace direct receiver-side policy checks.",
+    "authority": "Health is observational, versioned and access-controlled; it is not an authorization grant and cannot replace direct receiver-side policy checks.",
     "freshness": "Consumers treat stale observations as UNKNOWN and re-query the authoritative service before sensitive work. service_instance_id and generation scope ordering to one process incarnation.",
     "telemetry_failure": "Logging, metrics and diagnostics failure must not block core service operations or weaken security.",
     "disclosure": "Expose stable reason codes and minimal dependency states; never include secrets or owner/profile data."
