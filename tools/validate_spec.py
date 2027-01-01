@@ -431,7 +431,7 @@ def validate_repository(
     }
     actual_adr_numbers: set[int] = set()
     for adr_path in sorted(actual_adr_paths):
-        filename_match = re.match(r"ADR-(\\d{4})-", adr_path.name)
+        filename_match = re.match(r"ADR-(\d{4})-", adr_path.name)
         if filename_match is None:
             errors.append(
                 f"{adr_path.relative_to(root)}: ADR filename must use ADR-NNNN-title.md"
