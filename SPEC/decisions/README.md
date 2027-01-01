@@ -39,6 +39,7 @@ An ADR records not only the selected option, but also the context, constraints, 
 - [ADR-0030 — Integrated Architecture Baseline and Change Control](ADR-0030-integrated-architecture-baseline-and-change-control.md) — PROPOSED
 - [ADR-0031 — Prototype Entry, Evidence and Exit Gates](ADR-0031-prototype-entry-and-exit-gates.md) — PROPOSED
 - [ADR-0032 — Owner-Data Encryption and BFU/AFU Key-Release Architecture](ADR-0032-owner-data-encryption-and-key-release.md) — ACCEPTED
+- [ADR-0033 — Service Readiness, Health and Failure Containment](ADR-0033-service-readiness-and-failure-containment.md) — ACCEPTED
 
 ## When to create an ADR
 
