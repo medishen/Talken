@@ -23,6 +23,7 @@ Performance work is cross-cutting:
 - SPEC/26 owns test methods and verification evidence.
 - SPEC/27 owns observability and measurement overhead.
 - SPEC/28 owns fault/recovery behavior under resource pressure.
+- SPEC/30 owns storage persistence, transaction durability, storage exhaustion and media-fault semantics; this document measures resource cost and pressure without redefining those guarantees.
 
 This document owns the common workload catalogue, budget method, resource arbitration principles and performance acceptance model. Subsystem-specific limits must be traced back here rather than copied as conflicting values.
 
@@ -54,7 +55,7 @@ Priority does not permit an application to bypass authorization or take real-tim
 
 ## 4. Workload catalogue
 
-- Catalogue revision: **0.1.0-draft**
+- Catalogue revision: **0.2.0-draft**
 - State: **proposed workload inventory; domain and Product Owner review required**
 - Tracker: [#153 — workload catalogue and repeatable performance benchmarks](https://github.com/medishen/Talken/issues/153)
 
@@ -351,6 +352,11 @@ The following inventory is the first reviewable catalogue baseline. Scope states
 
 ### 4.4 Catalogue completion boundary
 
+**Catalogue revision history:**
+
+- `0.1.0-draft` — initial WKL-001–WKL-018 workload catalogue introduced by PR #183.
+- `0.2.0-draft` — adds WKL-019 for charging/external-power and extends WKL-008 with candidate concurrent-radio profiles in PR #184. This remains a draft catalogue revision, not product-scope approval or an execution-ready benchmark plan.
+
 This draft establishes workload identity, scope candidates and the minimum procedure fields for WKL-001–WKL-019. WKL-008 now includes candidate concurrent-radio profiles, and WKL-019 separately covers charging/external-power behavior. These additions do **not** satisfy the complete benchmark acceptance criteria in #153: duration/repetition values, detailed procedure revisions, calibrated fixture definitions, executable test cases and baseline evidence still require domain-owner and Verification/QA work.
 
 No `TC-PERF` identifiers or rows are added to `tests/traceability.csv` by this catalogue alone. That registry accepts only real maintained tests or approved analysis/inspection records. Catalogue entries must not be counted as implemented tests, executed coverage or passed requirements.
@@ -369,7 +375,7 @@ The common workload-contract requirements apply across the catalogue: PERF-001, 
 | PERF-003 | WKL-001–WKL-019 | Clarified by the operating-state classification added to §4.2. State dimensions are recorded as applicable, not forced into irrelevant profiles. |
 | PERF-004 | WKL-001–WKL-019 | Inventory covers boot, unlock, shell, communication, media, radio, suspend, update and recovery; scope labels remain candidates, not feature approval. |
 | PERF-005 | WKL-001–WKL-019 | Workloads provide bottom-up service/subsystem observations for §5.1, including charging behavior in WKL-019; no product envelope or budget value is approved by this catalogue. |
-| PERF-006 | — (budget record, not a workload family) | §5.1 already requires budget identity, owner, allocation, margin, test and exception/risk. Allocation and owner approval belong to the budget work in #154. |
+| PERF-006 | — (budget record, not a workload family) | §5.8 defines the versioned budget-record and approval contract for the workload, owner, allocation, margin, test and exception fields. Issue #154 remains open until measured evidence and named approval satisfy that contract. |
 | PERF-007 | WKL-002, WKL-004, WKL-013, WKL-015, WKL-017 | These exercise startup, interactive, application, update and pressure paths that consume or depend on protected reserves; reserve values remain OPEN. |
 | PERF-008 | WKL-002, WKL-004–WKL-007, WKL-010, WKL-013, WKL-015, WKL-017, WKL-018 | Foreground and critical-path observations inform scheduling priority; priority policy is specified in §5.3, not inferred from one benchmark. |
 | PERF-009 | WKL-003, WKL-007–WKL-009, WKL-011–WKL-013, WKL-015–WKL-018 | These include background, idle, media, app and maintenance activity; defer/yield behavior must be checked under approved representative conditions. |
@@ -486,7 +492,7 @@ The policy must distinguish:
 - **throughput/IOPS policy:** the amount or relative share of device I/O a workload may consume;
 - **latency and durability contract:** the operation's user-visible timing and documented commit/flush point.
 
-A relative I/O weight is not a latency guarantee; a bandwidth/IOPS cap is not a durability guarantee. Candidate cgroup I/O controls (`io.weight`, `io.max`) depend on the pinned kernel, block device and supported I/O scheduling/throttling path. Their availability and behavior must be tested. Background maintenance, diagnostics, indexing and optional writes must be bounded and deferrable. Storage-full handling, transaction durability and restore/recovery semantics must remain aligned with the authoritative service/data-owner contracts in SPEC/10 and the recovery constraints in SPEC/28; logging caps follow SPEC/27. A separate storage-specific architecture baseline and media/filesystem choice remain OPEN.
+A relative I/O weight is not a latency guarantee; a bandwidth/IOPS cap is not a durability guarantee. Candidate cgroup I/O controls (`io.weight`, `io.max`) depend on the pinned kernel, block device and supported I/O scheduling/throttling path. Their availability and behavior must be tested. Background maintenance, diagnostics, indexing and optional writes must be bounded and deferrable. Storage-full handling, transaction/commit durability, media-fault behavior and storage recovery remain governed by SPEC/30 alongside data ownership in SPEC/10 and system recovery in SPEC/28; logging caps follow SPEC/27. SPEC/29 measures storage resource demand and pressure but does not redefine persistence guarantees. A separate storage-specific architecture baseline and media/filesystem choice remain OPEN.
 
 The system must preserve sufficient operational headroom for authentication, update/recovery and critical transactional work. Exact capacity reserves, write limits and performance targets remain OPEN pending storage selection, workload evidence and owner approval.
 
@@ -1248,7 +1254,7 @@ No product-level latency, memory, energy, thermal, battery-life, throughput or w
 
 ## 11. Related work
 
-- Issues: #17, #26, #48, #54, #91, #103, #153 and #154.
-- Related requirements: PWR, AUD, CAM, SNS, LOC, OBS, TST and REL.
+- Issues: #17, #26, #48, #54, #88, #91, #103, #153 and #154.
+- Related requirements: PWR, AUD, CAM, SNS, LOC, OBS, TST, REL and DUR.
 - [Linux kernel cgroup v2 controller documentation](https://docs.kernel.org/admin-guide/cgroup-v2.html) — controller semantics must be checked against the pinned target kernel.
 - Next: SPEC/30 — Storage, Persistence and Data Integrity.
