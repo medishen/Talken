@@ -148,19 +148,29 @@ A volume marked read-only is not automatically healthy; a successful read does n
 
 ## 7. Backup, migration, restore and erasure
 
+The normative policy is [ADR-0038 — Portable Backup, Restore, Owner Reset and Cryptographic Erasure](decisions/ADR-0038-portable-backup-restore-and-erasure.md), the [machine-readable policy](backup-recovery-and-erasure-policy.json) and its [human-readable contract](backup-recovery-and-erasure-policy.md). It defines the container format, KDF/AEAD profile, untrusted-import handling, lifecycle ordering and evidence needed for erasure claims.
+
 ### 7.1 Backup/export
 
-Local-first remains the baseline; no cloud backup is mandatory. Backup/export must be owner-initiated or explicitly configured, authenticated, encrypted where sensitive, category-selectable, versioned and integrity-verified. It must not include device root keys, boot keys, owner authentication secrets, biometric templates, SIM/eSIM credentials or unsupported app-private state.
+Local-first remains the baseline; no cloud backup is mandatory. Export is owner-initiated, AFU + interactive UNLOCKED, category-selectable, encrypted before writing to destination, versioned and integrity-verified. The selected portable archive uses Argon2id v1.3 (RFC 9106 memory-constrained profile) and chunked AES-256-GCM. Its clear header contains only non-personal cryptographic/framing parameters; manifest, categories, record names and data are encrypted.
 
-A backup record includes format version, source app/service/schema versions, creation time, integrity metadata, included categories and compatibility constraints. A successful export is not a backup until the destination copy has been verified and the owner is told the result.
+Export is logical and domain-owned, not a raw filesystem/database/device image. It excludes DE/CE/K_AUTH, wrapped key objects, owner credentials/verifiers, device identity keys/certificates as continuity credentials, boot/update/recovery keys, SIM/eSIM secrets, sessions, app grants, caches and crash data. The user is told that losing the export passphrase makes the archive unrecoverable and that exported copies remain outside device reset authority.
+
+A successful export requires a valid terminal completion marker and read-back verification of destination structure and AEAD integrity. A partial output is never presented as a valid backup and must not alter source records.
 
 ### 7.2 Restore/import
 
-Restore uses the domain service APIs, validates untrusted input, checks format/version and compatibility, previews categories, handles conflicts and commits in idempotent units. It must not overwrite live authoritative state with partial data. Restore failures leave the pre-existing committed dataset intact or expose a clearly documented partial-commit state and recovery path.
+The archive is untrusted input. Validate its complete authentication, manifest, record hashes, schema versions, path constraints, record sizes and compatibility before mutating authoritative state. Restore is staged; each data owner imports only through its versioned API. No direct database/filesystem replacement is allowed.
 
-### 7.3 Erasure
+The coordinator uses a durable operation journal and idempotent per-domain import IDs. A lost reply is reconciled against participant state; no blind replay or global atomicity claim. Restore creates a new owner profile, credential and DE/CE key hierarchy on the target; device identity, production trust, SIM/eSIM, app grants and session state are not restored. A failure before commit leaves prior data unchanged; a partial cross-service commit remains pending until reconciled.
 
-Factory reset, category deletion, app removal, key revocation, cryptographic erase, storage reinitialization and physical media destruction are distinct operations. Their guarantees depend on encryption architecture, key scope, backups, controller behavior and flash remapping. The UI and service documentation must say what is erased, what remains, what is retained for compliance and what cannot be guaranteed.
+### 7.3 Erasure and sanitization
+
+Logical deletion, key revocation, cryptographic erasure and physical media sanitization/destruction are separate claims. A filesystem format, file overwrite, key-file deletion, missing API reply or reboot alone is not cryptographic erasure.
+
+Cryptographic erasure requires a complete inventory of active keys, wrapped copies, provider slots, replicas, snapshots, caches/handles, backups and recovery artifacts, plus provider-confirmed destruction and retained evidence tied to the exact device/provider/firmware. If anything is unknown or unverified, the result is NOT_VERIFIED or INCOMPLETE.
+
+Physical sanitization is controller/media-specific and separate from key destruction. Wear levelling, over-provisioning, remapped blocks and caches mean host-level overwrite is not proof of physical flash sanitization. Use the selected storage controller's validated sanitize/secure-erase procedure or physical destruction process with retained device-specific evidence. External portable archives are not affected by device erase.
 
 ## 8. Updates, rollback and schema migration
 
@@ -235,8 +245,8 @@ Host/QEMU tests can validate service logic and fault handling, not physical flas
 - Database engines and journal modes for each service.
 - Hardware cache/flush/FUA behavior and power-loss guarantees.
 - Flash endurance, reserved area, wear telemetry and replacement policy.
-- Secure erase and cryptographic key-erasure assurance.
-- Local backup destination and supported import/export categories.
+- Exact controller-supported sanitize/secure-erase method and cryptographic key-erasure evidence for the selected media.
+- Export destination interoperability and domain-schema compatibility for each supported portable category.
 - Numeric storage reserve, write budgets and retention periods.
 
 ## 12. Related work
