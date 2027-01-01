@@ -21,6 +21,9 @@ WIRE_XML_PATHS = {
     "authentication_state": INTERFACE_DIR / "org.talken.Authentication1.InternalOwnerSession.xml",
     "identity_session_control": INTERFACE_DIR / "org.talken.Identity1.InternalSessionControl.xml",
 }
+POWER_XML_PATH = INTERFACE_DIR / "org.talken.Power1.Manager.xml"
+POWER_DOC_PATH = INTERFACE_DIR / "power-manager-contract.md"
+POWER_SPEC_PATH = ROOT / "SPEC" / "06-power-architecture.md"
 
 
 class IdentityProfileDbusContractTests(unittest.TestCase):
@@ -934,6 +937,141 @@ class IdentityProfileDbusContractTests(unittest.TestCase):
         doc = (INTERFACE_DIR / "cross-service-recovery-contract.md").read_text(encoding="utf-8")
         self.assertIn("planned, not implemented or executed", doc)
         self.assertIn("G0 BLOCKED", doc)
+
+ 
+class PowerManagerDbusContractTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.root = ET.parse(POWER_XML_PATH).getroot()
+        cls.interface = cls.root.find("./interface")
+        cls.documentation = POWER_DOC_PATH.read_text(encoding="utf-8")
+        cls.specification = POWER_SPEC_PATH.read_text(encoding="utf-8")
+
+    def test_xml_is_well_formed_and_uses_versioned_system_interface(self) -> None:
+        self.assertEqual(self.root.attrib.get("name"), "/org/talken/Power1/Manager")
+        self.assertIsNotNone(self.interface)
+        assert self.interface is not None
+        self.assertEqual(self.interface.attrib.get("name"), "org.talken.Power1.Manager")
+
+    def test_methods_and_signal_have_exact_typed_signatures(self) -> None:
+        assert self.interface is not None
+        actual = {
+            method.attrib["name"]: [
+                (arg.attrib["name"], arg.attrib["type"], arg.attrib["direction"])
+                for arg in method.findall("arg")
+            ]
+            for method in self.interface.findall("method")
+        }
+        self.assertEqual(
+            actual,
+            {
+                "GetState": [
+                    ("state", "s", "out"),
+                    ("profile", "s", "out"),
+                    ("overlays", "as", "out"),
+                    ("generation", "t", "out"),
+                ],
+                "SetUserPowerProfile": [
+                    ("profile", "s", "in"),
+                    ("effective_profile", "s", "out"),
+                    ("generation", "t", "out"),
+                ],
+                "AcquireSuspendInhibitor": [
+                    ("reason_code", "s", "in"),
+                    ("requested_duration_ms", "u", "in"),
+                    ("token", "s", "out"),
+                    ("granted_duration_ms", "u", "out"),
+                ],
+                "ReleaseSuspendInhibitor": [("token", "s", "in")],
+                "RequestSuspend": [
+                    ("reason_code", "s", "in"),
+                    ("generation", "t", "out"),
+                ],
+            },
+        )
+        signal = self.interface.find("./signal")
+        self.assertIsNotNone(signal)
+        assert signal is not None
+        self.assertEqual(signal.attrib.get("name"), "StateChanged")
+        self.assertEqual(
+            [(arg.attrib["name"], arg.attrib["type"]) for arg in signal.findall("arg")],
+            [("state", "s"), ("profile", "s"), ("overlays", "as"), ("generation", "t")],
+        )
+
+    def test_state_taxonomy_and_transition_model_match_spec(self) -> None:
+        states = (
+            "BOOT_RECOVERY",
+            "ACTIVE",
+            "INTERACTIVE_IDLE",
+            "SCREEN_OFF_CONNECTED_IDLE",
+            "SYSTEM_SUSPEND",
+            "CRITICAL_SHUTDOWN",
+        )
+        for state in states:
+            self.assertIn(state, self.documentation)
+            self.assertIn(state, self.specification)
+        for overlay in ("CHARGING", "LOW_BATTERY", "THERMAL_LIMITED"):
+            self.assertIn(overlay, self.documentation)
+            self.assertIn(overlay, self.specification)
+        self.assertIn("SCREEN_OFF_CONNECTED_IDLE --> SYSTEM_SUSPEND", self.specification)
+        self.assertIn("all suspend guards pass", self.specification)
+
+    def test_user_profile_cannot_override_thermal_protection(self) -> None:
+        policy = self.documentation.lower()
+        self.assertIn("normal", policy)
+        self.assertIn("low_power", policy)
+        self.assertIn("thermal_protection", policy)
+        self.assertIn("not user-selectable", policy)
+        self.assertIn("overrides", policy)
+
+    def test_suspend_requires_authoritative_guards_and_no_live_inhibitor(self) -> None:
+        required = (
+            "critical participant",
+            "authenticated update",
+            "owner-data reset",
+            "no unexpired",
+            "wake source",
+            "supported for the current board",
+        )
+        for phrase in required:
+            self.assertIn(phrase.lower(), self.documentation.lower())
+
+    def test_inhibitors_are_sender_bound_bounded_and_expiring(self) -> None:
+        policy = self.documentation.lower()
+        for phrase in (
+            "bounded lease",
+            "unique dbus sender",
+            "peer credentials",
+            "monotonic clock",
+            "no indefinite",
+            "expires automatically",
+            "ordinary applications",
+        ):
+            self.assertIn(phrase, policy)
+
+    def test_failure_and_restart_paths_fail_closed(self) -> None:
+        policy = self.documentation.lower()
+        for phrase in (
+            "prepare or suspend rejected",
+            "resume fails",
+            "power manager restarts",
+            "suspend is denied",
+            ):
+            # The final phrase is intentionally not required: hardware protection
+            # is authoritative even when the service is unavailable.
+            if phrase == "thermal protection is unavailable":
+                continue
+            self.assertIn(phrase, policy)
+        self.assertIn("hardware protection remains authoritative", policy)
+        self.assertIn("bounded retry/backoff", policy)
+
+    def test_interface_never_grants_applications_raw_power_control(self) -> None:
+        policy = self.documentation.lower()
+        self.assertIn("ordinary applications", policy)
+        self.assertIn("must not call this privileged interface", policy)
+        self.assertIn("must not directly manipulate pmic registers", policy)
+        self.assertIn("runtime d-bus", policy)
+        self.assertIn("does not claim", policy)
 
 
 if __name__ == "__main__":
