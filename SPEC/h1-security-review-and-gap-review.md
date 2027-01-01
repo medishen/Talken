@@ -10,12 +10,12 @@
 
 ## 1. Scope and result
 
-This review takes the 454 requirements currently classified H1_REVIEW_FIRST by the corrected content-only triage queue and cross-references them against explicit requirement references in the 24-control Security Control Allocation Matrix. It joins only through declared requirement IDs/ranges in each control's requirements field. It does not infer mappings from similar wording.
+This review takes the 452 requirements currently classified H1_REVIEW_FIRST by the corrected content-only triage queue and cross-references them against explicit requirement references in the 24-control Security Control Allocation Matrix. It joins only through declared requirement IDs/ranges in each control's requirements field. It does not infer mappings from similar wording.
 
 | Measure | Result |
 |---|---:|
-| H1 requirements in scope | 454 |
-| Requirements with an explicit SCA requirement reference | 268 |
+| H1 requirements in scope | 452 |
+| Requirements with an explicit SCA requirement reference | 266 |
 | Requirements without an explicit SCA requirement reference | 186 |
 | Explicit-reference rate | 59.0% |
 | Linked logical controls | 24 / 24 |
@@ -24,19 +24,19 @@ This review takes the 454 requirements currently classified H1_REVIEW_FIRST by t
 | Linked data/control flows | 37 / 37 |
 | Linked attack surfaces | 30 / 30 |
 
-The 268 mapped requirements create 370 requirement-to-control links because some requirements are explicitly allocated to multiple controls. The 59.0% figure is only explicit-reference presence in this matrix; it is not a security coverage, implementation or verification percentage.
+The 266 mapped requirements create 368 requirement-to-control links because some requirements are explicitly allocated to multiple controls. The 58.8% figure is only explicit-reference presence in this matrix; it is not a security coverage, implementation or verification percentage.
 
 ## 2. Domain breakdown
 
 | Review domain | H1 total | Explicit control reference | No explicit reference |
 |---|---:|---:|---:|
-| Hardware/platform/security integration | 149 | 97 | 52 |
+| Hardware/platform/security integration | 147 | 95 | 52 |
 | Build/verification/reliability/lifecycle | 85 | 61 | 24 |
 | Security/privacy/identity | 106 | 73 | 33 |
 | Software/system | 53 | 10 | 43 |
 | Network/connectivity security | 31 | 27 | 4 |
 | UX/accessibility/localization | 30 | 0 | 30 |
-| **Total** | **454** | **268** | **186** |
+| **Total** | **452** | **266** | **186** |
 
 Zero explicit mappings in a domain means only that the current SCA matrix does not list those requirement IDs in a control requirement field. It is not proof that no security relevance exists. In particular, UX/accessibility and non-security software/hardware requirements may need other assurance structures as well as security-control references.
 
