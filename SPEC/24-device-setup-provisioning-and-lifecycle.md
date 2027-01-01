@@ -44,8 +44,9 @@ The following states describe ownership and provisioning lifecycle, not momentar
 | State | Meaning | Permitted high-level behavior |
 |---|---|---|
 | Manufacturing | Device is under controlled production or test custody | Authenticated manufacturing operations only |
-| Provisioning pending | Production identity/trust enrollment has not been completed | Continue provisioning or quarantine; no owner enrollment |
-| Provisioned / unowned | Production trust state is established; no owner profile exists | Trusted first-run setup or authenticated service/recovery |
+| Provisioning pending | Production identity/trust enrollment has not been completed | Continue the authenticated provisioning transaction; no owner enrollment |
+| Quarantined | A provisioning, integrity, uniqueness or certificate-validation check failed or is ambiguous | No owner enrollment or production use; authenticated factory/RMA investigation only |
+| Provisioned / unowned | Production trust and per-device identity enrollment are complete; no owner profile exists | Trusted first-run setup or authenticated service/recovery |
 | Owner setup in progress | First-run setup has begun but has not committed | Resume, retry or safely abandon according to transaction state |
 | Owned / active | A primary owner profile is enrolled | Normal system operation subject to BFU/AFU and lock policy |
 | Reset pending / erasing | An authorized reset or transfer operation has been committed | Complete the defined erasure transaction; do not expose old owner data |
@@ -93,7 +94,9 @@ The coordinator MUST NOT own or duplicate the authoritative data of other servic
 | Device lifecycle transaction and setup progress | Device Setup & Lifecycle logical coordinator |
 | Local owner profile and ownership metadata | Identity & Profile Service |
 | Credential verification and BFU/AFU authentication outcomes | Authentication Service |
-| Key creation, release, invalidation and protection metadata | Key Broker |
+| Owner DE/CE key creation, release, invalidation and protection metadata | Key Broker |
+| Device identity key operations and protection-level metadata | Key Broker / approved platform key provider |
+| Device identity certificate issuance and revocation | Dedicated device-identity PKI authority; provisioned through an authenticated factory transaction |
 | Boot integrity, signed system installation and recovery coordination | Update & Recovery Manager and verified boot chain |
 | Wi-Fi/network onboarding and trust policy | Connectivity Service / NetworkManager adapter |
 | SIM, eSIM profile and subscriber operations | Telephony Service / modem and eUICC provider |
@@ -115,32 +118,53 @@ A client disconnect, shell restart or duplicated request MUST NOT duplicate key 
 
 ### 6.1 Separation of manufacturing and owner enrollment
 
-Manufacturing provisioning establishes a trusted production device. Owner enrollment establishes the human owner's local profile. These are separate trust ceremonies and MUST NOT be merged.
+Manufacturing provisioning establishes trusted production hardware and device identity. Owner enrollment establishes the human owner's local profile. These are separate trust ceremonies, separate authorities and separate transactions.
 
-A device MUST NOT enter first-run owner setup until the production provisioning policy reports a valid, authenticated and compatible device state.
+A device MUST NOT enter first-run owner setup until its lifecycle state is PROVISIONED_UNOWNED and the platform has verified the production boot-integrity/provisioning record. A device in QUARANTINED, with an incomplete certificate chain, duplicate identity, ambiguous provider state or failed provisioning result MUST NOT appear as a normal unowned retail device.
+
+The accepted device-identity architecture is [ADR-0034 — Device Identity and Manufacturing Provisioning Lifecycle](decisions/ADR-0034-device-identity-and-manufacturing-provisioning.md). It implements the key classes and provider boundary in [19 — Trusted Hardware and Key Management](19-trusted-hardware-and-key-management-architecture.md). A device identity certificate authenticates one device to an authorized relying party; it is not a firmware-signing key, boot authorization, owner-data key or application tracking identifier.
 
 ### 6.2 Provisioning requirements
 
-The controlled production process MUST:
+The production state machine is:
 
-- Establish a unique device identity and any required per-device credentials.
-- Keep device identity credentials separate from production release-signing keys, update trust anchors, factory-tool credentials and owner-data keys.
-- Use authenticated factory tooling and role-limited operator authorization.
-- Prevent root/release signing secrets from being exported to ordinary factory workstations or target devices.
-- Record device identifiers, provisioning result, authorized station identity, software/firmware version and lifecycle state without recording secret values.
-- Verify that trust enrollment and key injection completed before marking the unit provisioned.
-- Quarantine failed, partial, duplicated or unexplained provisioning attempts.
-- Prevent a factory reset from silently changing immutable production trust anchors or enrolling untrusted boot keys.
+`MANUFACTURING → PROVISIONING_PENDING → PROVISIONING_IN_PROGRESS → PROVISIONED_UNOWNED`
 
-Fleet-wide private device keys, shared factory passwords and shared universal service credentials are prohibited.
+Any failed, partial, duplicate, inconsistent or unauthenticated operation transitions to `QUARANTINED`. Quarantine blocks owner enrollment and production-ready claims. Only an authenticated factory/RMA workflow may resume or rework a quarantined device.
+
+The controlled manufacturing transaction MUST:
+- Authenticate the factory station and operator using individual, revocable credentials and a least-privilege role.
+- Validate SKU, board revision, hardware trust state, station authorization, manufacturing record and unique transaction identifier.
+- Generate the unique device identity key inside the approved non-exportable key provider, or use only an approved secure wrapped-import path that does not expose plaintext private key material to normal-world software or a factory workstation.
+- Generate proof of possession and request an X.509 v3 device identity certificate from a dedicated device-identity issuing CA separate from boot/update/recovery signing authorities.
+- Require the end-entity certificate to be CA:FALSE, restricted to Key Usage digitalSignature and a device-client-authentication EKU. It MUST NOT authorize CA issuance, code signing, firmware signing or arbitrary server authentication.
+- Bind the certificate to a random opaque device identifier. Do not place IMEI, IMSI, ICCID, EID, phone number, owner identity, stable MAC/BSSID or raw physical serial in the certificate subject/SAN.
+- Verify the chain, constraints, Key Usage/EKU, device binding, fresh proof-of-possession challenge and provider-reported protection/non-exportability before marking the device provisioned.
+- Commit a durable provisioning record containing non-secret identity references, certificate fingerprint/serial, station/operator, board/firmware revision, policy revision and result. Never record key bytes, credentials or secret values.
+
+A provisioning operation MUST be idempotent and queryable by transaction ID. After a lost reply, station restart or device restart, the workflow MUST reconcile with the authoritative record rather than blindly generating another identity or issuing an unrelated second certificate.
+
+Fleet-wide private device keys, shared factory passwords, universal service credentials and exportable factory root/release keys are prohibited. A factory station may request a permitted provisioning action but cannot export the root CA, release-signing or recovery-signing private key.
 
 ### 6.3 Device replacement and board replacement
 
-A replacement mainboard may represent a new device identity and new hardware trust chain. The implementation MUST NOT assume that old device identity keys or owner-data keys can be carried across board replacement.
+A replacement mainboard/SoC containing the trust-bearing hardware is a new device identity and requires a fresh trust assessment and provisioning transaction. The old identity credential is retired/revoked; its private key MUST NOT be copied to the replacement board. Existing owner data recovery/migration is a separate, owner-authorized process and MUST NOT assume that old DE/CE keys transfer to the replacement hardware.
 
-A repair workflow must explicitly state whether the repair preserves the original device identity, invalidates it, or creates a replacement identity. The result and any loss of data-recovery capability must be disclosed before the operation when practicable.
+Replacing a non-trust-bearing module does not by itself create a new device identity. The repair record identifies the replaced component and the requalification required for its functions.
 
-The exact manufacturing station design, key ceremony, hardware root-of-trust, identity certificate format and factory authority hierarchy remain OPEN until candidate hardware and production partners are known.
+Before a repair that changes the device identity, protected storage or key provider, the workflow MUST disclose the likely effect on owner-data recoverability when practicable. A service technician does not gain owner-data access merely by replacing the board or entering service mode.
+
+### 6.4 Revocation, offline operation and RMA
+
+The device-identity issuing PKI manages certificate issuance, renewal, revocation and compromised-key response. Authenticated CRLs are the baseline revocation mechanism; online OCSP MAY be used by remote relying parties where a concrete requirement justifies it. Relying parties enforce certificate path, Key Usage/EKU, validity and revocation freshness independently.
+
+Offline local boot, owner authentication and local recovery MUST NOT depend on a live CA/OCSP connection. An offline device MUST NOT claim that remote certificate-revocation status is current. Remote relying parties that require fresh revocation status may deny connection until status is refreshed.
+
+An authenticated service/RMA workflow records custody, operator, authorization, operation, changed trust identity and result. A device whose identity key is irrecoverably lost is re-provisioned as a new identity; another device's key is never copied. Retirement invalidates device identity and service credentials and follows the owner-data and physical media disposition rules in SPEC/24 and ADR-0032.
+
+### 6.5 Explicit implementation boundary
+
+The logical trust-role separation, state machine, X.509 profile constraints, transaction idempotency, quarantine and board-replacement semantics are selected. The SoC, TEE, SE/eSE, RPMB, hardware key provider, HSM/CA product, factory-station topology, certificate algorithm/key size/validity period, revocation freshness thresholds and remote registry are not selected until candidate hardware, suppliers and relying-party requirements are available. A software-only key path may be used in test fixtures only and never silently promoted to a production hardware-protected claim.
 
 ## 7. First boot and owner setup
 
@@ -456,8 +480,8 @@ Validation must be performed first in unit/integration environments and then rep
 ## 20. Open decisions
 
 - Exact lifecycle state persistence and tamper-resistance mechanism.
-- Manufacturing partners, station authorization, provisioning protocol and device identity format.
-- Whether device certificates or remote device registry/revocation infrastructure exist at all.
+- Manufacturing partner and factory-station/HSM/CA implementation; station credential technology and topology.
+- Whether remote device registry/revocation infrastructure is deployed and the offline freshness/service policy.
 - Initial onboarding screen sequence, required versus optional profile fields and credential UX.
 - Exact supported import/export categories and source-device formats for v1.
 - Migration transport and authentication mechanism.
@@ -465,7 +489,7 @@ Validation must be performed first in unit/integration environments and then rep
 - Storage/filesystem layout, key hierarchy implementation, and validated cryptographic erase scope.
 - Recovery image layout, physical recovery entry mechanism and permitted offline artifacts.
 - Whether service mode exists as a distinct boot environment or constrained maintenance session.
-- Device identity behavior after mainboard, storage or secure-element replacement.
+- Exact device identity behavior after mainboard, storage or secure-element replacement beyond the selected trust-bearing-board replacement rule.
 - eSIM ownership transfer and operator-specific deletion/retention behavior.
 - End-of-life revocation service availability and offline status semantics.
 - Quantified power/thermal limits for setup, migration, reset and recovery on real hardware.
@@ -485,6 +509,7 @@ Validation must be performed first in unit/integration environments and then rep
 - [ADR-0005 — Local-First Single-Owner Identity and Data Model](decisions/ADR-0005-data-identity.md)
 - [ADR-0016 — Hardware-Rooted Trust and Brokered Key Management](decisions/ADR-0016-trusted-hardware-and-key-management.md)
 - [ADR-0021 — Device Setup, Provisioning and Lifecycle](decisions/ADR-0021-device-setup-provisioning-and-lifecycle.md)
+- [ADR-0034 — Device Identity and Manufacturing Provisioning Lifecycle](decisions/ADR-0034-device-identity-and-manufacturing-provisioning.md)
 - [Issue #30 — Device identity provisioning and key lifecycle](https://github.com/medishen/Talken/issues/30)
 - [Issue #31 — Production debug, service and authenticated recovery](https://github.com/medishen/Talken/issues/31)
 - [Issue #39 — Owner data export, backup, reset and cryptographic erasure](https://github.com/medishen/Talken/issues/39)

@@ -35,6 +35,8 @@ ADR-0004 remains authoritative. Production boot MUST authenticate each boot-crit
 
 A platform without a credible hardware-rooted boot path requires a documented exception and explicit risk acceptance; it MUST NOT be described as hardware-rooted.
 
+The platform/boot trust hierarchy and the per-device identity PKI are separate trust systems. A device identity certificate authenticates one device to an authorized relying party; it does not authenticate firmware, authorize a boot stage, sign updates, or replace secure boot/anti-rollback. The device-identity issuing CA is not a firmware-release signing authority.
+
 ## 5. Key hierarchy and ownership
 
 TALKEN MUST maintain an inventory of logical key classes, owners, purposes, protection levels and lifecycle states.
@@ -50,6 +52,8 @@ TALKEN MUST maintain an inventory of logical key classes, owners, purposes, prot
 | Attestation (optional) | Sign scoped integrity evidence | Hardware-protected, privacy-scoped and revocable |
 
 These are logical classes, not a mandated physical key count or derivation tree. Implementation MUST document relationships, derivation context, allowed operations, exportability, rotation, recovery and destruction.
+
+The production identity model in [ADR-0034](decisions/ADR-0034-device-identity-and-manufacturing-provisioning.md) adds separate trust roles for the device-identity issuing CA and authenticated manufacturing-station credentials. The identity issuing CA MUST be separate from boot/update/recovery signing authorities. Its public certificate chain is not a private key and does not itself authorize access to device data.
 
 Keys MUST be separated by purpose, owner and security domain. A key MUST NOT be reused across unrelated protocols. Derived keys MUST use reviewed standard KDFs with domain separation and explicit context. Device identity keys MUST NOT directly encrypt owner content. Update-signing private keys MUST never be provisioned to devices. Key metadata and authorization policy MUST be protected. Secrets MUST NOT appear in logs, crash dumps, telemetry or ordinary IPC payloads.
 
@@ -89,11 +93,72 @@ Attestation MAY be evaluated for a concrete integrity use case. It is not requir
 
 ## 11. Manufacturing and lifecycle
 
-Production provisioning MUST be controlled and auditable. Create unique per-device credentials; never use fleet-wide private device keys or universal factory passwords. Separate release-signing keys, device identity keys and manufacturing credentials. Authenticate factory tooling and restrict roles. Record identifiers and lifecycle state, not secret values. Define failed-provisioning quarantine, RMA, repair, ownership transfer, lost-device handling, decommissioning, secure destruction and authenticated debug/service access. Owner reset MUST NOT erase immutable production trust anchors or enroll untrusted keys.
+The accepted manufacturing identity and provisioning architecture is [ADR-0034 — Device Identity and Manufacturing Provisioning Lifecycle](decisions/ADR-0034-device-identity-and-manufacturing-provisioning.md). Its requirements are normative for the first-generation production trust model.
+
+### 11.1 Trust-role separation
+
+- Platform/boot trust anchors authenticate boot-critical firmware. Firmware/release/recovery signing private keys remain outside the device in independently controlled signing infrastructure.
+- Device identity uses a unique per-device asymmetric key pair and an X.509 v3 certificate issued by a dedicated device-identity CA. The CA is separate from firmware/release-signing authority.
+- Manufacturing stations and operators use unique, revocable station/role credentials. A station credential authorizes only the permitted provisioning operations; it does not confer CA-root or firmware-signing authority.
+- Owner DE/CE keys, device identity keys, app/service keys, modem/SIM credentials and update-signing keys MUST remain purpose-separated.
+- Fleet-wide private device keys, shared factory passwords and universal service credentials are prohibited.
+
+### 11.2 Device identity key and certificate
+
+The preferred production path generates the device private key inside the candidate platform's approved non-exportable hardware key provider. A secure wrapped import MAY be used only if the selected provider and import protocol keep the plaintext private key inside an approved cryptographic boundary. A factory workstation, normal-world service or build artifact MUST NOT receive private key bytes.
+
+If a candidate platform has neither protected key generation nor an approved wrapped-import path, that platform cannot receive a production hardware-protected device-identity claim. A software-only key may exist in isolated development/test fixtures only and MUST NOT silently become the production fallback.
+
+The device proves possession of the private key during certificate enrollment, using a fresh, transaction-bound provisioning challenge/CSR. The resulting X.509 v3 end-entity certificate is CA:FALSE and uses Key Usage digitalSignature plus a restricted device-client-authentication EKU. It MUST NOT authorize CA issuance, code signing, firmware signing or general server authentication. Exact algorithms, key sizes, validity period, SAN encoding, policy OIDs and revocation freshness limits remain tied to the selected hardware, cryptographic policy and relying-party requirements; no custom certificate or cryptographic format is introduced.
+
+The certificate subject/SAN identifies the device with a random opaque identifier. It MUST NOT embed IMEI, IMSI, ICCID, EID, phone number, owner identity, stable MAC/BSSID or a raw physical serial. The manufacturing inventory may retain a separately protected serial-to-device mapping where necessary; that does not make the serial an application API.
+
+### 11.3 Provisioning state and ceremony
+
+The production provisioning state machine is:
+
+`MANUFACTURING → PROVISIONING_PENDING → PROVISIONING_IN_PROGRESS → PROVISIONED_UNOWNED`
+
+Any failed, partial, duplicate, inconsistent or unauthenticated provisioning attempt MUST transition to `QUARANTINED`. A quarantined device cannot enter owner setup or be described as production-ready. Only an authenticated factory/RMA workflow may inspect, resume or rework it.
+
+The controlled ceremony MUST:
+1. Authenticate the station and operator and validate their role and authorization scope.
+2. Verify product SKU, board revision, boot-integrity state, manufacturing record and unique transaction identity.
+3. Generate or securely import the per-device identity key using the approved provider.
+4. Produce proof of possession and request certificate issuance from the dedicated device-identity CA.
+5. Install the public certificate/chain and validate issuer, constraints, Key Usage/EKU, device binding and a fresh challenge response.
+6. Verify provider-reported key non-exportability/protection level using the available platform evidence; a software fallback does not satisfy this step.
+7. Commit the provisioning record and move to PROVISIONED_UNOWNED only after all required checks succeed.
+
+The operation MUST be idempotent and transaction-bound. If the factory client, station or device restarts after a lost response, it MUST query the authoritative provisioning transaction and reconcile; it MUST NOT blindly create a second device identity or issue duplicate credentials. Audit records contain identity reference, certificate fingerprint/serial, station/operator, board/firmware revision, policy revision and result, but never private key bytes or secret values.
+
+### 11.4 Rotation, revocation and compromise
+
+Routine device-key rotation uses an overlap procedure: the new key/certificate is enrolled and verified, relying parties are updated, and only then is the old credential retired. A device MUST NOT destroy its only usable identity credential before the replacement is valid.
+
+On compromise, the device certificate is revoked at the issuing PKI and affected relying parties reject it. The device enters a controlled re-provisioning or RMA path; revoking device identity does not implicitly decrypt, erase or transfer owner data. Firmware/root-of-trust compromise is a separate incident governed by the boot/update trust hierarchy.
+
+Certificate revocation uses authenticated CRL/status distribution; OCSP MAY be used by online relying parties where a concrete requirement justifies it. Offline local boot, owner authentication and local recovery MUST NOT depend on online PKI availability. An offline device MUST NOT claim that remote revocation status is current. Relying parties that require fresh revocation state may deny connection until status is refreshed.
+
+### 11.5 Repair, board replacement and retirement
+
+A replacement mainboard/SoC containing the trust-bearing hardware constitutes a new device identity. The old identity is retired/revoked; the old private key is not copied to the replacement board. Existing owner data migration, if supported, is a separate, owner-authorized data operation and cannot assume the old DE/CE keys remain usable.
+
+Replacing a non-trust-bearing module does not by itself issue a new device identity. The repair inventory records the changed component and requalification requirements. Service/RMA access is authenticated, role-limited, auditable and time-bounded where technically possible; service mode alone MUST NOT expose owner data or raw keys.
+
+Retirement invalidates the device identity credential, service credentials and owner-data access through their authoritative owners. Cryptographic erasure and physical sanitization remain separate claims requiring exact provider/storage evidence. Certificate revocation alone is not data erasure.
+
+Owner reset MUST NOT erase immutable production boot trust anchors or enroll an untrusted boot authority.
 
 ## 12. Failure and downgrade
 
-For every protected operation, define behavior when hardware key storage, TEE, SE, entropy source, secure clock/counter or provider interface is unavailable or reports an integrity error. A provider failure MUST NOT silently downgrade a security-sensitive operation to software-only protection. Any allowed fallback must be policy-approved, reported and visible to diagnostics.
+For every protected operation, define behavior when hardware key storage, TEE, SE, entropy source, secure clock/counter, factory station, certificate issuer or provider interface is unavailable or reports an integrity error. A provider failure MUST NOT silently downgrade a security-sensitive operation to software-only protection. Any allowed fallback must be policy-approved, reported and visible to diagnostics.
+
+- If the hardware key provider cannot generate or securely import the device identity key, production provisioning MUST fail and the device MUST remain QUARANTINED.
+- If certificate issuance, chain validation, proof-of-possession or device binding fails, do not mark the device PROVISIONED_UNOWNED and do not accept an incomplete certificate.
+- A lost factory response is reconciled using the transaction identifier and authoritative provisioning record; no blind re-enrollment or new key is assumed.
+- If a revocation feed is stale while offline, represent its freshness as unknown; local functions may remain available, but remote relying parties MUST enforce their own configured freshness policy.
+- If the device identity key is irrecoverably lost, re-provision through an authenticated factory/RMA ceremony with a new device identity. Never recover by exporting another device's key.
 
 ## 13. Verification
 
@@ -141,7 +206,7 @@ Passing software tests is not proof against all physical attacks. Assurance stat
 
 ## 15. Open decisions
 
-SoC root-of-trust and fused-key model; TEE implementation and maintenance; secure-storage backend/RPMB; hardware key APIs and Key Broker implementation; device identity and attestation format; eSE/SE use cases; biometric modality and trusted capture path; trusted UI; manufacturing key injection, factory tooling, RMA and debug lifecycle; assurance/certification scope.
+SoC root-of-trust and fused-key model; TEE implementation and maintenance; secure-storage backend/RPMB; hardware key APIs and Key Broker implementation; exact cryptographic algorithm/key-size profile and provider-specific non-exportability proof; HSM and CA product/vendor; factory station topology; certificate validity and revocation freshness intervals; eSE/SE use cases; biometric modality and trusted capture path; trusted UI; assurance/certification scope. The logical identity roles, X.509 profile constraints, provisioning state machine, quarantine behavior and board-replacement policy are accepted in ADR-0034.
 
 ## 16. Exit criteria
 
