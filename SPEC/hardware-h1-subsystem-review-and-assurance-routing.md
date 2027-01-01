@@ -1,9 +1,9 @@
 # TALKEN Hardware-Domain H1 Gap Review and Assurance Routing
 
 - Status: **PROPOSED REVIEW ROUTING — not safety approval, security coverage, or platform qualification**
-- Prepared: 2026-12-31
+- Prepared: 2027-01-01
 - H1 source: [corrected H1 security crosswalk](../tests/h1-security-review-crosswalk.csv)
-- Detailed routing: [48-row hardware H1 review register](../tests/hardware-h1-control-gap-review.csv)
+- Detailed routing: [52-row hardware H1 review register](../tests/hardware-h1-control-gap-review.csv)
 - Machine-readable summary: [hardware H1 subsystem review JSON](hardware-h1-subsystem-review.json)
 - Tracker: [#171 — hardware H1 gap review](https://github.com/medishen/Talken/issues/171)
 - Platform qualification: [SPEC/31](31-hardware-software-platform-integration-readiness.md)
@@ -13,23 +13,23 @@
 
 The prior priority classifier incorrectly used the broad domain label as a risk-signal input. Since “Hardware/platform/security integration” contains the word “security”, it could promote otherwise ordinary hardware requirements to H1. The corrected generator excludes domain labels, uses requirement ID/text and source section only, separates safety, security, data, connectivity and power/performance signals, and treats RF as a word-boundary token.
 
-The corrected queue contains 414 H1, 130 H2 and 208 H3 rows among 752 unmapped requirements. The rebuilt H1 crosswalk contains:
+The corrected queue contains 454 H1, 129 H2 and 211 H3 rows among 794 unmapped requirements. The rebuilt H1 crosswalk contains:
 
 | Measure | Result |
 |---|---:|
-| H1 requirements | 414 |
+| H1 requirements | 454 |
 | With explicit SCA matrix requirement reference | 268 |
-| Without explicit SCA matrix reference | 146 |
+| Without explicit SCA matrix reference | 186 |
 | Explicit-reference rate | 64.7% |
-| H1 hardware/platform/security integration domain | 145 |
+| H1 hardware/platform/security integration domain | 149 |
 | Hardware-domain H1 with explicit SCA reference | 97 |
-| Hardware-domain H1 without explicit SCA reference | 48 |
+| Hardware-domain H1 without explicit SCA reference | 52 |
 
 This is a reference-presence measure, not a security-coverage or pass rate.
 
-## 2. The 48 hardware-domain rows are not all security gaps
+## 2. The 52 hardware-domain rows are not all security gaps
 
-The 48 no-explicit-reference rows are routed by their requirement text and applicable assurance domain:
+The 52 no-explicit-reference rows are routed by their requirement text and applicable assurance domain:
 
 | Candidate review lane | Rows | Intent |
 |---|---:|---|
@@ -37,7 +37,8 @@ The 48 no-explicit-reference rows are routed by their requirement text and appli
 | Safety/regulatory/physical review | 23 | Route to hazard, battery, thermal, acoustic, mechanical, ingress, RF exposure, EMC or market conformity work. |
 | Functional/platform integration review | 8 | Route to subsystem ownership, vendor capability, interface and platform qualification evidence. |
 | Power/performance review | 2 | Route to radio/location power states, wakeup behavior and measured energy evidence. |
-| **Total** | **48** | |
+| Domain-owner/QA route selection required | 4 | Newly added RAD-025..RAD-028 rows remain without inferred SCA, SAFE, INTG, PWR or PERF references pending human review. |
+| **Total** | **52** | |
 
 Only the 15 security-control candidate rows contain suggested SCA control IDs. These suggestions do not change the Security Control Allocation Matrix. Domain owner and QA must decide whether to add a reference, revise/create a logical control, or use another assurance route. Conditional NFC, secure-element, SIM/eSIM and other optional capabilities remain conditional on product selection.
 
@@ -45,7 +46,7 @@ Only the 15 security-control candidate rows contain suggested SCA control IDs. T
 
 | Candidate phase | Rows | Interpretation |
 |---|---:|---|
-| P1 candidate board or later | 43 | Candidate-board/BSP/physical-component evidence is needed after the relevant gate. |
+| P1 candidate board or later | 47 | Candidate-board/BSP/physical-component evidence is needed after the relevant gate. |
 | P3 production qualification | 5 | Production-intent market, regulatory, service or qualification evidence is needed. |
 
 No row is promoted to an earlier phase. Board-dependent tests require a selected board and exact part/revision/BSP/firmware identity; P3 claims require production-intent configuration and applicable market scope. Host/QEMU evidence cannot prove RF, acoustic, battery, mechanical, thermal, ingress or physical safety behavior.
@@ -57,7 +58,7 @@ No row is promoted to an earlier phase. Board-dependent tests require a selected
 - **Functional/platform integration review:** INTG requirements and subsystem specifications for telephony/audio ownership, repairability, mechanical coordination, modem/GNSS capabilities, antenna design and product feature selection.
 - **Power/performance review:** PWR and PERF requirements for GNSS tracking, scan/discovery, wakeups, runtime-PM and repeatable current/energy measurements.
 
-These are candidate routes. The row-level register contains suggested SAFE/INTG/PWR/PERF references and rationale for review. It does not create test cases or acceptance records.
+These are candidate routes. The row-level register contains suggested SAFE/INTG/PWR/PERF references and rationale for review. Four new RAD rows remain in DOMAIN_OWNER_QA_DISPOSITION_REQUIRED with no inferred references pending human route selection. No test cases or acceptance records are created.
 
 ## 5. Required human disposition
 

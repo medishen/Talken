@@ -172,15 +172,15 @@
       "status": "PARTIAL",
       "owner_issue": 163,
       "traceability": {
-        "csv_rows": 29,
-        "unique_requirement_ids_mapped": 16,
-        "total_requirement_definitions": 768,
-        "unmapped_requirement_ids": 752,
+        "csv_rows": 30,
+        "unique_requirement_ids_mapped": 17,
+        "total_requirement_definitions": 811,
+        "unmapped_requirement_ids": 794,
         "planned_cases_are_execution_evidence": false,
         "gap_register": {
           "path": "tests/traceability-gap-register.csv",
           "analysis_document": "SPEC/requirement-traceability-gap-analysis.md",
-          "rows": 752,
+          "rows": 794,
           "exact_set_difference_of_canonical_requirements_minus_mapped_ids": true,
           "state": "UNMAPPED_PLANNING_ONLY",
           "candidate_routes_are_heuristics": true,
@@ -231,7 +231,7 @@
     },
     {
       "id": "G0-RE-07",
-      "required": "The 752 unmapped requirements in the traceability gap register have domain-owner/QA-reviewed verification dispositions or approved deferred/not-applicable records, with follow-up ownership; no synthetic tests or pass claims are added.",
+      "required": "The 794 unmapped requirements in the traceability gap register have domain-owner/QA-reviewed verification dispositions or approved deferred/not-applicable records, with follow-up ownership; no synthetic tests or pass claims are added.",
       "satisfied": false
     },
     {

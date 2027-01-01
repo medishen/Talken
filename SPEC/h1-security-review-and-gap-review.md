@@ -1,7 +1,7 @@
 # TALKEN H1 Security Requirement Review and Explicit Control Crosswalk
 
 - Status: **PROPOSED DOMAIN-REVIEW WORKING REGISTER — not security assurance evidence**
-- Prepared: 2026-12-31
+- Prepared: 2027-01-01
 - Input queue: [requirement review priority queue](../tests/requirement-review-priority-queue.csv)
 - Row-level crosswalk: [H1 security review crosswalk](../tests/h1-security-review-crosswalk.csv)
 - Machine-readable summary: [h1-security-review-crosswalk.json](h1-security-review-crosswalk.json)
@@ -10,14 +10,14 @@
 
 ## 1. Scope and result
 
-This review takes the 414 requirements currently classified H1_REVIEW_FIRST by the corrected content-only triage queue and cross-references them against explicit requirement references in the 24-control Security Control Allocation Matrix. It joins only through declared requirement IDs/ranges in each control's requirements field. It does not infer mappings from similar wording.
+This review takes the 454 requirements currently classified H1_REVIEW_FIRST by the corrected content-only triage queue and cross-references them against explicit requirement references in the 24-control Security Control Allocation Matrix. It joins only through declared requirement IDs/ranges in each control's requirements field. It does not infer mappings from similar wording.
 
 | Measure | Result |
 |---|---:|
-| H1 requirements in scope | 414 |
+| H1 requirements in scope | 454 |
 | Requirements with an explicit SCA requirement reference | 268 |
-| Requirements without an explicit SCA requirement reference | 146 |
-| Explicit-reference rate | 64.7% |
+| Requirements without an explicit SCA requirement reference | 186 |
+| Explicit-reference rate | 59.0% |
 | Linked logical controls | 24 / 24 |
 | Linked threat scenarios | 20 / 20 |
 | Linked planned verification scenarios | 41 / 41 |
@@ -30,13 +30,13 @@ The 268 mapped requirements create 370 requirement-to-control links because some
 
 | Review domain | H1 total | Explicit control reference | No explicit reference |
 |---|---:|---:|---:|
-| Hardware/platform/security integration | 145 | 97 | 48 |
-| Build/verification/reliability/lifecycle | 83 | 61 | 22 |
-| Security/privacy/identity | 90 | 73 | 17 |
-| Software/system | 39 | 10 | 29 |
-| Network/connectivity security | 27 | 27 | 0 |
+| Hardware/platform/security integration | 149 | 97 | 52 |
+| Build/verification/reliability/lifecycle | 85 | 61 | 24 |
+| Security/privacy/identity | 106 | 73 | 33 |
+| Software/system | 53 | 10 | 43 |
+| Network/connectivity security | 31 | 27 | 4 |
 | UX/accessibility/localization | 30 | 0 | 30 |
-| **Total** | **414** | **268** | **146** |
+| **Total** | **454** | **268** | **186** |
 
 Zero explicit mappings in a domain means only that the current SCA matrix does not list those requirement IDs in a control requirement field. It is not proof that no security relevance exists. In particular, UX/accessibility and non-security software/hardware requirements may need other assurance structures as well as security-control references.
 
@@ -46,7 +46,7 @@ For each requirement, the CSV shows exact matching control IDs/names, the threat
 
 An explicit requirement reference means that the matrix currently claims a logical allocation relationship. It does not prove that a requirement is fully addressed, that the allocation is the right one, or that the control is implemented/enforced. All 24 matrix controls remain NOT_IMPLEMENTED, NOT_RUN and AWAITING_FORMAL_REVIEW. All linked runtime/target verification scenarios remain PLANNED_NOT_EXECUTED.
 
-## 4. The 229 no-explicit-reference items
+## 4. The 186 no-explicit-reference items
 
 These rows are deliberately not mapped through keyword similarity. Each is assigned CONTROL_MAPPING_GAP_REVIEW_REQUIRED. The accountable domain owner and QA reviewer must decide whether:
 
@@ -58,14 +58,14 @@ The review should check requirement ownership, applicability, intended market/ha
 
 ## 5. Hardware-domain gap review
 
-The corrected crosswalk leaves 48 hardware/platform/security-domain H1 rows without an explicit SCA matrix reference. The companion [Hardware-Domain H1 Gap Review and Assurance Routing](hardware-h1-subsystem-review-and-assurance-routing.md) breaks them into 15 security-control candidate reviews, 23 safety/regulatory/physical reviews, 8 functional-platform-integration reviews and 2 power/performance reviews. The 15 candidate SCA relationships are proposals only; the remaining requirements route to the appropriate SAFE/INTG/PWR/PERF assurance structure. This avoids treating every hardware gap as a cybersecurity defect.
+The corrected crosswalk leaves 52 hardware/platform/security-domain H1 rows without an explicit SCA matrix reference. The companion [Hardware-Domain H1 Gap Review and Assurance Routing](hardware-h1-subsystem-review-and-assurance-routing.md) breaks them into 15 security-control candidate reviews, 23 safety/regulatory/physical reviews, 8 functional-platform-integration reviews, 2 power/performance reviews and 4 rows awaiting domain-owner/QA route selection. The 15 candidate SCA relationships are proposals only; the remaining requirements route to the appropriate SAFE/INTG/PWR/PERF assurance structure. This avoids treating every hardware gap as a cybersecurity defect.
 
 ## 6. Priority for the next human review pass
 
-- First, review the 48 hardware/platform/security integration gaps. Separate genuine security-boundary and hardware-trust gaps from requirements that belong to electrical safety, RF compliance, power, mechanical, camera/audio or other subsystem assurance.
-- Second, review the 29 software/system gaps and 30 UX/accessibility/localization gaps. Decide which require explicit privacy/security controls and which need functional/accessibility acceptance criteria instead.
-- Third, resolve the 22 build/reliability/lifecycle and 17 identity gaps, ensuring provisioning, updates, restore, erasure and ownership-transfer requirements have clear control/evidence ownership.
-- Keep the 37 network/connectivity security H1 items as explicitly allocated, but still review whether each control's current scope and test cases are sufficient.
+- First, review the 52 hardware/platform/security integration gaps. Separate genuine security-boundary and hardware-trust gaps from requirements that belong to electrical safety, RF compliance, power, mechanical, camera/audio or other subsystem assurance.
+- Second, review the 43 software/system gaps and 30 UX/accessibility/localization gaps. Decide which require explicit privacy/security controls and which need functional/accessibility acceptance criteria instead.
+- Third, resolve the 24 build/reliability/lifecycle and 33 identity gaps, ensuring provisioning, updates, restore, erasure and ownership-transfer requirements have clear control/evidence ownership.
+- The network/connectivity-security domain has 31 H1 rows: 27 have explicit SCA references and 4 remain without an explicit reference; review each control's scope and test cases.
 
 This is a recommended review sequence based on the size of the unreferenced groups, not a severity ranking or assignment of staff.
 
