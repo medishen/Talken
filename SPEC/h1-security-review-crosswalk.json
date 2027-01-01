@@ -10,16 +10,16 @@
     "SPEC/system-data-flow-and-attack-surface-map.json"
   ],
   "counts": {
-    "h1_requirements": 454,
-    "requirements_with_explicit_control_reference": 268,
+    "h1_requirements": 452,
+    "requirements_with_explicit_control_reference": 266,
     "requirements_without_explicit_control_reference": 186,
-    "explicit_control_reference_rate_percent": 59,
+    "explicit_control_reference_rate_percent": 58.8,
     "unique_linked_controls": 24,
     "unique_linked_threats": 20,
     "unique_linked_verification_scenarios": 41,
     "unique_linked_data_flows": 37,
     "unique_linked_attack_surfaces": 30,
-    "mapped_requirement_control_pairs": 370
+    "mapped_requirement_control_pairs": 368
   },
   "domain_summary": {
     "Network/connectivity security": {
@@ -48,8 +48,8 @@
       "control_mapping_gap_count": 30
     },
     "Hardware/platform/security integration": {
-      "h1_requirement_count": 149,
-      "explicit_control_mapped_count": 97,
+      "h1_requirement_count": 147,
+      "explicit_control_mapped_count": 95,
       "control_mapping_gap_count": 52
     }
   },
