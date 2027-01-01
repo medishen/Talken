@@ -258,7 +258,7 @@
   "portal_policy": {
     "application_bus": "session/portal",
     "privileged_backend_bus": "system",
-    "identity_rule": "The portal binds the app caller using application_identity_binding, then independently authenticates its own system-bus caller context at the privileged backend.",
+    "identity_rule": "The portal binds the actual live caller using the verified application_identity_binding, then independently authenticates its own system-bus caller context at the privileged backend.",
     "grants": "An app grant authorizes only the named capability, resource and operation scope. It does not authorize direct calls to the backend service or any other method.",
     "no_fallback": "If Package Manager/sandbox-to-caller attribution is missing or stale, deny; never trust app-supplied IDs."
   }
