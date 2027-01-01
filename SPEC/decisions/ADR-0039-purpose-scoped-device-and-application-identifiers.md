@@ -107,11 +107,13 @@ D-Bus connectivity, package declaration, first-party status or a caller-provided
 
 ### 7. Logs, telemetry and crash diagnostics
 
-Default operational logs, metrics, traces, privacy history, crash summaries and diagnostic bundles MUST NOT contain:
+Default operational logs, metrics, traces, crash summaries and diagnostic bundles MUST NOT contain:
 - IMEI/IMEISV, IMSI, ICCID, EID, MSISDN, phone number, physical serial, device certificate serial/fingerprint or hardware MAC/BSSID;
 - raw cell/network scan identifiers or persistent nearby-device observations;
 - owner profile ID, app install ID, stable package/publisher identifiers or pairwise remote subject;
 - raw device key handles, credentials, access tokens or provider secrets.
+
+The protected local Privacy Dashboard is a separate data class. It MAY retain a local package reference when necessary to tell the owner which app requested a capability, subject to bounded retention and owner deletion policy. This local attribution reference MUST NOT be copied into default operational logs, aggregate metrics, traces, crash records, diagnostic bundles or remote telemetry. The app install ID is never needed for this attribution.
 
 Use stable event codes, coarse state/result classes and short-lived random correlation IDs scoped to a boot/session/operation. Do not reuse correlation IDs across unrelated sessions/relying parties or place high-cardinality identifiers in aggregate metric dimensions. Any narrowly approved diagnostic exception requires a separate purpose, authorized workflow, minimization, owner visibility where appropriate, access control and retention limit. Redaction after collection is defense in depth; source-side minimization is mandatory.
 
