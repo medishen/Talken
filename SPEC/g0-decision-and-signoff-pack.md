@@ -92,10 +92,10 @@ This is the state recorded by the latest available documentation validation base
 
 ### G0-006 traceability snapshot
 
-- 30 rows in `tests/traceability.csv`.
-- 17 of 811 unique requirement IDs mapped.
-- 794 requirement IDs remain unmapped.
-- The [traceability gap analysis](requirement-traceability-gap-analysis.md) and [794-row planning register](../tests/traceability-gap-register.csv) preserve the exact unmapped set. Candidate verification routes are heuristic proposals for domain-owner/QA review only; they do not add test IDs, count as mappings or provide execution evidence.
+- 33 rows in `tests/traceability.csv`.
+- 19 of 811 unique requirement IDs mapped.
+- 792 requirement IDs remain unmapped.
+- The [traceability gap analysis](requirement-traceability-gap-analysis.md) and [792-row planning register](../tests/traceability-gap-register.csv) preserve the exact unmapped set. Candidate verification routes are heuristic proposals for domain-owner/QA review only; they do not add test IDs, count as mappings or provide execution evidence.
 - Planned runtime scenarios are not executed tests and do not become evidence by being listed.
 - The correct disposition is not to fabricate test cases or mark broad coverage complete. The remaining requirements need real test/analysis mappings or reviewed deferred/not-applicable dispositions with accountable ownership, rationale and a review trigger.
 
