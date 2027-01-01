@@ -171,6 +171,14 @@ D-Bus policy restricts destination/interface/member and well-known-name ownershi
 
 Installable apps use portal frontends. The portal resolves package/publisher identity from the trusted Package Manager and the sandbox/runtime binding to the actual live caller; it does not trust app-supplied IDs. The privileged backend separately authenticates the portal's own system-bus sender. Signals, PropertiesChanged and readable properties are protected data paths and follow the same subscriber/data-class policy as methods.
 
+### 6.6 Installable application confinement
+
+Installable applications use the Flatpak baseline plus a common confined SELinux application type and a per-install MCS category pair as selected in [ADR-0041](decisions/ADR-0041-application-identity-sandbox-and-permission-grants.md). App-private data has a separate data type with the same per-install MCS pair. Both types must participate in MCS constraints; Type Enforcement and Unix DAC remain separate controls. A category label without active MCS constraints is not accepted as isolation.
+
+The host UID identifies the owner session and is not a per-app security principal. The trusted launcher/runtime binds the app's verified package/signer, install ID, runtime instance, actual D-Bus sender, peer credentials, process membership and MCS pair. cgroups are lifecycle/resource controls, not sole authorization identity.
+
+If the target policy cannot enforce the per-install MCS boundary, SELinux is not Enforcing, the category allocator is exhausted or the caller binding is stale, the app is not launchable/authorized in production. No common-s0 or unconfined fallback is permitted.
+
 ### 6.4 Kernel attack-surface reduction
 
 Production kernel configuration SHOULD disable unused protocols, filesystems, drivers, debug facilities, and interfaces. Kernel self-protection features supported by the selected LTS kernel SHOULD be enabled and validated.
@@ -318,6 +326,12 @@ A documented vulnerability-reporting contact, triage process, severity policy, p
 - **SEC-042:** D-Bus routing policy, SELinux MAC and receiver-side authorization MUST remain independent enforcement layers; none replaces the others.
 - **SEC-043:** Installable app identity used by portals MUST be bound to the live sandbox caller and verified Package Manager publisher metadata, never to a caller-supplied app ID or publisher claim.
 - **SEC-044:** D-Bus signals, properties and ObjectManager enumeration exposing protected data MUST have explicit authorized publisher/subscriber rules and MUST NOT bypass method authorization.
+- **SEC-045:** Installable application processes and app-private data MUST be confined by Type Enforcement and a per-install MCS category pair in SELinux Enforcing mode.
+- **SEC-046:** MCS process/data types MUST be members of the selected policy's MCS-constrained type set; category labels without active constraints MUST NOT be treated as isolation.
+- **SEC-047:** Host UID MUST NOT be treated as a unique application identity; package/signer/install/runtime and live sender binding are separate required attributes.
+- **SEC-048:** MCS pool exhaustion, missing policy constraints, SELinux Permissive/Disabled mode or stale runtime mapping MUST deny production application activation.
+- **SEC-049:** Application package updates MUST preserve trust lineage and must not silently expand grants; signer changes require authenticated review.
+- **SEC-050:** App uninstall/reinstall and retained-data migration MUST revoke old grants and rotate install/MCS identity; retained data remains quarantined until verified migration.
 
 ## 15. Open decisions and required validation
 
@@ -353,6 +367,7 @@ The security architecture can be promoted to an implementation baseline when:
 - [Linux Kernel Self-Protection](https://docs.kernel.org/security/self-protection.html)
 - [SELinux Architecture — Red Hat Documentation](https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/10/html/using_selinux/getting-started-with-selinux)
 - [ADR-0040 — D-Bus Sender Authorization and Service Access Control](decisions/ADR-0040-dbus-sender-authorization-and-service-access-control.md)
+- [ADR-0041 — Application Identity, Sandbox Confinement and Permission Grants](decisions/ADR-0041-application-identity-sandbox-and-permission-grants.md)
 - [Linux dm-verity](https://docs.kernel.org/admin-guide/device-mapper/verity.html)
 - [Linux fscrypt](https://docs.kernel.org/filesystems/fscrypt.html)
 - [Linux Kernel Key Retention Service](https://docs.kernel.org/security/keys/core.html)
