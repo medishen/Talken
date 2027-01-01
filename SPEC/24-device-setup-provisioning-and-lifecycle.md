@@ -279,31 +279,35 @@ The import operation MUST define duplicate detection, conflict policy, cancellat
 
 ## 11. Export, backup and restore boundaries
 
-Export, backup and restore are distinct from migration and factory reset.
+Export, backup and restore are distinct from migration, owner reset and factory reset. The accepted format, cryptographic profile, category rules, staging/commit behavior and erasure semantics are defined in [ADR-0038](decisions/ADR-0038-portable-backup-restore-and-erasure.md), [the canonical machine-readable policy](backup-recovery-and-erasure-policy.json) and [the human-readable contract](backup-recovery-and-erasure-policy.md).
 
-- Local export MUST remain possible without a vendor cloud.
-- Sensitive export artifacts SHOULD be encrypted by default or require a clear, explicit warning and confirmation when plaintext export is intentionally supported.
-- Export formats MUST be versioned and document which data categories, attachments and metadata are included.
-- A backup MUST NOT be described as a recovery path for hardware-bound secrets unless key portability has been explicitly designed and validated.
-- Restore MUST pass data through the authoritative domain services and schema validation.
-- Restoring data MUST NOT restore old device identity, production trust anchors, subscriber secrets, application permissions or stale authentication state.
+- Local export MUST remain possible without a vendor cloud or cloud account.
+- Export is owner-initiated, requires AFU + interactive UNLOCKED authorization and explicit category/destination confirmation.
+- Sensitive export artifacts use the versioned Argon2id + AES-256-GCM container in ADR-0038. Plaintext export is not part of the first-generation baseline.
+- The archive contains logical domain records only; never owner/DE/CE/device private keys, credentials, device identity secrets, boot/update trust, SIM/eSIM secrets, app grants or sessions.
+- Restore treats every archive as untrusted input, validates it completely before commit, stages it, and imports through authoritative domain-service APIs. No raw filesystem or database replacement is allowed.
+- Restore creates a new owner profile/credential and fresh DE/CE keys. It does not restore device identity, production trust anchors, subscriber secrets, app grants or stale authentication/session state.
+- Restore failure before commit leaves prior committed data intact; uncertain cross-service commit remains pending and is reconciled through the durable operation journal.
 - Cloud backup, remote account recovery and cross-vendor automatic cloning are not v1 requirements.
 
-Issue #39 remains the canonical work item for export, backup, reset and erasure semantics. Issue #51 owns domain data schemas and migration boundaries.
+App-private retention and deletion are explicit: uninstall revokes grants/handles; private data is removed by default unless the owner explicitly chooses protected retention for reinstall. Retained app data does not retain permissions and is exportable only under a reviewed app data contract.
 
 ## 12. Reset and secure data erasure
 
 ### 12.1 Operations must be distinct
 
-The UI and APIs MUST distinguish at least:
+The UI and APIs MUST distinguish at least the operation taxonomy in [ADR-0038](decisions/ADR-0038-portable-backup-restore-and-erasure.md) and the [backup/recovery policy](backup-recovery-and-erasure-policy.md):
 
-1. **Owner-data reset:** remove the current owner's profile, data, credentials and grants while retaining the authenticated production operating-system trust state.
-2. **Factory reset / prepare for new owner:** complete owner-data invalidation and return to a provisioned, unowned first-run state.
-3. **OS recovery/reinstall:** restore an authenticated compatible system image. Data preservation or wiping must be stated separately.
-4. **Bootloader unlock/developer transition:** change device integrity state according to the security architecture; it is not a normal factory reset.
-5. **Device retirement:** permanently withdraw the device and perform the defined data/key/credential disposition.
+1. **Credential change:** change the local credential while current owner authorization and the protected key path are valid; does not erase owner data.
+2. **Credential recovery/rebinding:** follows the separately approved recovery route; cannot silently reconstruct unavailable hardware-bound keys.
+3. **Owner-data reset:** remove the current owner's profile, owner data, credentials and grants while retaining production device identity and immutable boot trust.
+4. **Factory reset/prepare for new owner:** complete owner-data and application-data invalidation and return to the verified provisioned/unowned first-run state.
+5. **OS recovery/reinstall:** restore an authenticated compatible system image; preservation or wiping of owner data is a separate explicit choice.
+6. **Bootloader unlock/developer transition:** change device integrity state under a separate trust policy; never treat it as a normal owner reset.
+7. **Ownership transfer:** owner-data reset, revoke old owner grants/pairing and return to provisioned/unowned; device identity remains unless separately replaced/revoked.
+8. **Device retirement:** withdraw device identity/service credentials and perform the defined key/media disposition.
 
-A single generic "reset" action MUST NOT ambiguously combine these operations.
+A single generic "reset" action MUST NOT ambiguously combine these operations. The user must be told what is removed, what remains, what cannot be recovered and whether external portable backups remain outside device erase authority.
 
 ### 12.2 Authorization and confirmation
 
@@ -315,10 +319,10 @@ Where a step is irreversible, the UI MUST identify the commit boundary. A reset 
 
 ### 12.3 Erasure semantics
 
-- Reset MUST invalidate owner-specific credentials, grants and encryption-key access through the Key Broker and authoritative services.
+- Reset MUST invalidate owner-specific credentials, grants and encryption-key access through the Key Broker and authoritative services. Credential reset/recovery and portable data restore are separate operations; a backup archive is not a key-recovery token.
 - Old owner data MUST remain inaccessible after reset, including following interrupted reset, reboot or recovery.
-- Cryptographic erasure MAY be relied upon only when the selected storage/key design proves that all keys capable of decrypting the target data are invalidated, including relevant wrapped copies, backups and recovery artifacts.
-- Software MUST NOT claim that overwriting files or partitions securely erases all physical flash cells. Wear levelling, remapped blocks, caches and controller behavior require platform-specific evidence.
+- Cryptographic erasure MAY be claimed only when the selected storage/key design proves that all keys capable of decrypting the target data are invalidated, including active key slots, wrapped copies, replicas, snapshots, caches/handles, backups and recovery artifacts. If any copy/provider result is unknown, report NOT_VERIFIED or INCOMPLETE.
+- Software MUST NOT claim that overwriting files or partitions securely erases all physical flash cells. Wear levelling, remapped blocks, caches and controller behavior require platform-specific evidence. Physical media sanitization is a separate claim and must use the exact selected controller/media method and retained evidence.
 - Physical sanitization requirements and residual-risk reporting must be defined for manufacturing, refurbishment and retirement.
 - Immutable production trust anchors and anti-rollback state MUST not be destroyed by an ordinary owner reset.
 - Minimal device identity and recovery metadata may remain only where documented and necessary; it MUST not retain previous owner content or become a general application tracking identifier.
@@ -327,7 +331,7 @@ Where a step is irreversible, the UI MUST identify the commit boundary. A reset 
 
 After the reset commit point, power loss, reboot or UI failure MUST continue the erasure transaction. Old owner data MUST not become available merely because the operation did not reach its final UI screen. Identity & Profile remains REMOVAL_PENDING and MUST NOT transition back to ACTIVE after any irreversible key or grant revocation begins. Completion returns to ABSENT only after the coordinator has durable confirmations from Key Broker, Permission & Portal Broker and the required domain data owners.
 
-Before the commit point, cancellation may be allowed only if no irreversible key/data destruction has begun. After commit, cancellation MUST NOT restore the old owner.
+Before the irreversible key/grant revocation phase, cancellation may be allowed only if no irreversible key/data destruction has begun and all participants reconcile to the original state. Once removal enters REMOVAL_PENDING or irreversible revocation begins, cancellation MUST NOT restore the old owner. The durable coordinator journal remains authoritative.
 
 The implementation MUST define safe power conditions, battery reserve, progress persistence, retries and failure/quarantine behavior. Hardware battery/thermal protection always takes precedence. The coordinator must reconcile by operation ID after restart; it must not infer success from timeout or blindly repeat key destruction.
 
