@@ -46,6 +46,7 @@
       "format_version",
       "framing_version",
       "kdf_id",
+      "random_archive_id",
       "kdf_parameters",
       "salt",
       "aead_id",
@@ -81,14 +82,16 @@
       "salt_bytes": 16,
       "output_bytes": 32,
       "profile_basis": "RFC 9106 memory-constrained recommendation",
-      "downgrade": "Unknown parameters or lower-cost profiles are rejected; no silent downgrade."
+      "downgrade": "Unknown parameters or lower-cost profiles are rejected; no silent downgrade.",
+      "input_validation": "Before running Argon2id, validate the exact accepted KDF identifier/parameters and reasonable header length bounds. Unknown or excessive KDF parameters are rejected to avoid algorithm downgrade and resource-exhaustion attacks."
     },
     "aead": {
       "algorithm": "AES-256-GCM",
       "tag_bits": 128,
       "nonce_bits": 96,
-      "nonce_construction": "Fresh random 96-bit per-archive nonce base with a monotonically increasing per-archive chunk counter encoded into the nonce. No nonce reuse under the same archive key.",
+      "nonce_construction": "Generate a fresh random 96-bit initial nonce for each archive key. Treat the nonce as an unsigned 96-bit integer and increment it by one per chunk; abort before wraparound. The per-chunk nonce is unique under the per-archive key.",
       "associated_data": [
+        "canonical_header_sha256",
         "format_version",
         "random_archive_id",
         "chunk_sequence",
@@ -96,7 +99,8 @@
         "framing_version"
       ],
       "chunking": "Authenticated independent chunks, each at most 4 MiB plaintext.",
-      "compression": "none in version 1"
+      "compression": "none in version 1",
+      "header_authentication": "SHA-256 of the canonical serialized clear header is included in every chunk's AEAD associated data, binding the salt, KDF identifier/parameters, AEAD identifier, nonce base and format framing to authenticated ciphertext."
     },
     "encrypted_payload": {
       "contains": [
@@ -160,6 +164,17 @@
       "SIM/eSIM PIN/PUK, IMSI, ICCID, EID, activation codes, carrier credentials or subscriber secrets",
       "D-Bus sender identity, session tokens, app permission grants, paired-device trust or privileged service credentials",
       "raw databases, filesystem images, system partitions, swap, logs, crash memory, caches or temporary staging"
+    ],
+    "clear_header_fields": [
+      "magic",
+      "format_version",
+      "framing_version",
+      "random_archive_id",
+      "kdf_id",
+      "kdf_parameters",
+      "salt",
+      "aead_id",
+      "nonce_base"
     ]
   },
   "restore": {
@@ -168,7 +183,8 @@
       "new target device is provisioned and verified",
       "owner has completed local setup and authentication",
       "archive passphrase is available",
-      "owner explicitly reviews source and selected categories"
+      "owner explicitly reviews source and selected categories",
+      "target has a pending owner enrollment and fresh DE/CE keys before decrypted import staging begins"
     ],
     "validation_before_mutation": [
       "authenticate/decrypt the whole archive",
@@ -179,7 +195,7 @@
       "validate Unicode, IDs, references, file sizes/counts and duplicate/conflicting records",
       "verify adequate free space and domain service readiness"
     ],
-    "staging": "Restricted staging area; no authoritative live owner store is replaced before validation and participant preparation completes.",
+    "staging": "After a new target owner and new DE/CE keys have been provisioned in pending state, decrypted records are written only into a protected CE staging area inaccessible to the shell and applications. No plaintext restore staging is stored in DE, shared temporary directories, swap, crash dumps or diagnostics. Each domain validates and imports through its own API; owner profile becomes ACTIVE only after all selected imports are durably reconciled.",
     "import_authority": "Each record is committed only by its authoritative domain service using a versioned API. No direct database/file-store writes from the restore UI or coordinator.",
     "operation_model": "Durable coordinator journal with operation IDs and idempotent per-domain import IDs. Timeouts are reconciled from authoritative state; no blind retry of uncertain commits.",
     "key_and_identity_behavior": {
@@ -191,8 +207,8 @@
       "sim_esim": "not restored; re-enrollment/activation is a distinct operator/carrier flow"
     },
     "failure_semantics": {
-      "before_commit": "Discard staging and leave existing owner state unchanged.",
-      "during_cross_service_commit": "Remain RESTORE_PENDING; query participant operation IDs and reconcile; do not expose a mixed result as complete.",
+      "before_commit": "Discard the protected staging state and leave existing committed data unchanged; a new-device pending owner may be aborted through ADR-0036 only after participant effects are reconciled.",
+      "during_cross_service_commit": "Remain RESTORE_PENDING and keep the owner profile unavailable to normal UI/apps; query participant operation IDs and reconcile; do not expose mixed imports or blindly replay.",
       "success": "Commit only when all selected domain imports have durable completion records and the owner profile lifecycle is valid."
     }
   },
