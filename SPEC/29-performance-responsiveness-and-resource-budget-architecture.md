@@ -342,7 +342,7 @@ The common workload-contract requirements apply across the catalogue: PERF-001, 
 | PERF-003 | WKL-001–WKL-018 | Clarified by the operating-state classification added to §4.2. State dimensions are recorded as applicable, not forced into irrelevant profiles. |
 | PERF-004 | WKL-001–WKL-018 | Inventory covers boot, unlock, shell, communication, media, radio, suspend, update and recovery; scope labels remain candidates, not feature approval. |
 | PERF-005 | WKL-001–WKL-018 | Workloads provide bottom-up service/subsystem observations for §5.1; no product envelope or budget value is approved by this catalogue. |
-| PERF-006 | — (budget record, not a workload family) | §5.1 already requires budget identity, owner, allocation, margin, test and exception/risk. Allocation and owner approval belong to the budget work in #154. |
+| PERF-006 | — (budget record, not a workload family) | Issue #154 owns the required budget-record acceptance fields. This workload catalogue does not create a budget record or substitute a workload relationship for owner, allocation, margin, test and exception evidence. |
 | PERF-007 | WKL-002, WKL-004, WKL-013, WKL-015, WKL-017 | These exercise startup, interactive, application, update and pressure paths that consume or depend on protected reserves; reserve values remain OPEN. |
 | PERF-008 | WKL-002, WKL-004–WKL-007, WKL-010, WKL-013, WKL-015, WKL-017, WKL-018 | Foreground and critical-path observations inform scheduling priority; priority policy is specified in §5.3, not inferred from one benchmark. |
 | PERF-009 | WKL-003, WKL-007–WKL-009, WKL-011–WKL-013, WKL-015–WKL-018 | These include background, idle, media, app and maintenance activity; defer/yield behavior must be checked under approved representative conditions. |
