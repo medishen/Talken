@@ -86,7 +86,8 @@ class PurposeScopedIdentifierPolicyTests(unittest.TestCase):
         self.assertIn("protected local Privacy Dashboard", self.adr)
         self.assertIn("not be copied into default operational logs", self.adr.lower())
         self.assertIn("local package reference", self.policy["permissions_and_retention"]["local_privacy_history"])
-        self.assertIn("OBS-040", self.spec27)
+        self.assertIn("OBS-041", self.spec27)
+        self.assertIn("OBS-042", self.spec27)
         self.assertIn("PRV-015", self.spec21)
 
     def test_specs_apply_the_same_policy(self) -> None:
@@ -97,6 +98,8 @@ class PurposeScopedIdentifierPolicyTests(unittest.TestCase):
         self.assertIn("ADR-0039", self.spec21)
         self.assertIn("ADR-0039", self.spec27)
         self.assertIn("hardware mac", self.spec09.lower())
+        for req in ("APP-031", "APP-032", "APP-033", "APP-034", "APP-035"):
+            self.assertIn(req, self.spec09)
 
     def test_identifier_data_flow_inventory_has_separate_trust_paths(self) -> None:
         flows = self.policy["data_flows"]
